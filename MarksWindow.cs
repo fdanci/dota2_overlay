@@ -90,6 +90,11 @@ internal sealed class MarksWindow : Window
         return canvas;
     }
 
+    /// <summary>The same text is read a little to the side, or in another order, from one time to the next.</summary>
+    public static bool AreSame(IReadOnlyList<Mark> marks, IReadOnlyList<Mark> others) =>
+        marks.Count == others.Count
+        && marks.All(mark => others.Any(other => (other.Center - mark.Center).Length < 5 && other with { Center = mark.Center } == mark));
+
     private static TextBlock Line(string text, double size) => new()
     {
         Text = text,
@@ -113,7 +118,7 @@ internal sealed class MarksWindow : Window
             return;
         }
 
-        if (IsVisible && game.Equals(_game) && marks.SequenceEqual(_marks))
+        if (IsVisible && game.Equals(_game) && AreSame(marks, _marks))
         {
             return;
         }
