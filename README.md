@@ -36,6 +36,17 @@ Cât timp Dota 2 e în față, overlay-ul face o dată pe secundă o poză a mij
 cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calculator.
 
 - Jocul trebuie să fie în engleză, iar Windows să aibă instalată limba engleză.
+Lângă fiecare item, augment și recompensă apare un verdict:
+
+| Etichetă | Ce înseamnă |
+|---|---|
+| ✓ DA, verde | e în tabela eroului |
+| ? POATE, portocaliu | augment cu alt efect decât cel din tabelă, sau pentru un suvenir pe care poate nu-l ai |
+| ✕ NU, roșu | tabela spune să fie evitat |
+| ✕ NU, gri | nu e în tabelă |
+
+Verdictul unui item e lângă poza lui, în capul coloanei, și e valabil pentru toate componentele de sub el.
+
 - Nu știe ce ai cumpărat deja: arată tot ce e în ofertă și e în tabelă.
 - În shop, numele unui suvenir e pe un augment **pentru** el, care ajută doar dacă ai suvenirul.
 - Un augment e verde doar dacă efectul lui e cel din tabelă. Altfel e alb, cu efectul scris dedesubt.
@@ -46,6 +57,8 @@ Dacă scapă un nume, un screenshot al jocului se poate verifica așa:
 ```powershell
 .\app\Dota2Overlay.exe --check C:\cale\captura.png Kunkka | Out-Host
 ```
+
+Cu încă o cale la sfârșit, de exemplu `C:\cale\verdicte.png`, salvează acolo captura cu etichetele pe ea.
 
 ## Schimbarea datelor
 

@@ -29,6 +29,9 @@ internal sealed class OverlayWindow : Window
 
     private static readonly TimeSpan _readEvery = TimeSpan.FromSeconds(1);
 
+    /// <summary>While the shop is open, so that the marks go soon after what they are next to.</summary>
+    private static readonly TimeSpan _readShopEvery = TimeSpan.FromSeconds(0.3);
+
     private static readonly double[] _sizes = [0.8, 1, 1.2];
 
     private static readonly Brush _background = Solid(0xEE, 0x10, 0x12, 0x18);
@@ -43,6 +46,7 @@ internal sealed class OverlayWindow : Window
     private readonly List<(string Hotkey, string Label, Action Do)> _commands;
     private readonly HashSet<string> _notRegistered = [];
     private readonly ScreenReader _reader;
+    private readonly MarksWindow _marks = new();
     private readonly CancellationTokenSource _stop = new();
     private readonly DispatcherTimer _onTop = new() { Interval = TimeSpan.FromSeconds(2) };
 
@@ -111,6 +115,7 @@ internal sealed class OverlayWindow : Window
     {
         _onTop.Stop();
         _stop.Cancel();
+        _marks.Close();
         for (var id = 0; id < _commands.Count; id++)
         {
             Native.UnregisterHotKey(_handle, id);
@@ -177,6 +182,7 @@ internal sealed class OverlayWindow : Window
     {
         // What is offered was looked up for the other hero, and is read again at once.
         _shop = hero == Current ? _shop : _shop with { Offers = [] };
+        _marks.Clear();
         _tableAsked |= !_shop.IsOpen;
         Change(_state with { Hero = hero.Name });
     }
@@ -191,6 +197,7 @@ internal sealed class OverlayWindow : Window
     private void ToggleReading()
     {
         _shop = ShopView.Closed;
+        _marks.Clear();
         _tableAsked = true;
         Change(_state with { Reads = !_state.Reads });
     }
@@ -207,7 +214,12 @@ internal sealed class OverlayWindow : Window
     {
         while (!_stop.IsCancellationRequested && _reader.CanRead)
         {
-            await Task.Delay(_readEvery);
+            await Task.Delay(_shop.IsOpen ? _readShopEvery : _readEvery);
+            if (_stop.IsCancellationRequested)
+            {
+                return;
+            }
+
             var hero = Current;
             if (!_state.Reads)
             {
@@ -219,16 +231,30 @@ internal sealed class OverlayWindow : Window
             {
                 if (_reader.GameOnTop() is not { } game)
                 {
+                    _marks.Clear();
                     continue;
                 }
 
-                var overlay = IsVisible ? Native.OutsideOf(_handle) : default;
-                var view = await Task.Run(async () => ShopMatcher.Look(await _reader.ReadAsync(game, overlay), hero));
+                List<Rect> covered = [.. _marks.Covered];
+                if (IsVisible)
+                {
+                    var overlay = Native.OutsideOf(_handle);
+                    covered.Add(new Rect(overlay.X, overlay.Y, overlay.Width, overlay.Height));
+                }
+
+                var view = await Task.Run(async () => ShopMatcher.Look(await _reader.ReadAsync(game, covered), hero));
+                if (_stop.IsCancellationRequested)
+                {
+                    return;
+                }
+
                 if (hero != Current || !_state.Reads)
                 {
                     continue;
                 }
 
+                // Unlike the panel, the marks are over the fight if they stay after the shop.
+                _marks.Put(game, view.Marks);
                 _misses = view.IsOpen ? 0 : _misses + 1;
                 _shop = view.IsOpen || _misses >= MissesToClose ? view : _shop;
                 if (_shop.IsOpen != before.Item1.IsOpen)
@@ -242,6 +268,7 @@ internal sealed class OverlayWindow : Window
             catch (Exception exception) when (exception is InvalidOperationException or System.Runtime.InteropServices.COMException)
             {
                 (_shop, _problem) = (ShopView.Closed, exception.Message);
+                _marks.Clear();
             }
 
             if (!_stop.IsCancellationRequested && !Same(before, (_shop, _problem)))

@@ -2,17 +2,33 @@ using System.Windows;
 
 namespace Dota2Overlay;
 
-/// <summary>A piece of text on the screen of the game, and where it is.</summary>
+/// <summary>
+/// A piece of text on the screen of the game, and where it is, from the top left corner of the game, as if the game were
+/// <see cref="ScreenReader.Height"/> high.
+/// </summary>
 internal sealed record ScreenText(string Text, Rect Place);
 
 /// <summary>Something of the hero's table that the game offers now.</summary>
 /// <param name="IsGood">Whether to take it, or null when that depends on what the player has or wants.</param>
 internal sealed record Offer(string Section, string Name, string Tag, string Detail, bool? IsGood);
 
-/// <param name="IsOpen">Whether the shop, or a choice between rewards, is on the screen.</param>
-internal sealed record ShopView(bool IsOpen, IReadOnlyList<Offer> Offers)
+internal enum Verdict
 {
-    public static ShopView Closed { get; } = new(false, []);
+    Take,
+    Maybe,
+    Avoid,
+
+    /// <summary>It is not in the hero's table, neither as good nor as bad.</summary>
+    NotInTable,
+}
+
+/// <summary>What is written over the game next to something that it offers, around a point measured as for <see cref="ScreenText"/>.</summary>
+internal sealed record Mark(Verdict Verdict, Point Center);
+
+/// <param name="IsOpen">Whether the shop, or a choice between rewards, is on the screen.</param>
+internal sealed record ShopView(bool IsOpen, IReadOnlyList<Offer> Offers, IReadOnlyList<Mark> Marks)
+{
+    public static ShopView Closed { get; } = new(false, [], []);
 }
 
 /// <summary>Finds the names of a hero's table among the texts read from the screen.</summary>
@@ -50,17 +66,110 @@ internal static class ShopMatcher
             return ShopView.Closed;
         }
 
-        return new ShopView(true, [.. found.Select(name => ToOffer(name.Match, name.Text, texts, isShop)).Distinct()]);
+        var offers = found.Select(name => (name.Text, Offer: ToOffer(name.Match, name.Text, texts, isShop))).ToList();
+        var marks = isShop
+            ? ItemMarks(texts, names).Concat(AugmentMarks(texts, offers))
+            : CardMarks(texts, offers);
+        return new ShopView(true, [.. offers.Select(offer => offer.Offer).Distinct()], [.. marks]);
     }
+
+    /// <summary>At the left of the picture of each column's item, and at the left of the price of what is offered for a limited time.</summary>
+    private static IEnumerable<Mark> ItemMarks(IReadOnlyList<ScreenText> texts, List<(string Section, string[] Row, string Name)> names)
+    {
+        var items = names.Where(name => name.Section is not (Augments or Souvenirs)).ToList();
+        var augments = texts.FirstOrDefault(text => Letters(text.Text) == "AUGMENTS");
+        if (augments is not null)
+        {
+            // The names of the columns are on the same line as the title of the augments.
+            foreach (var column in texts.Where(text => IsName(text)
+                && Math.Abs(Middle(text).Y - Middle(augments).Y) < 40
+                && text.Place.Right < augments.Place.Left - 60))
+            {
+                yield return new Mark(OfItem(column, items), Middle(column) + new Vector(-168, 156));
+            }
+        }
+
+        var limited = texts.FirstOrDefault(text => Letters(text.Text).Contains("LIMITEDTIMEOFFER"));
+        if (limited is null)
+        {
+            yield break;
+        }
+
+        var lives = texts.FirstOrDefault(text => Letters(text.Text) == "LIVES" && text.Place.Top > limited.Place.Bottom);
+        foreach (var item in texts.Where(text => IsName(text)
+            && Math.Abs(Middle(text).X - Middle(limited).X) < 200
+            && text.Place.Top > limited.Place.Bottom + 30
+            && text.Place.Top < (lives?.Place.Top ?? limited.Place.Bottom + 600) - 20))
+        {
+            yield return new Mark(OfItem(item, items), new Point(Middle(limited).X - 190, Middle(item).Y + 96));
+        }
+    }
+
+    /// <summary>At the right end of the line with the rarity of each augment.</summary>
+    private static IEnumerable<Mark> AugmentMarks(IReadOnlyList<ScreenText> texts, List<(ScreenText Text, Offer Offer)> offers)
+    {
+        foreach (var text in texts.Where(IsName))
+        {
+            var (effects, rarity) = Under(text, texts);
+            if (effects.Count > 0 && rarity is not null)
+            {
+                var offer = offers.FirstOrDefault(offer => offer.Text == text).Offer;
+                yield return new Mark(Of(offer), Middle(rarity) + new Vector(174, 0));
+            }
+        }
+    }
+
+    /// <summary>At the left of the picture of each reward. All the names are on a line, and only one of them can be taken.</summary>
+    private static IEnumerable<Mark> CardMarks(IReadOnlyList<ScreenText> texts, List<(ScreenText Text, Offer Offer)> offers)
+    {
+        var line = offers.Select(offer => offer.Text).Concat(texts.Where(text => IsAugment(Letters(text.Text)))).FirstOrDefault();
+        if (line is null)
+        {
+            yield break;
+        }
+
+        foreach (var card in texts.Where(text => IsName(text) && Math.Abs(Middle(text).Y - Middle(line).Y) < 25))
+        {
+            var offer = offers.FirstOrDefault(offer => offer.Text == card).Offer;
+
+            // Which of the souvenirs it makes stronger is left to chance.
+            var isForAnySouvenir = Letters(card.Text).EndsWith("SOUVENIRAUGMENT", StringComparison.Ordinal);
+            yield return new Mark(isForAnySouvenir ? Verdict.Maybe : Of(offer), Middle(card) + new Vector(-190, -130));
+        }
+    }
+
+    private static Verdict OfItem(ScreenText text, List<(string Section, string[] Row, string Name)> items) => Best(text.Text, items) switch
+    {
+        null => Verdict.NotInTable,
+        { Row: [_, ['-', ..], ..] } => Verdict.Avoid,
+        _ => Verdict.Take,
+    };
+
+    private static Verdict Of(Offer? offer) => offer switch
+    {
+        null => Verdict.NotInTable,
+        { IsGood: true } => Verdict.Take,
+        { IsGood: false } => Verdict.Avoid,
+        _ => Verdict.Maybe,
+    };
+
+    private static Point Middle(ScreenText text) => new(text.Place.X + (text.Place.Width / 2), text.Place.Y + (text.Place.Height / 2));
+
+    /// <summary>The names of what is offered are in capitals, and have no numbers.</summary>
+    private static bool IsName(ScreenText text) =>
+        text.Text.Count(char.IsLetter) >= 4
+        && !text.Text.Any(letter => char.IsDigit(letter) || char.IsLower(letter) || letter == ':')
+        && !_rarities.Contains(Letters(text.Text));
 
     private static Offer ToOffer((string Section, string[] Row, string Name) match, ScreenText text, IReadOnlyList<ScreenText> texts, bool isShop)
     {
         var tag = match.Row.ElementAtOrDefault(1) ?? "";
         var (effects, rarity) = Under(text, texts);
-        var effect = string.Join(", ", effects) + (rarity is null || effects.Count == 0 ? "" : $" · {rarity}");
+        var effect = string.Join(", ", effects) + (rarity is null || effects.Count == 0 ? "" : $" · {Sentence(rarity.Text)}");
 
-        // The shop sells no souvenirs: there, the name of one is on an augment that makes it stronger.
-        if (match.Section == Souvenirs && (isShop || effects.Count > 0 || rarity is not null || IsAugment(Letters(text.Text))))
+        // The shop sells no souvenirs: there, the name of one is on an augment that makes it stronger. A reward is the souvenir
+        // itself, unless its name says that it is an augment.
+        if (match.Section == Souvenirs && (isShop || IsAugment(Letters(text.Text))))
         {
             return new Offer("Augmente pentru suveniruri", match.Name, "doar dacă ai suvenirul", effect, null);
         }
@@ -137,7 +246,7 @@ internal static class ShopMatcher
     /// An augment has its effects right under its name, each on a line, as in "DAMAGE: +250", and its rarity under them.
     /// What is under the rarity is of something else.
     /// </summary>
-    private static (IReadOnlyList<string> Effects, string? Rarity) Under(ScreenText name, IReadOnlyList<ScreenText> texts)
+    private static (IReadOnlyList<string> Effects, ScreenText? Rarity) Under(ScreenText name, IReadOnlyList<ScreenText> texts)
     {
         var height = name.Place.Height;
         var under = texts
@@ -166,7 +275,7 @@ internal static class ShopMatcher
         }
 
         // The value is sometimes missed by the reader, and then only the name of the effect is known.
-        return ([.. effects.Select(effect => effect.TrimEnd(':'))], rarity is null ? null : Sentence(rarity.Text));
+        return ([.. effects.Select(effect => effect.TrimEnd(':'))], rarity);
     }
 
     /// <summary>As in "PLUNGE AUGMENT", on the card of a reward.</summary>

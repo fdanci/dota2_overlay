@@ -18,7 +18,7 @@ internal sealed class ScreenReader(string game)
     private const double Bottom = 0.87;
 
     /// <summary>The height, in pixels, that the game is made to before it is read: the names in the shop are too small as they are.</summary>
-    private const double ReadHeight = 2160;
+    public const double Height = 2160;
 
     private readonly OcrEngine? _engine = OcrEngine.TryCreateFromLanguage(new Language("en-US")) ?? OcrEngine.TryCreateFromUserProfileLanguages();
 
@@ -44,11 +44,11 @@ internal sealed class ScreenReader(string game)
         }
     }
 
-    /// <param name="overlay">What the overlay covers, in pixels, so that it does not read itself.</param>
-    public async Task<IReadOnlyList<ScreenText>> ReadAsync(Int32Rect window, Int32Rect overlay)
+    /// <param name="covered">What the overlay covers, in pixels of the screen, so that it does not read itself.</param>
+    public async Task<IReadOnlyList<ScreenText>> ReadAsync(Int32Rect window, IReadOnlyList<Rect> covered)
     {
         var part = Middle(window);
-        var scale = ReadHeight / window.Height;
+        var scale = Height / window.Height;
         var (width, height) = ((int)(part.Width * scale), (int)(part.Height * scale));
         if (_pixels.Length != width * height * 4)
         {
@@ -56,13 +56,17 @@ internal sealed class ScreenReader(string game)
         }
 
         Native.Capture(part, width, height, _pixels);
-        Blacken(_pixels, width, height, new Rect(
-            (overlay.X - part.X) * scale,
-            (overlay.Y - part.Y) * scale,
-            overlay.Width * scale,
-            overlay.Height * scale));
+        foreach (var place in covered)
+        {
+            Blacken(_pixels, width, height, new Rect(
+                (place.X - part.X) * scale,
+                (place.Y - part.Y) * scale,
+                place.Width * scale,
+                place.Height * scale));
+        }
+
         using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(_pixels.AsBuffer(), BitmapPixelFormat.Bgra8, width, height, BitmapAlphaMode.Ignore);
-        return await RecognizeAsync(bitmap);
+        return await RecognizeAsync(bitmap, new Vector((part.X - window.X) * scale, (part.Y - window.Y) * scale));
     }
 
     /// <summary>The same reading, from a screenshot of the whole game.</summary>
@@ -71,7 +75,7 @@ internal sealed class ScreenReader(string game)
         var file = await StorageFile.GetFileFromPathAsync(Path.GetFullPath(path));
         using var stream = await file.OpenReadAsync();
         var decoder = await BitmapDecoder.CreateAsync(stream);
-        var scale = ReadHeight / decoder.PixelHeight;
+        var scale = Height / decoder.PixelHeight;
         var (width, height) = ((int)(decoder.PixelWidth * scale), (int)(decoder.PixelHeight * scale));
         var part = Middle(new Int32Rect(0, 0, width, height));
         var crop = new BitmapTransform
@@ -83,7 +87,7 @@ internal sealed class ScreenReader(string game)
         };
         using var bitmap = await decoder.GetSoftwareBitmapAsync(
             BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, crop, ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
-        return await RecognizeAsync(bitmap);
+        return await RecognizeAsync(bitmap, new Vector(part.X, part.Y));
     }
 
     private static Int32Rect Middle(Int32Rect window)
@@ -110,7 +114,7 @@ internal sealed class ScreenReader(string game)
         }
     }
 
-    private async Task<IReadOnlyList<ScreenText>> RecognizeAsync(SoftwareBitmap bitmap)
+    private async Task<IReadOnlyList<ScreenText>> RecognizeAsync(SoftwareBitmap bitmap, Vector corner)
     {
         if (_engine is null)
         {
@@ -118,7 +122,7 @@ internal sealed class ScreenReader(string game)
         }
 
         var result = await _engine.RecognizeAsync(bitmap);
-        return [.. result.Lines.SelectMany(Split)];
+        return [.. result.Lines.SelectMany(Split).Select(text => text with { Place = Rect.Offset(text.Place, corner) })];
     }
 
     /// <summary>The names in two columns of the shop can be read as one line, so a line is cut where the gap is wide.</summary>

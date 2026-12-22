@@ -1,6 +1,9 @@
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Dota2Overlay;
 
@@ -9,9 +12,15 @@ internal static class Program
     [STAThread]
     private static int Main(string[] arguments)
     {
-        if (arguments is ["--check", var picture, var hero])
+        if (arguments is ["--check", var picture, var hero, .. var rest])
         {
-            return CheckAsync(picture, hero).GetAwaiter().GetResult();
+            var view = CheckAsync(picture, hero).GetAwaiter().GetResult();
+            if (rest is [var marked])
+            {
+                SaveMarked(picture, view, marked);
+            }
+
+            return 0;
         }
 
         using var single = new Mutex(initiallyOwned: true, "Dota2Overlay", out var first);
@@ -36,7 +45,7 @@ internal static class Program
     }
 
     /// <summary>Writes what is read from a screenshot of the game, and what of it the hero needs, to see why a name is missed.</summary>
-    private static async Task<int> CheckAsync(string picture, string name)
+    private static async Task<ShopView> CheckAsync(string picture, string name)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         var config = Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json"));
@@ -54,6 +63,21 @@ internal static class Program
             Console.WriteLine($"{offer.IsGood?.ToString() ?? "-",-5} {offer.Section}: {offer.Name} [{offer.Tag}] {offer.Detail}");
         }
 
-        return 0;
+        return view;
+    }
+
+    /// <summary>The screenshot with the marks on it, as they are seen in the game.</summary>
+    private static void SaveMarked(string picture, ShopView view, string path)
+    {
+        var frame = BitmapFrame.Create(new Uri(Path.GetFullPath(picture)));
+        var (width, height) = (frame.PixelWidth * ScreenReader.Height / frame.PixelHeight, ScreenReader.Height);
+        var all = new Grid { Width = width, Height = height, Children = { new Image { Source = frame, Stretch = Stretch.Fill }, MarksWindow.Draw(view.Marks) } };
+        all.Measure(new Size(width, height));
+        all.Arrange(new Rect(0, 0, width, height));
+        var result = new RenderTargetBitmap((int)width, (int)height, 96, 96, PixelFormats.Pbgra32);
+        result.Render(all);
+        var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(result) } };
+        using var file = File.Create(path);
+        encoder.Save(file);
     }
 }
