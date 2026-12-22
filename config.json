@@ -8,6 +8,27 @@
   },
   "game": "dota2",
   "note": "% = în câte build-uri câștigătoare apare",
+  "recipes": [
+    { "item": "Daedalus", "short": "Daedalus", "parts": ["Crystalys", "Demon Edge"] },
+    { "item": "Ristul's Devotion", "short": "Ristul's", "parts": ["Vladmir's Offering", "Splintmail", "Voodoo Mask"] },
+    { "item": "Aghanim's Scepter", "short": "Scepter", "parts": ["Point Booster", "Staff of Wizardry", "Ogre Axe", "Blade of Alacrity"] },
+    { "item": "Sabatons of Mordiggian", "short": "Sabatons", "parts": ["Phase Boots", "Armlet of Mordiggian"] },
+    { "item": "Satanic", "short": "Satanic", "parts": ["Reaver", "Claymore", "Morbid Mask"] },
+    { "item": "Octarine Core", "short": "Octarine", "parts": ["Soul Booster", "Tiara of Selemene"] },
+    { "item": "Yasha and Kaya", "short": "Y & Kaya", "parts": ["Yasha", "Kaya"] },
+    { "item": "Hydra's Breath", "short": "Hydra's", "parts": ["Specialist's Array", "Dragon Lance", "Orb of Venom"] },
+    { "item": "Crystalys", "short": "Crystalys", "parts": ["Claymore", "Blades of Attack"] },
+    { "item": "Vladmir's Offering", "short": "Vladmir's", "parts": ["Buckler", "Ring of Basilius", "Morbid Mask", "Blades of Attack"] },
+    { "item": "Phase Boots", "short": "Phase", "parts": ["Boots of Speed", "Chainmail", "Blades of Attack"] },
+    { "item": "Armlet of Mordiggian", "short": "Armlet", "parts": ["Helm of Iron Will", "Gloves of Haste", "Blades of Attack"] },
+    { "item": "Soul Booster", "short": "Soul B.", "parts": ["Point Booster", "Vitality Booster", "Energy Booster"] },
+    { "item": "Yasha", "short": "Yasha", "parts": ["Blade of Alacrity", "Band of Elvenskin"] },
+    { "item": "Kaya", "short": "Kaya", "parts": ["Staff of Wizardry", "Robe of the Magi"] },
+    { "item": "Specialist's Array", "short": "Array", "parts": ["Blade of Alacrity", "Broadsword"] },
+    { "item": "Dragon Lance", "short": "D. Lance", "parts": ["Blade of Alacrity", "Belt of Strength"] },
+    { "item": "Buckler", "short": "Buckler", "parts": ["Ring of Protection"] },
+    { "item": "Ring of Basilius", "short": "Basilius", "parts": ["Sage's Mask"] }
+  ],
   "heroes": [
     {
       "name": "Legion",

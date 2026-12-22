@@ -66,7 +66,7 @@ internal sealed class ScreenReader(string game)
         }
 
         using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(_pixels.AsBuffer(), BitmapPixelFormat.Bgra8, width, height, BitmapAlphaMode.Ignore);
-        return await RecognizeAsync(bitmap, new Vector((part.X - window.X) * scale, (part.Y - window.Y) * scale));
+        return await RecognizeAsync(bitmap, _pixels, new Vector((part.X - window.X) * scale, (part.Y - window.Y) * scale));
     }
 
     /// <summary>The same reading, from a screenshot of the whole game.</summary>
@@ -87,7 +87,9 @@ internal sealed class ScreenReader(string game)
         };
         using var bitmap = await decoder.GetSoftwareBitmapAsync(
             BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, crop, ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
-        return await RecognizeAsync(bitmap, new Vector(part.X, part.Y));
+        var pixels = new byte[part.Width * part.Height * 4];
+        bitmap.CopyToBuffer(pixels.AsBuffer());
+        return await RecognizeAsync(bitmap, pixels, new Vector(part.X, part.Y));
     }
 
     private static Int32Rect Middle(Int32Rect window)
@@ -114,7 +116,7 @@ internal sealed class ScreenReader(string game)
         }
     }
 
-    private async Task<IReadOnlyList<ScreenText>> RecognizeAsync(SoftwareBitmap bitmap, Vector corner)
+    private async Task<IReadOnlyList<ScreenText>> RecognizeAsync(SoftwareBitmap bitmap, byte[] pixels, Vector corner)
     {
         if (_engine is null)
         {
@@ -122,7 +124,39 @@ internal sealed class ScreenReader(string game)
         }
 
         var result = await _engine.RecognizeAsync(bitmap);
-        return [.. result.Lines.SelectMany(Split).Select(text => text with { Place = Rect.Offset(text.Place, corner) })];
+        return [.. result.Lines.SelectMany(Split).Select(text => text with
+        {
+            Place = Rect.Offset(text.Place, corner),
+            Brightness = Brightness(pixels, bitmap.PixelWidth, bitmap.PixelHeight, text.Place),
+        })];
+    }
+
+    /// <summary>Of the letters, which are the brightest there: by the green of the pixels, of which one in twenty is brighter.</summary>
+    private static int Brightness(byte[] pixels, int width, int height, Rect place)
+    {
+        place.Intersect(new Rect(0, 0, width, height));
+        if (place.IsEmpty)
+        {
+            return 0;
+        }
+
+        var counts = new int[256];
+        var all = 0;
+        for (var y = (int)place.Top; y < (int)place.Bottom; y++)
+        {
+            for (var x = (int)place.Left; x < (int)place.Right; x++, all++)
+            {
+                counts[pixels[(((y * width) + x) * 4) + 1]]++;
+            }
+        }
+
+        var brightness = 255;
+        for (var brighter = counts[255]; brightness > 0 && brighter <= all / 20; brighter += counts[brightness])
+        {
+            brightness--;
+        }
+
+        return brightness;
     }
 
     /// <summary>The names in two columns of the shop can be read as one line, so a line is cut where the gap is wide.</summary>

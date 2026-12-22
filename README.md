@@ -42,10 +42,13 @@ Lângă fiecare item, augment și recompensă apare un verdict:
 |---|---|
 | ✓ DA, verde | e în tabela eroului |
 | ? POATE, portocaliu | augment cu alt efect decât cel din tabelă, sau pentru un suvenir pe care poate nu-l ai |
+| → Scepter, verde | intră în Aghanim's Scepter, care e în tabela eroului |
 | ✕ NU, roșu | tabela spune să fie evitat |
 | ✕ NU, gri | nu e în tabelă |
 
-Verdictul unui item e lângă poza lui, în capul coloanei, și e valabil pentru toate componentele de sub el.
+Verdictul unui item e lângă poza lui, în capul coloanei. O componentă are eticheta ei, lângă preț, când intră într-un item din tabelă, direct sau prin alt item. De exemplu, Buckler intră în Vladmir's Offering, iar acesta în Ristul's Devotion. Drumul întreg e scris în panoul din dreapta. Componentele cumpărate deja nu primesc etichetă.
+
+Rețetele sunt în `config.json`, la `recipes`, luate din [dotaconstants](https://github.com/odota/dotaconstants) în decembrie 2026. `short` e numele de pe etichetă. Dacă adaugi un item în tabelă, adaugă-i și rețeta.
 
 - Nu știe ce ai cumpărat deja: arată tot ce e în ofertă și e în tabelă.
 - În shop, numele unui suvenir e pe un augment **pentru** el, care ajută doar dacă ai suvenirul.

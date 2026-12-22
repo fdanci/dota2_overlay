@@ -12,6 +12,9 @@ internal sealed class MarksWindow : Window
     private const double MarkWidth = 118;
     private const double MarkHeight = 42;
 
+    /// <summary>Of those next to the price of a part, where there is less space.</summary>
+    private const double PartHeight = 34;
+
     private nint _handle;
     private Int32Rect _game;
     private IReadOnlyList<Mark> _marks = [];
@@ -35,10 +38,12 @@ internal sealed class MarksWindow : Window
         var scale = _game.Height / ScreenReader.Height;
         return new Rect(
             _game.X + ((mark.Center.X - (MarkWidth / 2)) * scale),
-            _game.Y + ((mark.Center.Y - (MarkHeight / 2)) * scale),
+            _game.Y + ((mark.Center.Y - (HeightOf(mark) / 2)) * scale),
             MarkWidth * scale,
-            MarkHeight * scale);
+            HeightOf(mark) * scale);
     });
+
+    private static double HeightOf(Mark mark) => mark.Into is null ? MarkHeight : PartHeight;
 
     public static Canvas Draw(IReadOnlyList<Mark> marks)
     {
@@ -55,16 +60,16 @@ internal sealed class MarksWindow : Window
             var box = new Border
             {
                 Width = MarkWidth,
-                Height = MarkHeight,
+                Height = HeightOf(mark),
                 CornerRadius = new CornerRadius(8),
                 Background = new SolidColorBrush(color),
                 BorderBrush = Brushes.White,
                 BorderThickness = new Thickness(mark.Verdict == Verdict.NotInTable ? 0 : 2),
                 Child = new TextBlock
                 {
-                    Text = text,
+                    Text = mark.Into is null ? text : $"→ {mark.Into}",
                     FontFamily = new FontFamily("Segoe UI"),
-                    FontSize = 23,
+                    FontSize = mark.Into is null ? 23 : 18,
                     FontWeight = FontWeights.Bold,
                     Foreground = Brushes.White,
                     HorizontalAlignment = HorizontalAlignment.Center,
@@ -72,7 +77,7 @@ internal sealed class MarksWindow : Window
                 },
             };
             Canvas.SetLeft(box, mark.Center.X - (MarkWidth / 2));
-            Canvas.SetTop(box, mark.Center.Y - (MarkHeight / 2));
+            Canvas.SetTop(box, mark.Center.Y - (HeightOf(mark) / 2));
             canvas.Children.Add(box);
         }
 

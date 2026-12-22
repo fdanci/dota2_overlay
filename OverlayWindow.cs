@@ -242,7 +242,7 @@ internal sealed class OverlayWindow : Window
                     covered.Add(new Rect(overlay.X, overlay.Y, overlay.Width, overlay.Height));
                 }
 
-                var view = await Task.Run(async () => ShopMatcher.Look(await _reader.ReadAsync(game, covered), hero));
+                var view = await Task.Run(async () => ShopMatcher.Look(await _reader.ReadAsync(game, covered), hero, _config.Recipes));
                 if (_stop.IsCancellationRequested)
                 {
                     return;

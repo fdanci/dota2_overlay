@@ -53,10 +53,10 @@ internal static class Program
         var texts = await new ScreenReader(config.Game).ReadFileAsync(picture).ConfigureAwait(false);
         foreach (var text in texts)
         {
-            Console.WriteLine($"{text.Place.X,5:0} {text.Place.Y,5:0}  {text.Text}");
+            Console.WriteLine($"{text.Place.X,5:0} {text.Place.Y,5:0} {text.Brightness,4}  {text.Text}");
         }
 
-        var view = ShopMatcher.Look(texts, hero);
+        var view = ShopMatcher.Look(texts, hero, config.Recipes);
         Console.WriteLine($"--- {(view.IsOpen ? "deschis" : "închis")}");
         foreach (var offer in view.Offers)
         {

@@ -6,7 +6,8 @@ namespace Dota2Overlay;
 /// A piece of text on the screen of the game, and where it is, from the top left corner of the game, as if the game were
 /// <see cref="ScreenReader.Height"/> high.
 /// </summary>
-internal sealed record ScreenText(string Text, Rect Place);
+/// <param name="Brightness">Of the letters, from 0 to 255.</param>
+internal sealed record ScreenText(string Text, Rect Place, int Brightness = 0);
 
 /// <summary>Something of the hero's table that the game offers now.</summary>
 /// <param name="IsGood">Whether to take it, or null when that depends on what the player has or wants.</param>
@@ -23,7 +24,8 @@ internal enum Verdict
 }
 
 /// <summary>What is written over the game next to something that it offers, around a point measured as for <see cref="ScreenText"/>.</summary>
-internal sealed record Mark(Verdict Verdict, Point Center);
+/// <param name="Into">The item of the table that this is a part of, when that is why to take it.</param>
+internal sealed record Mark(Verdict Verdict, Point Center, string? Into = null);
 
 /// <param name="IsOpen">Whether the shop, or a choice between rewards, is on the screen.</param>
 internal sealed record ShopView(bool IsOpen, IReadOnlyList<Offer> Offers, IReadOnlyList<Mark> Marks)
@@ -44,11 +46,15 @@ internal static class ShopMatcher
     /// </summary>
     private const string Souvenirs = "Suveniruri";
     private const string Augments = "Augmente";
+    private const string Items = "Iteme";
     private const string Augment = "AUGMENT";
+
+    /// <summary>The names of the parts that are owned are at about 105, and the others from 215 up, also when there is no gold for them.</summary>
+    private const int OwnedBrightness = 160;
 
     private static readonly string[] _rarities = ["COMMON", "UNCOMMON", "RARE", "MYTHICAL", "LEGENDARY", "ANCIENT", "IMMORTAL", "ELDRITCH"];
 
-    public static ShopView Look(IReadOnlyList<ScreenText> texts, Hero hero)
+    public static ShopView Look(IReadOnlyList<ScreenText> texts, Hero hero, IReadOnlyList<Recipe> recipes)
     {
         var letters = texts.Select(text => Letters(text.Text)).ToList();
         var isShop = letters.Any(text => _shopSigns.Any(text.Contains));
@@ -67,26 +73,76 @@ internal static class ShopMatcher
         }
 
         var offers = found.Select(name => (name.Text, Offer: ToOffer(name.Match, name.Text, texts, isShop))).ToList();
-        var marks = isShop
-            ? ItemMarks(texts, names).Concat(AugmentMarks(texts, offers))
-            : CardMarks(texts, offers);
-        return new ShopView(true, [.. offers.Select(offer => offer.Offer).Distinct()], [.. marks]);
+        if (!isShop)
+        {
+            return new ShopView(true, [.. offers.Select(offer => offer.Offer).Distinct()], [.. CardMarks(texts, offers)]);
+        }
+
+        var uses = PartFinder.Uses(hero.Sections.Where(section => section.Title == Items).SelectMany(section => section.Rows).Select(row => row[0]), recipes);
+        var columns = Columns(texts);
+        var parts = Parts(texts, columns, uses).ToList();
+        var items = ItemMarks(texts, columns, names, uses).ToList();
+        return new ShopView(
+            true,
+            [.. offers.Select(offer => offer.Offer).Concat(items.Concat(parts).Where(item => item.Use is not null).Select(item => ToOffer(item.Use!, uses))).Distinct()],
+            [.. items.Concat(parts).Select(item => item.Mark), .. AugmentMarks(texts, offers)]);
     }
 
+    private static Offer ToOffer(Use use, IReadOnlyList<Use> uses)
+    {
+        // Through what it goes there, and where else it could go.
+        var through = use.Steps.Count > 1 ? $"prin {string.Join(" → ", use.Steps.SkipLast(1))}" : "";
+        var others = uses.Where(other => other.Name == use.Name && other.Steps[^1] != use.Steps[^1]).Select(other => other.Steps[^1]).Distinct().ToList();
+        var also = others.Count > 0 ? $"și în {string.Join(", ", others)}" : "";
+        return new Offer("Componente", use.Name, $"→ {use.Steps[^1]}", string.Join(" · ", new[] { through, also }.Where(text => text.Length > 0)), true);
+    }
+
+    /// <summary>The names of the big items, one over each column. They are on the same line as the title of the augments.</summary>
+    private static IReadOnlyList<ScreenText> Columns(IReadOnlyList<ScreenText> texts) =>
+        texts.FirstOrDefault(text => Letters(text.Text) == "AUGMENTS") is { } augments
+            ? [.. texts.Where(text => IsName(text)
+                && Math.Abs(Middle(text).Y - Middle(augments).Y) < 40
+                && text.Place.Right < augments.Place.Left - 60)]
+            : [];
+
+    /// <summary>At the right of the price of each part that goes into an item of the table, unless it is owned.</summary>
+    private static IEnumerable<(Mark Mark, Use? Use)> Parts(IReadOnlyList<ScreenText> texts, IReadOnlyList<ScreenText> columns, IReadOnlyList<Use> uses)
+    {
+        foreach (var column in columns)
+        {
+            foreach (var part in texts.Where(text => IsName(text)
+                && text.Place.Top > column.Place.Bottom + 200
+                && Math.Abs(text.Place.Left - Middle(column).X) < 250
+                && text.Brightness > OwnedBrightness))
+            {
+                if (UseOf(part, uses, column) is { } use)
+                {
+                    yield return (new Mark(Verdict.Take, new Point(part.Place.Left + 285, Middle(part).Y + 37), use.Short), use);
+                }
+            }
+        }
+    }
+
+    /// <summary>What a part is for: rather through the item of its column, if that one goes further, else what is first in the table.</summary>
+    private static Use? UseOf(ScreenText text, IReadOnlyList<Use> uses, ScreenText? column = null)
+    {
+        var found = uses.Where(use => IsSame(text.Text, use.Name)).ToList();
+        return found.FirstOrDefault(use => column is not null && use.Steps.Any(step => IsSame(column.Text, step))) ?? found.FirstOrDefault();
+    }
+
+    private static bool IsSame(string read, string name) => Mistakes(Letters(read), Letters(name)) <= Letters(name).Length / 5;
+
     /// <summary>At the left of the picture of each column's item, and at the left of the price of what is offered for a limited time.</summary>
-    private static IEnumerable<Mark> ItemMarks(IReadOnlyList<ScreenText> texts, List<(string Section, string[] Row, string Name)> names)
+    private static IEnumerable<(Mark Mark, Use? Use)> ItemMarks(
+        IReadOnlyList<ScreenText> texts,
+        IReadOnlyList<ScreenText> columns,
+        List<(string Section, string[] Row, string Name)> names,
+        IReadOnlyList<Use> uses)
     {
         var items = names.Where(name => name.Section is not (Augments or Souvenirs)).ToList();
-        var augments = texts.FirstOrDefault(text => Letters(text.Text) == "AUGMENTS");
-        if (augments is not null)
+        foreach (var column in columns)
         {
-            // The names of the columns are on the same line as the title of the augments.
-            foreach (var column in texts.Where(text => IsName(text)
-                && Math.Abs(Middle(text).Y - Middle(augments).Y) < 40
-                && text.Place.Right < augments.Place.Left - 60))
-            {
-                yield return new Mark(OfItem(column, items), Middle(column) + new Vector(-168, 156));
-            }
+            yield return OfItem(column, items, uses, Middle(column) + new Vector(-168, 156));
         }
 
         var limited = texts.FirstOrDefault(text => Letters(text.Text).Contains("LIMITEDTIMEOFFER"));
@@ -101,7 +157,7 @@ internal static class ShopMatcher
             && text.Place.Top > limited.Place.Bottom + 30
             && text.Place.Top < (lives?.Place.Top ?? limited.Place.Bottom + 600) - 20))
         {
-            yield return new Mark(OfItem(item, items), new Point(Middle(limited).X - 190, Middle(item).Y + 96));
+            yield return OfItem(item, items, uses, new Point(Middle(limited).X - 190, Middle(item).Y + 96));
         }
     }
 
@@ -138,12 +194,21 @@ internal static class ShopMatcher
         }
     }
 
-    private static Verdict OfItem(ScreenText text, List<(string Section, string[] Row, string Name)> items) => Best(text.Text, items) switch
+    private static (Mark Mark, Use? Use) OfItem(
+        ScreenText text,
+        List<(string Section, string[] Row, string Name)> items,
+        IReadOnlyList<Use> uses,
+        Point center)
     {
-        null => Verdict.NotInTable,
-        { Row: [_, ['-', ..], ..] } => Verdict.Avoid,
-        _ => Verdict.Take,
-    };
+        if (Best(text.Text, items) is { } item)
+        {
+            return (new Mark(item.Row.ElementAtOrDefault(1)?.StartsWith('-') == true ? Verdict.Avoid : Verdict.Take, center), null);
+        }
+
+        return UseOf(text, uses) is { } use
+            ? (new Mark(Verdict.Take, center, use.Short), use)
+            : (new Mark(Verdict.NotInTable, center), null);
+    }
 
     private static Verdict Of(Offer? offer) => offer switch
     {

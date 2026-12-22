@@ -3,8 +3,8 @@ using System.Text.Json;
 
 namespace Dota2Overlay;
 
-/// <summary>What config.json holds: the keys and the table of each hero.</summary>
-internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IReadOnlyList<Hero> Heroes)
+/// <summary>What config.json holds: the keys, what items are made of, and the table of each hero.</summary>
+internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IReadOnlyList<Recipe> Recipes, IReadOnlyList<Hero> Heroes)
 {
     private static readonly JsonSerializerOptions _json = new()
     {
@@ -27,6 +27,9 @@ internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IRe
 }
 
 internal sealed record HotkeyNames(string Toggle, string Side, string Size, string Read, string Exit);
+
+/// <param name="Short">The name of the item in the little space next to one of its parts.</param>
+internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts);
 
 internal sealed record Hero(string Name, string Hotkey, string Skills, IReadOnlyList<Section> Sections);
 
