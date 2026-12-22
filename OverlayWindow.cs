@@ -1,0 +1,246 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace Dota2Overlay;
+
+/// <summary>The table of one hero, over the game. The clicks go through it, and only the hotkeys change it.</summary>
+internal sealed class OverlayWindow : Window
+{
+    private const double TableWidth = 430;
+    private const double Edge = 12;
+
+    /// <summary>Parts of the screen: under the top bar of the game, and above its minimap.</summary>
+    private const double TopPart = 0.06;
+    private const double HeightPart = 0.70;
+
+    private static readonly double[] _sizes = [0.8, 1, 1.2];
+
+    private static readonly Brush _background = Solid(0xEE, 0x10, 0x12, 0x18);
+    private static readonly Brush _text = Solid(0xFF, 0xF2, 0xF2, 0xF2);
+    private static readonly Brush _dim = Solid(0xFF, 0xB4, 0xB8, 0xC0);
+    private static readonly Brush _title = Solid(0xFF, 0xFF, 0xD0, 0x70);
+    private static readonly Brush _good = Solid(0xFF, 0x7D, 0xDC, 0x8C);
+    private static readonly Brush _bad = Solid(0xFF, 0xFF, 0x86, 0x7C);
+
+    private readonly Config _config;
+    private readonly string _statePath;
+    private readonly List<(string Hotkey, string Label, Action Do)> _commands;
+    private readonly HashSet<string> _notRegistered = [];
+    private readonly DispatcherTimer _onTop = new() { Interval = TimeSpan.FromSeconds(2) };
+
+    private State _state;
+    private nint _handle;
+
+    public OverlayWindow(Config config, string statePath)
+    {
+        (_config, _statePath) = (config, statePath);
+        _state = State.Load(statePath);
+        _state = _state with { Size = Math.Clamp(_state.Size, 0, _sizes.Length - 1) };
+        _commands =
+        [
+            .. config.Heroes.Select(hero => (hero.Hotkey, hero.Name, (Action)(() => Show(hero)))),
+            (config.Hotkeys.Toggle, "ascunde", Toggle),
+            (config.Hotkeys.Side, "mută", () => Change(_state with { OnRight = !_state.OnRight })),
+            (config.Hotkeys.Size, "mărime", () => Change(_state with { Size = (_state.Size + 1) % _sizes.Length })),
+            (config.Hotkeys.Exit, "închide", Close),
+        ];
+
+        Title = "Dota2Overlay";
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
+        Topmost = true;
+        ShowActivated = false;
+        ShowInTaskbar = false;
+        SizeToContent = SizeToContent.WidthAndHeight;
+        FontFamily = new FontFamily("Segoe UI");
+        SizeChanged += (_, _) => Place();
+        _onTop.Tick += (_, _) => Native.KeepOnTop(_handle);
+    }
+
+    private Hero Current => _config.Heroes.FirstOrDefault(hero => hero.Name == _state.Hero) ?? _config.Heroes[0];
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _handle = new WindowInteropHelper(this).Handle;
+        Native.LetClicksThrough(_handle);
+        HwndSource.FromHwnd(_handle).AddHook(OnMessage);
+        for (var id = 0; id < _commands.Count; id++)
+        {
+            if (!Native.Register(_handle, id, _commands[id].Hotkey))
+            {
+                _notRegistered.Add(_commands[id].Hotkey);
+            }
+        }
+
+        _onTop.Start();
+        Draw();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _onTop.Stop();
+        for (var id = 0; id < _commands.Count; id++)
+        {
+            Native.UnregisterHotKey(_handle, id);
+        }
+
+        base.OnClosed(e);
+    }
+
+    private static SolidColorBrush Solid(byte alpha, byte red, byte green, byte blue)
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(alpha, red, green, blue));
+        brush.Freeze();
+        return brush;
+    }
+
+    private static TextBlock Text(string text, Brush brush, double size = 12, bool bold = false) => new()
+    {
+        Text = text,
+        Foreground = brush,
+        FontSize = size,
+        FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
+        TextWrapping = TextWrapping.Wrap,
+        Margin = new Thickness(0, 1, 6, 1),
+    };
+
+    private static Grid Row(string[] cells)
+    {
+        var grid = new Grid();
+        foreach (var width in new[] { 145.0, 75, TableWidth - 220 })
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
+        }
+
+        var tag = cells.ElementAtOrDefault(1) ?? "";
+        var tagBrush = tag.StartsWith('+') ? _good : tag.StartsWith('-') ? _bad : _dim;
+        TextBlock[] texts =
+        [
+            Text(cells.ElementAtOrDefault(0) ?? "", _text, bold: true),
+            Text(tag.TrimStart('+', '-'), tagBrush),
+            Text(cells.ElementAtOrDefault(2) ?? "", _dim),
+        ];
+        for (var column = 0; column < texts.Length; column++)
+        {
+            Grid.SetColumn(texts[column], column);
+            grid.Children.Add(texts[column]);
+        }
+
+        return grid;
+    }
+
+    private nint OnMessage(nint window, int message, nint id, nint keys, ref bool handled)
+    {
+        if (message == Native.HotkeyMessage && id >= 0 && id < _commands.Count)
+        {
+            handled = true;
+            _commands[(int)id].Do();
+        }
+
+        return 0;
+    }
+
+    /// <summary>A hero's key also brings the table back when it is hidden.</summary>
+    private void Show(Hero hero)
+    {
+        Change(_state with { Hero = hero.Name });
+        Visibility = Visibility.Visible;
+    }
+
+    private void Toggle() => Visibility = IsVisible ? Visibility.Hidden : Visibility.Visible;
+
+    private void Change(State state)
+    {
+        _state = state;
+        state.Save(_statePath);
+        Draw();
+    }
+
+    private void Draw()
+    {
+        var hero = Current;
+        var table = new StackPanel { Width = TableWidth };
+        table.Children.Add(Heroes(hero));
+        table.Children.Add(Text($"Abilități: {hero.Skills}", _dim));
+        foreach (var section in hero.Sections)
+        {
+            var title = Text(section.Title, _title, 13, bold: true);
+            title.Margin = new Thickness(0, 6, 0, 1);
+            table.Children.Add(title);
+            if (section.Order is not null)
+            {
+                table.Children.Add(Text($"Ordine: {section.Order}", _dim));
+            }
+
+            foreach (var row in section.Rows)
+            {
+                table.Children.Add(Row(row));
+            }
+        }
+
+        table.Children.Add(Keys());
+        table.Children.Add(Text(_config.Note, _dim, 11));
+
+        var border = new Border
+        {
+            Background = _background,
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(12, 8, 12, 8),
+            Child = table,
+        };
+        border.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+        // As large as asked for, but never so tall that it covers the minimap.
+        var screen = SystemParameters.PrimaryScreenHeight;
+        var scale = Math.Min(screen / 1080 * _sizes[_state.Size], screen * HeightPart / border.DesiredSize.Height);
+        border.LayoutTransform = new ScaleTransform(scale, scale);
+        Content = border;
+        Place();
+    }
+
+    /// <summary>All the heroes with their keys, the one that is shown in color.</summary>
+    private WrapPanel Heroes(Hero shown)
+    {
+        var line = new WrapPanel();
+        foreach (var hero in _config.Heroes)
+        {
+            var name = Text(hero.Name, hero == shown ? _title : _dim, 16, bold: hero == shown);
+            var key = Text(hero.Hotkey, KeyBrush(hero.Hotkey), 11);
+            key.VerticalAlignment = VerticalAlignment.Center;
+            key.Margin = new Thickness(0, 3, 16, 0);
+            line.Children.Add(name);
+            line.Children.Add(key);
+        }
+
+        return line;
+    }
+
+    private WrapPanel Keys()
+    {
+        var line = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        foreach (var (hotkey, label, _) in _commands.Skip(_config.Heroes.Count))
+        {
+            var key = Text(hotkey, KeyBrush(hotkey), 11, bold: true);
+            var text = Text(_notRegistered.Contains(hotkey) ? $"{label} (tastă ocupată)" : label, _dim, 11);
+            text.Margin = new Thickness(0, 1, 12, 1);
+            line.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { key, text } });
+        }
+
+        return line;
+    }
+
+    /// <summary>Red for a key that does not work, since another program holds it.</summary>
+    private Brush KeyBrush(string hotkey) => _notRegistered.Contains(hotkey) ? _bad : _text;
+
+    private void Place()
+    {
+        Top = SystemParameters.PrimaryScreenHeight * TopPart;
+        Left = _state.OnRight ? SystemParameters.PrimaryScreenWidth - ActualWidth - Edge : Edge;
+    }
+}

@@ -1,0 +1,62 @@
+using System.IO;
+using System.Text.Json;
+
+namespace Dota2Overlay;
+
+/// <summary>What config.json holds: the keys and the table of each hero.</summary>
+internal sealed record Config(HotkeyNames Hotkeys, string Note, IReadOnlyList<Hero> Heroes)
+{
+    private static readonly JsonSerializerOptions _json = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+    };
+
+    public static Config Load(string path)
+    {
+        var config = JsonSerializer.Deserialize<Config>(File.ReadAllText(path), _json)
+            ?? throw new InvalidDataException("config.json e gol.");
+        if (config.Heroes.Count == 0)
+        {
+            throw new InvalidDataException("config.json nu are niciun erou.");
+        }
+
+        return config;
+    }
+}
+
+internal sealed record HotkeyNames(string Toggle, string Side, string Size, string Exit);
+
+internal sealed record Hero(string Name, string Hotkey, string Skills, IReadOnlyList<Section> Sections);
+
+/// <summary>Each row is a name, a tag and a detail. A tag that starts with + is drawn green, and one with - red.</summary>
+internal sealed record Section(string Title, IReadOnlyList<string[]> Rows, string? Order = null);
+
+/// <summary>What the overlay remembers from one run to the next.</summary>
+internal sealed record State(string Hero = "", bool OnRight = false, int Size = 1)
+{
+    public static State Load(string path)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<State>(File.ReadAllText(path)) ?? new State();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new State();
+        }
+    }
+
+    public void Save(string path)
+    {
+        try
+        {
+            File.WriteAllText(path, JsonSerializer.Serialize(this));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Only the last choice is lost.
+        }
+    }
+}
