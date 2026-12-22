@@ -1,7 +1,7 @@
 # dota2_overlay
 
 Un overlay pentru modul Midway of Madness din Dota 2: arată peste joc suvenirurile, augmentele, itemele și antichitățile
-pentru Legion Commander, Lina și Kunkka. Când se deschide shop-ul sau o alegere de recompensă, arată doar ce e în ofertă
+pentru Legion Commander, Lina, Kunkka și Crystal Maiden. Când se deschide shop-ul sau o alegere de recompensă, arată doar ce e în ofertă
 și are eroul în tabelă. În luptă nu se vede nimic.
 
 E o fereastră Windows obișnuită, transparentă, prin care trec clickurile. Nu citește memoria jocului și nu modifică nimic în el.
@@ -21,7 +21,7 @@ dotnet publish -c Release -o app
 
 | Tastă | Ce face |
 |---|---|
-| `Ctrl+F1` / `Ctrl+F2` / `Ctrl+F3` | Legion / Lina / Kunkka: arată tabela eroului sau, în shop, schimbă panoul |
+| `Ctrl+F1` / `Ctrl+F2` / `Ctrl+F3` / `Ctrl+F4` | Legion / Lina / Kunkka / Crystal Maiden: arată tabela eroului sau, în shop, schimbă panoul |
 | `Ctrl+F6` | arată sau ascunde tabela întreagă |
 | `Ctrl+F7` | mută în stânga sau în dreapta |
 | `Ctrl+F8` | schimbă mărimea |

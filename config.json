@@ -55,7 +55,16 @@
     { "item": "Perseverance", "short": "Persevera", "parts": ["Ring of Health", "Void Stone"] },
     { "item": "Bracer", "short": "Bracer", "parts": ["Circlet", "Gauntlets of Strength"] },
     { "item": "Null Talisman", "short": "Null", "parts": ["Circlet", "Mantle of Intelligence"] },
-    { "item": "Wraith Band", "short": "Wraith", "parts": ["Circlet", "Slippers of Agility"] }
+    { "item": "Wraith Band", "short": "Wraith", "parts": ["Circlet", "Slippers of Agility"] },
+    { "item": "Boots of Bearing", "short": "Bearing", "parts": ["Tranquil Boots", "Drum of Endurance", "Ring of Tarrasque"] },
+    { "item": "Wind Waker", "short": "Waker", "parts": ["Eul's Scepter of Divinity", "Mystic Staff"] },
+    { "item": "Guardian Greaves", "short": "Greaves", "parts": ["Arcane Boots", "Mekansm"] },
+    { "item": "Tranquil Boots", "short": "Tranquil", "parts": ["Boots of Speed", "Wind Lace", "Ring of Regen"] },
+    { "item": "Drum of Endurance", "short": "Drum", "parts": ["Headdress", "Belt of Strength", "Wind Lace"] },
+    { "item": "Eul's Scepter of Divinity", "short": "Eul's", "parts": ["Staff of Wizardry", "Void Stone", "Wind Lace"] },
+    { "item": "Arcane Boots", "short": "Arcane", "parts": ["Boots of Speed", "Ring of Basilius", "Wizard Hat"] },
+    { "item": "Mekansm", "short": "Mekansm", "parts": ["Headdress", "Chainmail"] },
+    { "item": "Headdress", "short": "Headdress", "parts": ["Ring of Regen"] }
   ],
   "heroes": [
     {
@@ -197,6 +206,55 @@
             ["Spell Prism", "+38%", "Win rate 54%"],
             ["Treads of Ermacor", "19%", "Win rate 49%"],
             ["Timeless Relic", "12%", "Win rate 69% după min. 30"]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crystal Maiden",
+      "hotkey": "Ctrl+F4",
+      "skills": "Crystal Nova → Frostbite, cu Arcane Aura la nivelul 2",
+      "sections": [
+        {
+          "title": "Suveniruri",
+          "rows": [
+            ["Miniature Igloo", "+Esențial", "Frostbite îi vindecă pe aliați"],
+            ["Keen Beacon", "+Foarte bun", "2 turete la fiecare 3 vrăji"],
+            ["Arctic Coat", "Bun", "Ultimate de la nivelul 1, îl dirijezi"],
+            ["Fundamental Threads", "Bun la start", "Legătură cu un aliat: viteză și vindecare"],
+            ["Gorgon's Gem", "Târziu", "Mana devine scut"],
+            ["Stormcrafter's Armor", "Târziu", "Respinge inamicii la damage mare"],
+            ["Grand Magus Staff", "Bun", "Printre cele mai folosite"]
+          ]
+        },
+        {
+          "title": "Augmente",
+          "rows": [
+            ["Arcane Aura", "Devreme", "Regenerare +0,5–1,25 și mană +50–125", "", "Mana regen|Mana restore"],
+            ["Freezing Field", "Mijloc", "Rază +75–150 și încetinire", "", "Radius|Slow"],
+            ["Augment Amplifier", "Mijloc", "Celelalte din item +15 / 25 / 35%"],
+            ["Zappy's Magic Res.", "Târziu", "+15% rezistență la magie", "Zappy's Magic Resistance"]
+          ]
+        },
+        {
+          "title": "Iteme",
+          "rows": [
+            ["Aghanim's Shard", "+89%", ""],
+            ["Octarine Core", "+63%", "Win rate 54%"],
+            ["Aghanim's Scepter", "51%", "Win rate 47%"],
+            ["Boots of Bearing", "44%", "Win rate 47%"],
+            ["Wind Waker", "40%", "Win rate 52%"],
+            ["Guardian Greaves", "16%", "Win rate 48%"]
+          ]
+        },
+        {
+          "title": "Antichități",
+          "order": "Force Boots → Telescope → Spell Prism",
+          "rows": [
+            ["Spell Prism", "+46%", "Win rate 51%"],
+            ["Force Boots", "21%", "Win rate 46%"],
+            ["Wand of the Brine", "16%", "Win rate 65% după min. 30"],
+            ["Timeless Relic", "Târziu", "Win rate 63%"]
           ]
         }
       ]
