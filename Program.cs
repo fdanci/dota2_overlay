@@ -57,6 +57,7 @@ internal static class Program
         }
 
         var view = ShopMatcher.Look(texts, hero, config.Recipes);
+        Console.WriteLine($"--- erou: {PlayedHero.Find(texts, config.Heroes)?.Name ?? "necunoscut"}");
         Console.WriteLine($"--- {(view.IsOpen ? "deschis" : "închis")}");
         foreach (var offer in view.Offers)
         {

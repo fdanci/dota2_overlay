@@ -30,6 +30,15 @@ dotnet publish -c Release -o app
 
 Cât timp rulează overlay-ul, tastele acestea nu mai ajung la alte programe. O tastă ținută deja de alt program apare cu roșu.
 
+## Alegerea eroului
+
+Overlay-ul citește numele eroului din bara de jos a jocului și trece singur pe tabela lui, dacă o are. Numele
+trebuie citit la fel de două ori la rând.
+
+- O tastă de erou are întâietate: tabela aleasă cu ea rămâne până când în bara de jos apare alt erou.
+- Dacă selectezi un coechipier, bara arată eroul lui, deci și overlay-ul. Revine când îți selectezi eroul.
+- Pentru un erou fără tabelă rămâne ultima tabelă, iar verdictele nu sunt pentru el.
+
 ## Citirea shop-ului
 
 Cât timp Dota 2 e în față, overlay-ul face o dată pe secundă o poză a mijlocului ecranului și citește numele scrise acolo, cu
@@ -68,6 +77,7 @@ Cu încă o cale la sfârșit, de exemplu `C:\cale\verdicte.png`, salvează acol
 Eroii, tabelele și tastele sunt în `config.json`. După o schimbare, se rulează din nou `dotnet publish`.
 Un rând e `["nume", "etichetă", "detaliu"]`, iar o etichetă care începe cu `+` e verde și una cu `-` e roșie.
 Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Unicycle"` caută oricare dintre cele două.
+`inGame` spune cum scrie jocul numele unui erou, dacă diferă de `name`.
 La augmente, al cincilea spune ce efect e cel bun: `"Width|Stun"`.
 
 ## De unde vin datele

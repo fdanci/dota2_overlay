@@ -129,7 +129,7 @@ internal static class ShopMatcher
         return found.FirstOrDefault(use => column is not null && use.Steps.Any(step => IsSame(column.Text, step))) ?? found.FirstOrDefault();
     }
 
-    private static bool IsSame(string read, string name) => Mistakes(Letters(read), Letters(name)) <= Letters(name).Length / 5;
+    public static bool IsSame(string read, string name) => Mistakes(Letters(read), Letters(name)) <= Letters(name).Length / 5;
 
     /// <summary>At the left of the picture of each column's item, and at the left of the price of what is offered for a limited time.</summary>
     private static IEnumerable<(Mark Mark, Use? Use)> ItemMarks(

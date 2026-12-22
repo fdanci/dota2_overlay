@@ -46,6 +46,7 @@ internal sealed class OverlayWindow : Window
     private readonly List<(string Hotkey, string Label, Action Do)> _commands;
     private readonly HashSet<string> _notRegistered = [];
     private readonly ScreenReader _reader;
+    private readonly PlayedHero _played;
     private readonly MarksWindow _marks = new();
     private readonly CancellationTokenSource _stop = new();
     private readonly DispatcherTimer _onTop = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -63,6 +64,7 @@ internal sealed class OverlayWindow : Window
     {
         (_config, _statePath) = (config, statePath);
         _reader = new ScreenReader(config.Game);
+        _played = new PlayedHero(config.Heroes);
         _problem = _reader.CanRead ? null : "Windows nu are cititorul de text în engleză";
         _state = State.Load(statePath);
         _state = _state with { Size = Math.Clamp(_state.Size, 0, _sizes.Length - 1) };
@@ -227,6 +229,7 @@ internal sealed class OverlayWindow : Window
             }
 
             var before = (_shop, _problem);
+            var shown = hero;
             try
             {
                 if (_reader.GameOnTop() is not { } game)
@@ -242,7 +245,7 @@ internal sealed class OverlayWindow : Window
                     covered.Add(new Rect(overlay.X, overlay.Y, overlay.Width, overlay.Height));
                 }
 
-                var view = await Task.Run(async () => ShopMatcher.Look(await _reader.ReadAsync(game, covered), hero, _config.Recipes));
+                var texts = await Task.Run(() => _reader.ReadAsync(game, covered));
                 if (_stop.IsCancellationRequested)
                 {
                     return;
@@ -252,6 +255,15 @@ internal sealed class OverlayWindow : Window
                 {
                     continue;
                 }
+
+                if (_played.Changed(texts) is { } played && played != hero)
+                {
+                    hero = played;
+                    _state = _state with { Hero = hero.Name };
+                    _state.Save(_statePath);
+                }
+
+                var view = ShopMatcher.Look(texts, hero, _config.Recipes);
 
                 // Unlike the panel, the marks are over the fight if they stay after the shop.
                 _marks.Put(game, view.Marks);
@@ -271,7 +283,7 @@ internal sealed class OverlayWindow : Window
                 _marks.Clear();
             }
 
-            if (!_stop.IsCancellationRequested && !Same(before, (_shop, _problem)))
+            if (!_stop.IsCancellationRequested && (hero != shown || !Same(before, (_shop, _problem))))
             {
                 Draw();
             }

@@ -31,7 +31,8 @@ internal sealed record HotkeyNames(string Toggle, string Side, string Size, stri
 /// <param name="Short">The name of the item in the little space next to one of its parts.</param>
 internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts);
 
-internal sealed record Hero(string Name, string Hotkey, string Skills, IReadOnlyList<Section> Sections);
+/// <param name="InGame">How the game writes the name, when it is not the same.</param>
+internal sealed record Hero(string Name, string Hotkey, string Skills, IReadOnlyList<Section> Sections, string? InGame = null);
 
 /// <summary>Each row is a name, a tag and a detail. A tag that starts with + is drawn green, and one with - red.
 /// The fourth cell, if there is one, is how the game writes the name, with | between more names.

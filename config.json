@@ -69,6 +69,7 @@
   "heroes": [
     {
       "name": "Legion",
+      "inGame": "Legion Commander",
       "hotkey": "Ctrl+F1",
       "skills": "Overwhelming Odds → Press the Attack / Moment of Courage",
       "sections": [
