@@ -38,6 +38,7 @@ internal static class Program
     /// <summary>Writes what is read from a screenshot of the game, and what of it the hero needs, to see why a name is missed.</summary>
     private static async Task<int> CheckAsync(string picture, string name)
     {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
         var config = Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json"));
         var hero = config.Heroes.First(hero => hero.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         var texts = await new ScreenReader(config.Game).ReadFileAsync(picture).ConfigureAwait(false);
@@ -50,7 +51,7 @@ internal static class Program
         Console.WriteLine($"--- {(view.IsOpen ? "deschis" : "închis")}");
         foreach (var offer in view.Offers)
         {
-            Console.WriteLine($"{offer.Section}: {offer.Name} [{offer.Tag}] {offer.Detail}");
+            Console.WriteLine($"{offer.IsGood?.ToString() ?? "-",-5} {offer.Section}: {offer.Name} [{offer.Tag}] {offer.Detail}");
         }
 
         return 0;

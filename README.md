@@ -37,6 +37,8 @@ cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calcula
 
 - Jocul trebuie să fie în engleză, iar Windows să aibă instalată limba engleză.
 - Nu știe ce ai cumpărat deja: arată tot ce e în ofertă și e în tabelă.
+- În shop, numele unui suvenir e pe un augment **pentru** el, care ajută doar dacă ai suvenirul.
+- Un augment e verde doar dacă efectul lui e cel din tabelă. Altfel e alb, cu efectul scris dedesubt.
 - Itemele se recunosc după titlul coloanei din shop, nu după componentele lor.
 
 Dacă scapă un nume, un screenshot al jocului se poate verifica așa:
@@ -50,6 +52,7 @@ Dacă scapă un nume, un screenshot al jocului se poate verifica așa:
 Eroii, tabelele și tastele sunt în `config.json`. După o schimbare, se rulează din nou `dotnet publish`.
 Un rând e `["nume", "etichetă", "detaliu"]`, iar o etichetă care începe cu `+` e verde și una cu `-` e roșie.
 Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Unicycle"` caută oricare dintre cele două.
+La augmente, al cincilea spune ce efect e cel bun: `"Width|Stun"`.
 
 ## De unde vin datele
 

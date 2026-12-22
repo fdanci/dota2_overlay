@@ -309,7 +309,7 @@ internal sealed class OverlayWindow : Window
             list.Children.Add(title);
             foreach (var offer in section)
             {
-                var brush = offer.Tag.StartsWith('-') ? _bad : _good;
+                var brush = offer.IsGood switch { true => _good, false => _bad, null => _text };
                 list.Children.Add(Text($"{offer.Name}  ·  {offer.Tag.TrimStart('+', '-')}", brush, 13, bold: true));
                 if (offer.Detail.Length > 0)
                 {

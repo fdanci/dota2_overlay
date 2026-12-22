@@ -31,7 +31,8 @@ internal sealed record HotkeyNames(string Toggle, string Side, string Size, stri
 internal sealed record Hero(string Name, string Hotkey, string Skills, IReadOnlyList<Section> Sections);
 
 /// <summary>Each row is a name, a tag and a detail. A tag that starts with + is drawn green, and one with - red.
-/// The fourth cell, if there is one, is how the game writes the name, with | between more names.</summary>
+/// The fourth cell, if there is one, is how the game writes the name, with | between more names.
+/// The fifth, for an augment, is what its effect has to be about, as the game writes it, with | between more words.</summary>
 internal sealed record Section(string Title, IReadOnlyList<string[]> Rows, string? Order = null);
 
 /// <summary>What the overlay remembers from one run to the next.</summary>
