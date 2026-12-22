@@ -263,7 +263,7 @@ internal sealed class OverlayWindow : Window
                     _state.Save(_statePath);
                 }
 
-                var view = ShopMatcher.Look(texts, hero, _config.Recipes);
+                var view = ShopMatcher.Look(texts, hero, _config.Recipes, _config.Top);
 
                 // Unlike the panel, the marks are over the fight if they stay after the shop.
                 _marks.Put(game, view.Marks);

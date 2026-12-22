@@ -55,7 +55,7 @@ internal sealed class MarksWindow : Window
         {
             var (text, color) = mark.Verdict switch
             {
-                Verdict.Take => ("✓ DA", Color.FromRgb(0x1E, 0x8E, 0x3E)),
+                Verdict.Take => (mark.Rank is null ? "✓ DA" : "DA", Color.FromRgb(0x1E, 0x8E, 0x3E)),
                 Verdict.Maybe => ("? POATE", Color.FromRgb(0xB2, 0x6A, 0x00)),
                 Verdict.Avoid => ("✕ NU", Color.FromRgb(0xC5, 0x22, 0x1F)),
                 _ => ("✕ NU", Color.FromRgb(0x55, 0x5A, 0x64)),
@@ -80,7 +80,7 @@ internal sealed class MarksWindow : Window
                 Background = new SolidColorBrush(color),
                 BorderBrush = Brushes.White,
                 BorderThickness = new Thickness(mark.Verdict == Verdict.NotInTable ? 0 : 2),
-                Child = lines,
+                Child = mark.Rank is null ? lines : Ranked(mark.Rank.Value, lines),
             };
             Canvas.SetLeft(box, mark.Center.X - (MarkWidth / 2));
             Canvas.SetTop(box, mark.Center.Y - (HeightOf(mark) / 2));
@@ -88,6 +88,29 @@ internal sealed class MarksWindow : Window
         }
 
         return canvas;
+    }
+
+    /// <summary>The place in the top, at the left of the lines, which are made smaller if they are too long for the rest.</summary>
+    private static DockPanel Ranked(int rank, StackPanel lines)
+    {
+        var place = new Border
+        {
+            Width = 26,
+            Background = Brushes.White,
+            CornerRadius = new CornerRadius(5, 0, 0, 5),
+            Child = new TextBlock
+            {
+                Text = $"{rank}",
+                FontFamily = new FontFamily("Segoe UI"),
+                FontSize = 26,
+                FontWeight = FontWeights.Black,
+                Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x5C, 0x2A)),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
+        };
+        DockPanel.SetDock(place, Dock.Left);
+        return new DockPanel { Children = { place, new Viewbox { StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(3, 0, 3, 0), Child = lines } } };
     }
 
     /// <summary>The same text is read a little to the side, or in another order, from one time to the next.</summary>

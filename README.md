@@ -46,17 +46,25 @@ cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calcula
 
 - Jocul trebuie să fie în engleză, iar Windows să aibă instalată limba engleză.
 
-Lângă fiecare item, augment și recompensă apare un verdict:
+În shop sunt marcate doar cele mai bune 4 iteme de cumpărat atunci, cu locul lor de la 1 la 4:
 
 | Etichetă | Ce înseamnă |
 |---|---|
-| ✓ DA, verde | e în tabela eroului |
-| ? POATE, portocaliu | augment cu alt efect decât cel din tabelă, sau pentru un suvenir pe care poate nu-l ai |
-| → Scepter, verde | intră în Aghanim's Scepter, care e în tabela eroului |
-| ✕ NU, roșu | tabela spune să fie evitat |
-| ✕ NU, gri | nu e în tabelă |
+| **1** DA, verde | itemul e în tabela eroului |
+| **1** → Scepter, verde | componenta intră în Aghanim's Scepter, care e în tabela eroului |
+| ✓ DA, verde, fără număr | augment cu efectul din tabelă |
 
-Verdictul unui item e lângă poza lui, în capul coloanei. O componentă are eticheta ei, lângă preț, când intră într-un item din tabelă, direct sau prin alt item. De exemplu, Buckler intră în Vladmir's Offering, iar acesta în Ristul's Devotion. Drumul întreg e scris în panoul din dreapta. Componentele cumpărate deja nu primesc etichetă.
+Restul itemelor rămân fără etichetă. Topul se face doar din itemele eroului și din componentele lor, după win rate. La
+egalitate, întâi ce are nevoie de mai puțini pași, apoi ordinea din tabelă. Nu ține cont de aur. Câte se arată se schimbă
+din `config.json`, la `top`.
+
+Verdictul unui item e lângă poza lui, în capul coloanei, și ține loc și pentru componentele lui. O componentă din altă
+coloană are eticheta ei, lângă preț, când intră într-un item din tabelă, direct sau prin alt item. De exemplu, Buckler intră
+în Vladmir's Offering, iar acesta în Ristul's Devotion. Drumul întreg e scris în panoul din dreapta. Componentele cumpărate
+deja nu intră în top.
+
+La recompense, unde se alege una singură, fiecare are verdictul ei: DA, POATE (depinde de suvenirurile tale) sau NU (gri: nu
+e în tabelă, roșu: de evitat).
 
 Sub verdict e win rate-ul eroului cu itemul acela sau, la o componentă, cu itemul mare în care intră. E din run-uri de peste
 30 de minute, deci se compară cu media eroului din capul panoului, nu cu 50%. Itemele scumpe par mai bune decât sunt, pentru
@@ -68,7 +76,7 @@ Rețetele sunt în `config.json`, la `recipes`, luate din [dotaconstants](https:
 
 - Nu vede inventarul: arată și itemele pe care le ai deja. Doar componentele cu „OWNED” în shop sunt sărite.
 - În shop, numele unui suvenir e pe un augment **pentru** el, care ajută doar dacă ai suvenirul.
-- Un augment e verde doar dacă efectul lui e cel din tabelă. Altfel e alb, cu efectul scris dedesubt.
+- Un augment e verde doar dacă efectul lui e cel din tabelă. Altfel e doar în panou, cu alb și cu efectul scris dedesubt.
 
 Dacă scapă un nume, un screenshot al jocului se poate verifica așa:
 

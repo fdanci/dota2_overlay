@@ -56,7 +56,7 @@ internal static class Program
             Console.WriteLine($"{text.Place.X,5:0} {text.Place.Y,5:0} {text.Brightness,4}  {text.Text}");
         }
 
-        var view = ShopMatcher.Look(texts, hero, config.Recipes);
+        var view = ShopMatcher.Look(texts, hero, config.Recipes, config.Top);
         Console.WriteLine($"--- erou: {PlayedHero.Find(texts, config.Heroes)?.Name ?? "necunoscut"}");
         Console.WriteLine($"--- {(view.IsOpen ? "deschis" : "închis")}");
         foreach (var offer in view.Offers)
