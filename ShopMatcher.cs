@@ -46,7 +46,6 @@ internal static class ShopMatcher
     /// </summary>
     private const string Souvenirs = "Suveniruri";
     private const string Augments = "Augmente";
-    private const string Items = "Iteme";
     private const string Augment = "AUGMENT";
 
     /// <summary>The names of the parts that are owned are at about 105, and the others from 215 up, also when there is no gold for them.</summary>
@@ -78,7 +77,7 @@ internal static class ShopMatcher
             return new ShopView(true, [.. offers.Select(offer => offer.Offer).Distinct()], [.. CardMarks(texts, offers)]);
         }
 
-        var uses = PartFinder.Uses(hero.Sections.Where(section => section.Title == Items).SelectMany(section => section.Rows).Select(row => row[0]), recipes);
+        var uses = PartFinder.Uses(names.Where(name => name.Section is not (Augments or Souvenirs)).Select(name => name.Name).Distinct(), recipes);
         var columns = Columns(texts);
         var parts = Parts(texts, columns, uses).ToList();
         var items = ItemMarks(texts, columns, names, uses).ToList();

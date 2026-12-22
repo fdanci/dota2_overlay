@@ -36,6 +36,7 @@ Cât timp Dota 2 e în față, overlay-ul face o dată pe secundă o poză a mij
 cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calculator.
 
 - Jocul trebuie să fie în engleză, iar Windows să aibă instalată limba engleză.
+
 Lângă fiecare item, augment și recompensă apare un verdict:
 
 | Etichetă | Ce înseamnă |
@@ -48,12 +49,11 @@ Lângă fiecare item, augment și recompensă apare un verdict:
 
 Verdictul unui item e lângă poza lui, în capul coloanei. O componentă are eticheta ei, lângă preț, când intră într-un item din tabelă, direct sau prin alt item. De exemplu, Buckler intră în Vladmir's Offering, iar acesta în Ristul's Devotion. Drumul întreg e scris în panoul din dreapta. Componentele cumpărate deja nu primesc etichetă.
 
-Rețetele sunt în `config.json`, la `recipes`, luate din [dotaconstants](https://github.com/odota/dotaconstants) în decembrie 2026. `short` e numele de pe etichetă. Dacă adaugi un item în tabelă, adaugă-i și rețeta.
+Rețetele sunt în `config.json`, la `recipes`, luate din [dotaconstants](https://github.com/odota/dotaconstants) în decembrie 2026, iar cele ale antichităților de pe [dotacounterpick.com](https://dotacounterpick.com/midway-of-madness/antiques). `short` e numele de pe etichetă. Dacă adaugi un item în tabelă, adaugă-i și rețeta.
 
-- Nu știe ce ai cumpărat deja: arată tot ce e în ofertă și e în tabelă.
+- Nu vede inventarul: arată și itemele pe care le ai deja. Doar componentele cu „OWNED” în shop sunt sărite.
 - În shop, numele unui suvenir e pe un augment **pentru** el, care ajută doar dacă ai suvenirul.
 - Un augment e verde doar dacă efectul lui e cel din tabelă. Altfel e alb, cu efectul scris dedesubt.
-- Itemele se recunosc după titlul coloanei din shop, nu după componentele lor.
 
 Dacă scapă un nume, un screenshot al jocului se poate verifica așa:
 
