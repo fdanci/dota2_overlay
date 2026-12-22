@@ -20,6 +20,13 @@ internal static class ShopMatcher
     /// <summary>What is only written while the shop is open, or while a reward is chosen.</summary>
     private static readonly string[] _openSigns = ["REROLLSHOP", "LIMITEDTIMEOFFER", "CHOOSEYOUR", "TAKETHEGOLD"];
 
+    /// <summary>
+    /// The names of abilities and items are also written in the tooltips of a fight, but those of souvenirs and "... Augment"
+    /// are only where they can be taken.
+    /// </summary>
+    private const string Souvenirs = "Suveniruri";
+    private const string Augment = "AUGMENT";
+
     private static readonly string[] _rarities = ["COMMON", "UNCOMMON", "RARE", "MYTHICAL", "LEGENDARY", "ANCIENT", "IMMORTAL"];
 
     public static ShopView Look(IReadOnlyList<ScreenText> texts, Hero hero)
@@ -32,8 +39,9 @@ internal static class ShopMatcher
             .Select(found => ToOffer(found.Match!.Value, Stat(found.Text, texts)))
             .Distinct()
             .ToList();
-        var isOpen = offers.Count > 0 || texts.Any(text => _openSigns.Any(Letters(text.Text).Contains));
-        return new ShopView(isOpen, offers);
+        var isOpen = offers.Any(offer => offer.Section == Souvenirs)
+            || texts.Select(text => Letters(text.Text)).Any(text => IsAugment(text) || _openSigns.Any(text.Contains));
+        return isOpen ? new ShopView(true, offers) : ShopView.Closed;
     }
 
     private static Offer ToOffer((string Section, string[] Row, string Name) match, string? stat) => new(
@@ -69,10 +77,9 @@ internal static class ShopMatcher
     private static (string Section, string[] Row, string Name)? Best(string text, List<(string Section, string[] Row, string Name)> names)
     {
         var read = Letters(text);
-        const string augment = "AUGMENT";
-        if (read.Length > augment.Length && read.EndsWith(augment, StringComparison.Ordinal))
+        if (IsAugment(read))
         {
-            read = read[..^augment.Length];
+            read = read[..^Augment.Length];
         }
 
         (string, string[], string)? best = null;
@@ -116,6 +123,9 @@ internal static class ShopMatcher
             && text.Place.Left < name.Place.Left + (16 * height));
         return Sentence(effect.Text) + (rarity is null ? "" : $" · {Sentence(rarity.Text)}");
     }
+
+    /// <summary>As in "PLUNGE AUGMENT", on the card of a reward.</summary>
+    private static bool IsAugment(string letters) => letters.Length > Augment.Length && letters.EndsWith(Augment, StringComparison.Ordinal);
 
     private static string Sentence(string text) => text[..1].ToUpperInvariant() + text[1..].ToLowerInvariant();
 

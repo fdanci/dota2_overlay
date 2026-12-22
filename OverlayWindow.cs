@@ -6,7 +6,10 @@ using System.Windows.Threading;
 
 namespace Dota2Overlay;
 
-/// <summary>The table of one hero, over the game. The clicks go through it, and only the hotkeys change it.</summary>
+/// <summary>
+/// Nothing while fighting, the panel with what is offered while the shop or a reward is open, and the whole table of the
+/// hero when a key asks for it. The clicks go through it, and only the hotkeys change it.
+/// </summary>
 internal sealed class OverlayWindow : Window
 {
     private const double TableWidth = 430;
@@ -46,6 +49,9 @@ internal sealed class OverlayWindow : Window
     private State _state;
     private ShopView _shop = ShopView.Closed;
     private int _misses;
+
+    /// <summary>Shown at the start, so that it is seen that the overlay runs, and what its keys are.</summary>
+    private bool _tableAsked = true;
     private string? _problem;
     private nint _handle;
 
@@ -59,10 +65,10 @@ internal sealed class OverlayWindow : Window
         _commands =
         [
             .. config.Heroes.Select(hero => (hero.Hotkey, hero.Name, (Action)(() => Show(hero)))),
-            (config.Hotkeys.Toggle, "ascunde", Toggle),
+            (config.Hotkeys.Toggle, "arată / ascunde", Toggle),
             (config.Hotkeys.Side, "mută", () => Change(_state with { OnRight = !_state.OnRight })),
             (config.Hotkeys.Size, "mărime", () => Change(_state with { Size = (_state.Size + 1) % _sizes.Length })),
-            (config.Hotkeys.Read, "citire shop", () => { _shop = ShopView.Closed; Change(_state with { Reads = !_state.Reads }); }),
+            (config.Hotkeys.Read, "citire shop", ToggleReading),
             (config.Hotkeys.Exit, "închide", Close),
         ];
 
@@ -166,14 +172,28 @@ internal sealed class OverlayWindow : Window
         return 0;
     }
 
-    /// <summary>A hero's key also brings the table back when it is hidden.</summary>
+    /// <summary>While the shop is open, a hero's key changes the panel, and otherwise it brings the hero's table.</summary>
     private void Show(Hero hero)
     {
+        // What is offered was looked up for the other hero, and is read again at once.
+        _shop = hero == Current ? _shop : _shop with { Offers = [] };
+        _tableAsked |= !_shop.IsOpen;
         Change(_state with { Hero = hero.Name });
-        Visibility = Visibility.Visible;
     }
 
-    private void Toggle() => Visibility = IsVisible ? Visibility.Hidden : Visibility.Visible;
+    private void Toggle()
+    {
+        _tableAsked = !_tableAsked;
+        Draw();
+    }
+
+    /// <summary>The table is shown with it, since it says whether the reading is on.</summary>
+    private void ToggleReading()
+    {
+        _shop = ShopView.Closed;
+        _tableAsked = true;
+        Change(_state with { Reads = !_state.Reads });
+    }
 
     private void Change(State state)
     {
@@ -182,14 +202,14 @@ internal sealed class OverlayWindow : Window
         Draw();
     }
 
-    /// <summary>Reads the screen again and again, while the game is played and the overlay is shown.</summary>
+    /// <summary>Reads the screen again and again, while the game is played, also when nothing is shown.</summary>
     private async Task ReadAsync()
     {
         while (!_stop.IsCancellationRequested && _reader.CanRead)
         {
             await Task.Delay(_readEvery);
             var hero = Current;
-            if (!_state.Reads || !IsVisible)
+            if (!_state.Reads)
             {
                 continue;
             }
@@ -202,7 +222,7 @@ internal sealed class OverlayWindow : Window
                     continue;
                 }
 
-                var overlay = Native.OutsideOf(_handle);
+                var overlay = IsVisible ? Native.OutsideOf(_handle) : default;
                 var view = await Task.Run(async () => ShopMatcher.Look(await _reader.ReadAsync(game, overlay), hero));
                 if (hero != Current || !_state.Reads)
                 {
@@ -211,6 +231,12 @@ internal sealed class OverlayWindow : Window
 
                 _misses = view.IsOpen ? 0 : _misses + 1;
                 _shop = view.IsOpen || _misses >= MissesToClose ? view : _shop;
+                if (_shop.IsOpen != before.Item1.IsOpen)
+                {
+                    // The panel takes the place of the table, and after the shop comes a fight.
+                    _tableAsked = false;
+                }
+
                 _problem = null;
             }
             catch (Exception exception) when (exception is InvalidOperationException or System.Runtime.InteropServices.COMException)
@@ -230,12 +256,21 @@ internal sealed class OverlayWindow : Window
 
     private void Draw()
     {
-        if (_shop.IsOpen)
+        // Drawn before it is shown, so that what was there before is not seen for a moment.
+        if (_tableAsked)
+        {
+            DrawTable();
+        }
+        else if (_shop.IsOpen)
         {
             DrawOffers();
-            return;
         }
 
+        Visibility = _tableAsked || _shop.IsOpen ? Visibility.Visible : Visibility.Hidden;
+    }
+
+    private void DrawTable()
+    {
         var hero = Current;
         var table = new StackPanel { Width = TableWidth };
         table.Children.Add(Heroes(hero));
@@ -288,7 +323,7 @@ internal sealed class OverlayWindow : Window
             list.Children.Add(Text("Nimic din tabelă.", _text));
         }
 
-        var keys = Text($"{_config.Hotkeys.Toggle} ascunde   {_config.Hotkeys.Read} tabela întreagă", _dim, 11);
+        var keys = Text($"{_config.Hotkeys.Toggle} tabela întreagă   {_config.Hotkeys.Read} oprește citirea", _dim, 11);
         keys.Margin = new Thickness(0, 8, 0, 0);
         list.Children.Add(keys);
         Fit(list, SystemParameters.PrimaryScreenWidth * OfferWidthPart);
@@ -350,7 +385,8 @@ internal sealed class OverlayWindow : Window
 
     private void Place()
     {
-        Top = SystemParameters.PrimaryScreenHeight * (_shop.IsOpen ? OfferTopPart : TopPart);
-        Left = _state.OnRight || _shop.IsOpen ? SystemParameters.PrimaryScreenWidth - ActualWidth - Edge : Edge;
+        var isPanel = _shop.IsOpen && !_tableAsked;
+        Top = SystemParameters.PrimaryScreenHeight * (isPanel ? OfferTopPart : TopPart);
+        Left = _state.OnRight || isPanel ? SystemParameters.PrimaryScreenWidth - ActualWidth - Edge : Edge;
     }
 }
