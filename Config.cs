@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Dota2Overlay;
 
 /// <summary>What config.json holds: the keys and the table of each hero.</summary>
-internal sealed record Config(HotkeyNames Hotkeys, string Note, IReadOnlyList<Hero> Heroes)
+internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IReadOnlyList<Hero> Heroes)
 {
     private static readonly JsonSerializerOptions _json = new()
     {
@@ -26,15 +26,16 @@ internal sealed record Config(HotkeyNames Hotkeys, string Note, IReadOnlyList<He
     }
 }
 
-internal sealed record HotkeyNames(string Toggle, string Side, string Size, string Exit);
+internal sealed record HotkeyNames(string Toggle, string Side, string Size, string Read, string Exit);
 
 internal sealed record Hero(string Name, string Hotkey, string Skills, IReadOnlyList<Section> Sections);
 
-/// <summary>Each row is a name, a tag and a detail. A tag that starts with + is drawn green, and one with - red.</summary>
+/// <summary>Each row is a name, a tag and a detail. A tag that starts with + is drawn green, and one with - red.
+/// The fourth cell, if there is one, is how the game writes the name, with | between more names.</summary>
 internal sealed record Section(string Title, IReadOnlyList<string[]> Rows, string? Order = null);
 
 /// <summary>What the overlay remembers from one run to the next.</summary>
-internal sealed record State(string Hero = "", bool OnRight = false, int Size = 1)
+internal sealed record State(string Hero = "", bool OnRight = false, int Size = 1, bool Reads = true)
 {
     public static State Load(string path)
     {

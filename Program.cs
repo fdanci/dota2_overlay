@@ -7,8 +7,13 @@ namespace Dota2Overlay;
 internal static class Program
 {
     [STAThread]
-    private static int Main()
+    private static int Main(string[] arguments)
     {
+        if (arguments is ["--check", var picture, var hero])
+        {
+            return CheckAsync(picture, hero).GetAwaiter().GetResult();
+        }
+
         using var single = new Mutex(initiallyOwned: true, "Dota2Overlay", out var first);
         if (!first)
         {
@@ -28,5 +33,26 @@ internal static class Program
         }
 
         return new Application().Run(new OverlayWindow(config, Path.Combine(AppContext.BaseDirectory, "state.json")));
+    }
+
+    /// <summary>Writes what is read from a screenshot of the game, and what of it the hero needs, to see why a name is missed.</summary>
+    private static async Task<int> CheckAsync(string picture, string name)
+    {
+        var config = Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json"));
+        var hero = config.Heroes.First(hero => hero.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        var texts = await new ScreenReader(config.Game).ReadFileAsync(picture).ConfigureAwait(false);
+        foreach (var text in texts)
+        {
+            Console.WriteLine($"{text.Place.X,5:0} {text.Place.Y,5:0}  {text.Text}");
+        }
+
+        var view = ShopMatcher.Look(texts, hero);
+        Console.WriteLine($"--- {(view.IsOpen ? "deschis" : "închis")}");
+        foreach (var offer in view.Offers)
+        {
+            Console.WriteLine($"{offer.Section}: {offer.Name} [{offer.Tag}] {offer.Detail}");
+        }
+
+        return 0;
     }
 }

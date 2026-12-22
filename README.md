@@ -1,7 +1,8 @@
 # dota2_overlay
 
 Un overlay pentru modul Midway of Madness din Dota 2: arată peste joc suvenirurile, augmentele, itemele și antichitățile
-pentru Legion Commander, Lina și Kunkka.
+pentru Legion Commander, Lina și Kunkka. Când se deschide shop-ul sau o alegere de recompensă, arată doar ce e în ofertă
+și are eroul în tabelă.
 
 E o fereastră Windows obișnuită, transparentă, prin care trec clickurile. Nu citește memoria jocului și nu modifică nimic în el.
 
@@ -24,14 +25,31 @@ dotnet publish -c Release -o app
 | `Ctrl+F6` | ascunde sau arată |
 | `Ctrl+F7` | mută în stânga sau în dreapta |
 | `Ctrl+F8` | schimbă mărimea |
+| `Ctrl+F9` | pornește sau oprește citirea shop-ului |
 | `Ctrl+F11` | închide |
 
 Cât timp rulează overlay-ul, tastele acestea nu mai ajung la alte programe. O tastă ținută deja de alt program apare cu roșu.
+
+## Citirea shop-ului
+
+Cât timp Dota 2 e în față, overlay-ul face o dată pe secundă o poză a mijlocului ecranului și citește numele scrise acolo, cu
+cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calculator.
+
+- Jocul trebuie să fie în engleză, iar Windows să aibă instalată limba engleză.
+- Nu știe ce ai cumpărat deja: arată tot ce e în ofertă și e în tabelă.
+- Itemele se recunosc după titlul coloanei din shop, nu după componentele lor.
+
+Dacă scapă un nume, un screenshot al jocului se poate verifica așa:
+
+```powershell
+.\app\Dota2Overlay.exe --check C:\cale\captura.png Kunkka | Out-Host
+```
 
 ## Schimbarea datelor
 
 Eroii, tabelele și tastele sunt în `config.json`. După o schimbare, se rulează din nou `dotnet publish`.
 Un rând e `["nume", "etichetă", "detaliu"]`, iar o etichetă care începe cu `+` e verde și una cu `-` e roșie.
+Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Unicycle"` caută oricare dintre cele două.
 
 ## De unde vin datele
 

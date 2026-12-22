@@ -16,6 +16,16 @@ internal sealed class OverlayWindow : Window
     private const double TopPart = 0.06;
     private const double HeightPart = 0.70;
 
+    /// <summary>The panel for the open shop is in the free part right of it, so that it covers nothing that can be bought.</summary>
+    private const double OfferWidth = 270;
+    private const double OfferTopPart = 0.09;
+    private const double OfferWidthPart = 0.165;
+
+    /// <summary>How many readings in a row have to miss the shop before it counts as closed.</summary>
+    private const int MissesToClose = 2;
+
+    private static readonly TimeSpan _readEvery = TimeSpan.FromSeconds(1);
+
     private static readonly double[] _sizes = [0.8, 1, 1.2];
 
     private static readonly Brush _background = Solid(0xEE, 0x10, 0x12, 0x18);
@@ -29,14 +39,21 @@ internal sealed class OverlayWindow : Window
     private readonly string _statePath;
     private readonly List<(string Hotkey, string Label, Action Do)> _commands;
     private readonly HashSet<string> _notRegistered = [];
+    private readonly ScreenReader _reader;
+    private readonly CancellationTokenSource _stop = new();
     private readonly DispatcherTimer _onTop = new() { Interval = TimeSpan.FromSeconds(2) };
 
     private State _state;
+    private ShopView _shop = ShopView.Closed;
+    private int _misses;
+    private string? _problem;
     private nint _handle;
 
     public OverlayWindow(Config config, string statePath)
     {
         (_config, _statePath) = (config, statePath);
+        _reader = new ScreenReader(config.Game);
+        _problem = _reader.CanRead ? null : "Windows nu are cititorul de text în engleză";
         _state = State.Load(statePath);
         _state = _state with { Size = Math.Clamp(_state.Size, 0, _sizes.Length - 1) };
         _commands =
@@ -45,6 +62,7 @@ internal sealed class OverlayWindow : Window
             (config.Hotkeys.Toggle, "ascunde", Toggle),
             (config.Hotkeys.Side, "mută", () => Change(_state with { OnRight = !_state.OnRight })),
             (config.Hotkeys.Size, "mărime", () => Change(_state with { Size = (_state.Size + 1) % _sizes.Length })),
+            (config.Hotkeys.Read, "citire shop", () => { _shop = ShopView.Closed; Change(_state with { Reads = !_state.Reads }); }),
             (config.Hotkeys.Exit, "închide", Close),
         ];
 
@@ -80,11 +98,13 @@ internal sealed class OverlayWindow : Window
 
         _onTop.Start();
         Draw();
+        _ = ReadAsync();
     }
 
     protected override void OnClosed(EventArgs e)
     {
         _onTop.Stop();
+        _stop.Cancel();
         for (var id = 0; id < _commands.Count; id++)
         {
             Native.UnregisterHotKey(_handle, id);
@@ -162,8 +182,60 @@ internal sealed class OverlayWindow : Window
         Draw();
     }
 
+    /// <summary>Reads the screen again and again, while the game is played and the overlay is shown.</summary>
+    private async Task ReadAsync()
+    {
+        while (!_stop.IsCancellationRequested && _reader.CanRead)
+        {
+            await Task.Delay(_readEvery);
+            var hero = Current;
+            if (!_state.Reads || !IsVisible)
+            {
+                continue;
+            }
+
+            var before = (_shop, _problem);
+            try
+            {
+                if (_reader.GameOnTop() is not { } game)
+                {
+                    continue;
+                }
+
+                var overlay = Native.OutsideOf(_handle);
+                var view = await Task.Run(async () => ShopMatcher.Look(await _reader.ReadAsync(game, overlay), hero));
+                if (hero != Current || !_state.Reads)
+                {
+                    continue;
+                }
+
+                _misses = view.IsOpen ? 0 : _misses + 1;
+                _shop = view.IsOpen || _misses >= MissesToClose ? view : _shop;
+                _problem = null;
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or System.Runtime.InteropServices.COMException)
+            {
+                (_shop, _problem) = (ShopView.Closed, exception.Message);
+            }
+
+            if (!_stop.IsCancellationRequested && !Same(before, (_shop, _problem)))
+            {
+                Draw();
+            }
+        }
+    }
+
+    private static bool Same((ShopView Shop, string? Problem) one, (ShopView Shop, string? Problem) other) =>
+        one.Problem == other.Problem && one.Shop.IsOpen == other.Shop.IsOpen && one.Shop.Offers.SequenceEqual(other.Shop.Offers);
+
     private void Draw()
     {
+        if (_shop.IsOpen)
+        {
+            DrawOffers();
+            return;
+        }
+
         var hero = Current;
         var table = new StackPanel { Width = TableWidth };
         table.Children.Add(Heroes(hero));
@@ -186,19 +258,57 @@ internal sealed class OverlayWindow : Window
 
         table.Children.Add(Keys());
         table.Children.Add(Text(_config.Note, _dim, 11));
+        table.Children.Add(Text($"Citire shop: {_problem ?? (_state.Reads ? "pornită" : "oprită")}", _problem is null ? _dim : _bad, 11));
+        Fit(table, double.PositiveInfinity);
+    }
 
+    /// <summary>Only what the shop has now and the hero needs, or should not take.</summary>
+    private void DrawOffers()
+    {
+        var list = new StackPanel { Width = OfferWidth };
+        list.Children.Add(Text($"{Current.Name}: în ofertă acum", _title, 14, bold: true));
+        foreach (var section in _shop.Offers.GroupBy(offer => offer.Section))
+        {
+            var title = Text(section.Key, _title, 12);
+            title.Margin = new Thickness(0, 6, 0, 0);
+            list.Children.Add(title);
+            foreach (var offer in section)
+            {
+                var brush = offer.Tag.StartsWith('-') ? _bad : _good;
+                list.Children.Add(Text($"{offer.Name}  ·  {offer.Tag.TrimStart('+', '-')}", brush, 13, bold: true));
+                if (offer.Detail.Length > 0)
+                {
+                    list.Children.Add(Text(offer.Detail, _dim));
+                }
+            }
+        }
+
+        if (_shop.Offers.Count == 0)
+        {
+            list.Children.Add(Text("Nimic din tabelă.", _text));
+        }
+
+        var keys = Text($"{_config.Hotkeys.Toggle} ascunde   {_config.Hotkeys.Read} tabela întreagă", _dim, 11);
+        keys.Margin = new Thickness(0, 8, 0, 0);
+        list.Children.Add(keys);
+        Fit(list, SystemParameters.PrimaryScreenWidth * OfferWidthPart);
+    }
+
+    /// <summary>As large as asked for, but never so tall that it covers the minimap, nor wider than the room it has.</summary>
+    private void Fit(StackPanel content, double width)
+    {
         var border = new Border
         {
             Background = _background,
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(12, 8, 12, 8),
-            Child = table,
+            Child = content,
         };
         border.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-
-        // As large as asked for, but never so tall that it covers the minimap.
         var screen = SystemParameters.PrimaryScreenHeight;
-        var scale = Math.Min(screen / 1080 * _sizes[_state.Size], screen * HeightPart / border.DesiredSize.Height);
+        var scale = Math.Min(
+            screen / 1080 * _sizes[_state.Size],
+            Math.Min(screen * HeightPart / border.DesiredSize.Height, width / border.DesiredSize.Width));
         border.LayoutTransform = new ScaleTransform(scale, scale);
         Content = border;
         Place();
@@ -240,7 +350,7 @@ internal sealed class OverlayWindow : Window
 
     private void Place()
     {
-        Top = SystemParameters.PrimaryScreenHeight * TopPart;
-        Left = _state.OnRight ? SystemParameters.PrimaryScreenWidth - ActualWidth - Edge : Edge;
+        Top = SystemParameters.PrimaryScreenHeight * (_shop.IsOpen ? OfferTopPart : TopPart);
+        Left = _state.OnRight || _shop.IsOpen ? SystemParameters.PrimaryScreenWidth - ActualWidth - Edge : Edge;
     }
 }

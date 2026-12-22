@@ -3,8 +3,10 @@
     "toggle": "Ctrl+F6",
     "side": "Ctrl+F7",
     "size": "Ctrl+F8",
+    "read": "Ctrl+F9",
     "exit": "Ctrl+F11"
   },
+  "game": "dota2",
   "note": "% = în câte build-uri câștigătoare apare",
   "heroes": [
     {
@@ -77,7 +79,7 @@
             ["Light Strike Array", "Devreme", "Rază +50–125 sau stun 0,4–1 s"],
             ["Laguna Blade", "Mijloc", "+150 / 225 / 300 / 375 damage"],
             ["Adjacent Amplifier", "Mijloc", "Vecinele +25 / 50 / 75 / 100%"],
-            ["Zappy's Spell Amp.", "Târziu", "+8% spell amp"]
+            ["Zappy's Spell Amp.", "Târziu", "+8% spell amp", "Zappy's Spell Amplification"]
           ]
         },
         {
@@ -115,13 +117,13 @@
             ["Sea Legs", "Bun", "Ținta cu X face Torrente din mers"],
             ["Claddish Cutlass", "Bun", "Tidebringer are 2 încărcări"],
             ["Grand Magus Staff", "Bun", "La start și târziu"],
-            ["Old Pebble, Unicycle", "-Evită", "Slabe în general"]
+            ["Old Pebble, Unicycle", "-Evită", "Slabe în general", "Old Pebble|Unicycle"]
           ]
         },
         {
           "title": "Augmente",
           "rows": [
-            ["Torrent damage", "+Oricând", "Cât mai mult"],
+            ["Torrent damage", "+Oricând", "Cât mai mult", "Torrent"],
             ["Tidebringer", "Devreme", "Damage +35–95 sau cleave +25–40%"],
             ["Ghostship", "Mijloc", "Lățime +50–125 sau stun 1–2,5 s"],
             ["Adjacent Amplifier", "Mijloc", "Vecinele +25 / 50 / 75 / 100%"],
