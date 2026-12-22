@@ -32,7 +32,24 @@ internal sealed record HotkeyNames(string Toggle, string Side, string Size, stri
 internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts);
 
 /// <param name="InGame">How the game writes the name, when it is not the same.</param>
-internal sealed record Hero(string Name, string Hotkey, string Skills, IReadOnlyList<Section> Sections, string? InGame = null);
+/// <param name="Average">In how many of a hundred runs of 30 minutes or more the hero wins.</param>
+/// <param name="WinRates">The same, for the runs that ended with an item.</param>
+internal sealed record Hero(string Name, string Hotkey, string Skills, IReadOnlyList<Section> Sections, string? InGame = null,
+    int? Average = null, IReadOnlyDictionary<string, int>? WinRates = null)
+{
+    /// <param name="item">As it is read from the screen, maybe with a wrong letter.</param>
+    public int? WinRateOf(string item)
+    {
+        if (WinRates is null)
+        {
+            return null;
+        }
+
+        return WinRates.TryGetValue(item, out var exact)
+            ? exact
+            : WinRates.Where(rate => ShopMatcher.IsSame(item, rate.Key)).Select(rate => (int?)rate.Value).FirstOrDefault();
+    }
+}
 
 /// <summary>Each row is a name, a tag and a detail. A tag that starts with + is drawn green, and one with - red.
 /// The fourth cell, if there is one, is how the game writes the name, with | between more names.

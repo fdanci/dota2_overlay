@@ -326,21 +326,25 @@ internal sealed class OverlayWindow : Window
 
             foreach (var row in section.Rows)
             {
-                table.Children.Add(Row(row));
+                var wins = ShopMatcher.Wins(hero.WinRateOf(row[0]));
+                table.Children.Add(Row([row[0], row.ElementAtOrDefault(1) ?? "", ShopMatcher.Join(wins, row.ElementAtOrDefault(2) ?? "")]));
             }
         }
 
         table.Children.Add(Keys());
-        table.Children.Add(Text(_config.Note, _dim, 11));
+        table.Children.Add(Text($"{_config.Note}{Average(hero)}", _dim, 11));
         table.Children.Add(Text($"Citire shop: {_problem ?? (_state.Reads ? "pornită" : "oprită")}", _problem is null ? _dim : _bad, 11));
         Fit(table, double.PositiveInfinity);
     }
+
+    /// <summary>What the win rates of the items are compared with.</summary>
+    private static string Average(Hero hero) => hero.Average is null ? "" : $" · media {hero.Average}%";
 
     /// <summary>Only what the shop has now and the hero needs, or should not take.</summary>
     private void DrawOffers()
     {
         var list = new StackPanel { Width = OfferWidth };
-        list.Children.Add(Text($"{Current.Name}: în ofertă acum", _title, 14, bold: true));
+        list.Children.Add(Text($"{Current.Name}: în ofertă acum{Average(Current)}", _title, 14, bold: true));
         foreach (var section in _shop.Offers.GroupBy(offer => offer.Section))
         {
             var title = Text(section.Key, _title, 12);

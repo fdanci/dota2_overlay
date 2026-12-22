@@ -58,6 +58,12 @@ Lângă fiecare item, augment și recompensă apare un verdict:
 
 Verdictul unui item e lângă poza lui, în capul coloanei. O componentă are eticheta ei, lângă preț, când intră într-un item din tabelă, direct sau prin alt item. De exemplu, Buckler intră în Vladmir's Offering, iar acesta în Ristul's Devotion. Drumul întreg e scris în panoul din dreapta. Componentele cumpărate deja nu primesc etichetă.
 
+Sub verdict e win rate-ul eroului cu itemul acela sau, la o componentă, cu itemul mare în care intră. E din run-uri de peste
+30 de minute, deci se compară cu media eroului din capul panoului, nu cu 50%. Itemele scumpe par mai bune decât sunt, pentru
+că echipele care câștigă au și mai mult aur. Lipsește la itemele cu sub 100 de run-uri, la suveniruri și la augmente, unde
+sursa nu dă cifre. Cifrele sunt în `config.json`, la `winRates` și `average`, luate pe 22 decembrie 2026 de pe
+[dotacounterpick.com](https://dotacounterpick.com/midway-of-madness/kunkka).
+
 Rețetele sunt în `config.json`, la `recipes`, luate din [dotaconstants](https://github.com/odota/dotaconstants) în decembrie 2026, iar cele ale antichităților de pe [dotacounterpick.com](https://dotacounterpick.com/midway-of-madness/antiques). `short` e numele de pe etichetă. Dacă adaugi un item în tabelă, adaugă-i și rețeta.
 
 - Nu vede inventarul: arată și itemele pe care le ai deja. Doar componentele cu „OWNED” în shop sunt sărite.

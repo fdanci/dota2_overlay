@@ -25,7 +25,8 @@ internal enum Verdict
 
 /// <summary>What is written over the game next to something that it offers, around a point measured as for <see cref="ScreenText"/>.</summary>
 /// <param name="Into">The item of the table that this is a part of, when that is why to take it.</param>
-internal sealed record Mark(Verdict Verdict, Point Center, string? Into = null);
+/// <param name="WinRate">With the item, or with the one that this is a part of, when it is known.</param>
+internal sealed record Mark(Verdict Verdict, Point Center, string? Into = null, int? WinRate = null);
 
 /// <param name="IsOpen">Whether the shop, or a choice between rewards, is on the screen.</param>
 internal sealed record ShopView(bool IsOpen, IReadOnlyList<Offer> Offers, IReadOnlyList<Mark> Marks)
@@ -71,7 +72,7 @@ internal static class ShopMatcher
             return ShopView.Closed;
         }
 
-        var offers = found.Select(name => (name.Text, Offer: ToOffer(name.Match, name.Text, texts, isShop))).ToList();
+        var offers = found.Select(name => (name.Text, Offer: ToOffer(name.Match, name.Text, texts, isShop, hero))).ToList();
         if (!isShop)
         {
             return new ShopView(true, [.. offers.Select(offer => offer.Offer).Distinct()], [.. CardMarks(texts, offers)]);
@@ -79,22 +80,26 @@ internal static class ShopMatcher
 
         var uses = PartFinder.Uses(names.Where(name => name.Section is not (Augments or Souvenirs)).Select(name => name.Name).Distinct(), recipes);
         var columns = Columns(texts);
-        var parts = Parts(texts, columns, uses).ToList();
-        var items = ItemMarks(texts, columns, names, uses).ToList();
+        var parts = Parts(texts, columns, uses, hero).ToList();
+        var items = ItemMarks(texts, columns, names, uses, hero).ToList();
         return new ShopView(
             true,
-            [.. offers.Select(offer => offer.Offer).Concat(items.Concat(parts).Where(item => item.Use is not null).Select(item => ToOffer(item.Use!, uses))).Distinct()],
+            [.. offers.Select(offer => offer.Offer).Concat(items.Concat(parts).Where(item => item.Use is not null).Select(item => ToOffer(item.Use!, uses, hero))).Distinct()],
             [.. items.Concat(parts).Select(item => item.Mark), .. AugmentMarks(texts, offers)]);
     }
 
-    private static Offer ToOffer(Use use, IReadOnlyList<Use> uses)
+    private static Offer ToOffer(Use use, IReadOnlyList<Use> uses, Hero hero)
     {
         // Through what it goes there, and where else it could go.
         var through = use.Steps.Count > 1 ? $"prin {string.Join(" → ", use.Steps.SkipLast(1))}" : "";
         var others = uses.Where(other => other.Name == use.Name && other.Steps[^1] != use.Steps[^1]).Select(other => other.Steps[^1]).Distinct().ToList();
         var also = others.Count > 0 ? $"și în {string.Join(", ", others)}" : "";
-        return new Offer("Componente", use.Name, $"→ {use.Steps[^1]}", string.Join(" · ", new[] { through, also }.Where(text => text.Length > 0)), true);
+        return new Offer("Componente", use.Name, $"→ {use.Steps[^1]}", Join(Wins(hero.WinRateOf(use.Steps[^1])), through, also), true);
     }
+
+    public static string Wins(int? winRate) => winRate is null ? "" : $"{winRate}% win";
+
+    public static string Join(params string[] texts) => string.Join(" · ", texts.Where(text => text.Length > 0));
 
     /// <summary>The names of the big items, one over each column. They are on the same line as the title of the augments.</summary>
     private static IReadOnlyList<ScreenText> Columns(IReadOnlyList<ScreenText> texts) =>
@@ -105,7 +110,7 @@ internal static class ShopMatcher
             : [];
 
     /// <summary>At the right of the price of each part that goes into an item of the table, unless it is owned.</summary>
-    private static IEnumerable<(Mark Mark, Use? Use)> Parts(IReadOnlyList<ScreenText> texts, IReadOnlyList<ScreenText> columns, IReadOnlyList<Use> uses)
+    private static IEnumerable<(Mark Mark, Use? Use)> Parts(IReadOnlyList<ScreenText> texts, IReadOnlyList<ScreenText> columns, IReadOnlyList<Use> uses, Hero hero)
     {
         foreach (var column in columns)
         {
@@ -116,7 +121,7 @@ internal static class ShopMatcher
             {
                 if (UseOf(part, uses, column) is { } use)
                 {
-                    yield return (new Mark(Verdict.Take, new Point(part.Place.Left + 285, Middle(part).Y + 37), use.Short), use);
+                    yield return (new Mark(Verdict.Take, new Point(part.Place.Left + 285, Middle(part).Y + 41), use.Short, hero.WinRateOf(use.Steps[^1])), use);
                 }
             }
         }
@@ -136,12 +141,13 @@ internal static class ShopMatcher
         IReadOnlyList<ScreenText> texts,
         IReadOnlyList<ScreenText> columns,
         List<(string Section, string[] Row, string Name)> names,
-        IReadOnlyList<Use> uses)
+        IReadOnlyList<Use> uses,
+        Hero hero)
     {
         var items = names.Where(name => name.Section is not (Augments or Souvenirs)).ToList();
         foreach (var column in columns)
         {
-            yield return OfItem(column, items, uses, Middle(column) + new Vector(-168, 156));
+            yield return OfItem(column, items, uses, hero, Middle(column) + new Vector(-168, 156));
         }
 
         var limited = texts.FirstOrDefault(text => Letters(text.Text).Contains("LIMITEDTIMEOFFER"));
@@ -156,7 +162,7 @@ internal static class ShopMatcher
             && text.Place.Top > limited.Place.Bottom + 30
             && text.Place.Top < (lives?.Place.Top ?? limited.Place.Bottom + 600) - 20))
         {
-            yield return OfItem(item, items, uses, new Point(Middle(limited).X - 190, Middle(item).Y + 96));
+            yield return OfItem(item, items, uses, hero, new Point(Middle(limited).X - 190, Middle(item).Y + 96));
         }
     }
 
@@ -197,16 +203,17 @@ internal static class ShopMatcher
         ScreenText text,
         List<(string Section, string[] Row, string Name)> items,
         IReadOnlyList<Use> uses,
+        Hero hero,
         Point center)
     {
         if (Best(text.Text, items) is { } item)
         {
-            return (new Mark(item.Row.ElementAtOrDefault(1)?.StartsWith('-') == true ? Verdict.Avoid : Verdict.Take, center), null);
+            return (new Mark(item.Row.ElementAtOrDefault(1)?.StartsWith('-') == true ? Verdict.Avoid : Verdict.Take, center, null, hero.WinRateOf(item.Name)), null);
         }
 
         return UseOf(text, uses) is { } use
-            ? (new Mark(Verdict.Take, center, use.Short), use)
-            : (new Mark(Verdict.NotInTable, center), null);
+            ? (new Mark(Verdict.Take, center, use.Short, hero.WinRateOf(use.Steps[^1])), use)
+            : (new Mark(Verdict.NotInTable, center, null, hero.WinRateOf(text.Text)), null);
     }
 
     private static Verdict Of(Offer? offer) => offer switch
@@ -225,7 +232,7 @@ internal static class ShopMatcher
         && !text.Text.Any(letter => char.IsDigit(letter) || char.IsLower(letter) || letter == ':')
         && !_rarities.Contains(Letters(text.Text));
 
-    private static Offer ToOffer((string Section, string[] Row, string Name) match, ScreenText text, IReadOnlyList<ScreenText> texts, bool isShop)
+    private static Offer ToOffer((string Section, string[] Row, string Name) match, ScreenText text, IReadOnlyList<ScreenText> texts, bool isShop, Hero hero)
     {
         var tag = match.Row.ElementAtOrDefault(1) ?? "";
         var (effects, rarity) = Under(text, texts);
@@ -240,7 +247,7 @@ internal static class ShopMatcher
 
         if (match.Section != Augments)
         {
-            return new Offer(match.Section, match.Name, tag, match.Row.ElementAtOrDefault(2) ?? "", !tag.StartsWith('-'));
+            return new Offer(match.Section, match.Name, tag, Join(Wins(hero.WinRateOf(match.Name)), match.Row.ElementAtOrDefault(2) ?? ""), !tag.StartsWith('-'));
         }
 
         // The same ability has augments with other effects than the one in the table.

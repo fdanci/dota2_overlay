@@ -13,7 +13,10 @@ internal sealed class MarksWindow : Window
     private const double MarkHeight = 42;
 
     /// <summary>Of those next to the price of a part, where there is less space.</summary>
-    private const double PartHeight = 34;
+    private const double PartHeight = 30;
+
+    /// <summary>What the line with the win rate adds.</summary>
+    private const double WinRateHeight = 16;
 
     private nint _handle;
     private Int32Rect _game;
@@ -43,7 +46,7 @@ internal sealed class MarksWindow : Window
             HeightOf(mark) * scale);
     });
 
-    private static double HeightOf(Mark mark) => mark.Into is null ? MarkHeight : PartHeight;
+    private static double HeightOf(Mark mark) => (mark.Into is null ? MarkHeight : PartHeight) + (mark.WinRate is null ? 0 : WinRateHeight);
 
     public static Canvas Draw(IReadOnlyList<Mark> marks)
     {
@@ -57,6 +60,18 @@ internal sealed class MarksWindow : Window
                 Verdict.Avoid => ("✕ NU", Color.FromRgb(0xC5, 0x22, 0x1F)),
                 _ => ("✕ NU", Color.FromRgb(0x55, 0x5A, 0x64)),
             };
+            var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            lines.Children.Add(Line(mark.Into is null ? text : $"→ {mark.Into}", (mark.Into, mark.WinRate) switch
+            {
+                (null, null) => 23,
+                (null, _) => 21,
+                _ => 17,
+            }));
+            if (mark.WinRate is not null)
+            {
+                lines.Children.Add(Line(ShopMatcher.Wins(mark.WinRate), 17));
+            }
+
             var box = new Border
             {
                 Width = MarkWidth,
@@ -65,16 +80,7 @@ internal sealed class MarksWindow : Window
                 Background = new SolidColorBrush(color),
                 BorderBrush = Brushes.White,
                 BorderThickness = new Thickness(mark.Verdict == Verdict.NotInTable ? 0 : 2),
-                Child = new TextBlock
-                {
-                    Text = mark.Into is null ? text : $"→ {mark.Into}",
-                    FontFamily = new FontFamily("Segoe UI"),
-                    FontSize = mark.Into is null ? 23 : 18,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = Brushes.White,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                },
+                Child = lines,
             };
             Canvas.SetLeft(box, mark.Center.X - (MarkWidth / 2));
             Canvas.SetTop(box, mark.Center.Y - (HeightOf(mark) / 2));
@@ -83,6 +89,20 @@ internal sealed class MarksWindow : Window
 
         return canvas;
     }
+
+    private static TextBlock Line(string text, double size) => new()
+    {
+        Text = text,
+        FontFamily = new FontFamily("Segoe UI"),
+        FontSize = size,
+        FontWeight = FontWeights.Bold,
+        Foreground = Brushes.White,
+        HorizontalAlignment = HorizontalAlignment.Center,
+
+        // As high as the letters, since the lines have little space.
+        LineHeight = size * 1.1,
+        LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+    };
 
     /// <param name="game">The inside of the game's window, in pixels of the screen.</param>
     public void Put(Int32Rect game, IReadOnlyList<Mark> marks)

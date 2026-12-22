@@ -7,7 +7,7 @@
     "exit": "Ctrl+F11"
   },
   "game": "dota2",
-  "note": "% = în câte build-uri câștigătoare apare",
+  "note": "% = în câte build-uri câștigătoare apare; win = win rate cu itemul, în run-uri de peste 30 de minute",
   "recipes": [
     { "item": "Daedalus", "short": "Daedalus", "parts": ["Crystalys", "Demon Edge"] },
     { "item": "Ristul's Devotion", "short": "Ristul's", "parts": ["Vladmir's Offering", "Splintmail", "Voodoo Mask"] },
@@ -72,6 +72,8 @@
       "inGame": "Legion Commander",
       "hotkey": "Ctrl+F1",
       "skills": "Overwhelming Odds → Press the Attack / Moment of Courage",
+      "average": 64,
+      "winRates": {"Daedalus": 69, "Aghanim's Shard": 64, "Ristul's Devotion": 66, "Sabatons of Mordiggian": 67, "Assault Cuirass": 66, "Satanic": 69, "Watcher's Gaze": 73, "Aghanim's Scepter": 66, "Treads of Ermacor": 69, "Sange and Yasha": 69, "Butterfly": 64, "Slippers of the Abyss": 72, "Spell Prism": 76, "Arcanist's Armor": 76, "Giant's Ring": 65, "Paladin Sword": 71, "Battle Fury": 64, "Vermillion Robe": 68, "Harpoon": 71, "Apex": 73, "Moon Shard": 69, "Penta-Edged Sword": 70, "Overwhelming Blink": 69, "Octarine Core": 74, "Havoc Hammer": 70, "Wind Waker": 69, "Unwavering Condition": 52, "Vindicator's Axe": 73, "Minotaur Horn": 62, "Black King Bar": 67, "Elven Tunic": 70},
       "sections": [
         {
           "title": "Suveniruri",
@@ -102,7 +104,7 @@
             ["Aghanim's Scepter", "32%", ""],
             ["Sabatons of Mordiggian", "32%", ""],
             ["Satanic", "31%", "Lifesteal, supraviețuire"],
-            ["Octarine Core", "Târziu", "Primul la win rate după min. 30"]
+            ["Octarine Core", "Târziu", ""]
           ]
         },
         {
@@ -120,6 +122,8 @@
       "name": "Lina",
       "hotkey": "Ctrl+F2",
       "skills": "Dragon Slave → Fiery Soul → Light Strike Array",
+      "average": 54,
+      "winRates": {"Daedalus": 58, "Aghanim's Shard": 59, "Hydra's Breath": 56, "Mjollnir": 55, "Aghanim's Scepter": 58, "Octarine Core": 57, "Satanic": 60, "Yasha and Kaya": 57, "Moon Shard": 59, "Wind Waker": 61, "Treads of Ermacor": 60, "Spell Prism": 62, "Butterfly": 57, "Parasma": 64, "Ballista": 67, "Bloodstone": 63, "Slippers of the Abyss": 64, "Guardian Greaves": 54, "Force Boots": 60, "Timeless Relic": 63, "Wand of the Brine": 62, "Paladin Sword": 59, "Kaya and Sange": 60, "Unwavering Condition": 46, "Arcane Blink": 59, "Starforge": 59, "Telescope": 61, "Sange and Yasha": 54, "Null Talisman": 42, "Hurricane Pike": 57, "Devil's Will": 58, "Khanda": 73, "Apex": 60, "Vindicator's Axe": 70, "Crella's Crozier": 59, "Ristul's Devotion": 57, "Black King Bar": 68},
       "sections": [
         {
           "title": "Suveniruri",
@@ -146,19 +150,19 @@
           "rows": [
             ["Octarine Core", "+50%", "Cooldown mai mic"],
             ["Aghanim's Shard", "38%", ""],
-            ["Aghanim's Scepter", "37%", "Win rate 50%"],
-            ["Yasha and Kaya", "31%", "Win rate 49%"],
-            ["Daedalus", "24%", "Win rate 55%, build pe atac"],
-            ["Hydra's Breath", "18%", "Win rate 52%"]
+            ["Aghanim's Scepter", "37%", ""],
+            ["Yasha and Kaya", "31%", ""],
+            ["Daedalus", "24%", "Build pe atac"],
+            ["Hydra's Breath", "18%", ""]
           ]
         },
         {
           "title": "Antichități",
           "order": "Timeless Relic → Spell Prism → Devil's Will",
           "rows": [
-            ["Spell Prism", "+30%", "Win rate 59%"],
-            ["Treads of Ermacor", "26%", "Win rate 48%"],
-            ["Force Boots", "18%", "Win rate 49%"]
+            ["Spell Prism", "+30%", ""],
+            ["Treads of Ermacor", "26%", ""],
+            ["Force Boots", "18%", ""]
           ]
         }
       ]
@@ -167,6 +171,8 @@
       "name": "Kunkka",
       "hotkey": "Ctrl+F3",
       "skills": "Torrent → Tidebringer → X Marks the Spot",
+      "average": 53,
+      "winRates": {"Aghanim's Scepter": 58, "Daedalus": 54, "Aghanim's Shard": 52, "Ristul's Devotion": 56, "Octarine Core": 58, "Sabatons of Mordiggian": 57, "Assault Cuirass": 56, "Wind Waker": 62, "Spell Prism": 65, "Shiva's Guard": 57, "Treads of Ermacor": 56, "Satanic": 57, "Watcher's Gaze": 59, "Giant's Ring": 59, "Slippers of the Abyss": 60, "Paladin Sword": 62, "Vermillion Robe": 61, "Timeless Relic": 69, "Overwhelming Blink": 61, "Havoc Hammer": 56, "Penta-Edged Sword": 60, "Apex": 60, "Eye of Skadi": 60, "Harpoon": 50, "Battle Fury": 49, "Unwavering Condition": 39, "Minotaur Horn": 58, "Black King Bar": 55, "Arcanist's Armor": 67},
       "sections": [
         {
           "title": "Suveniruri",
@@ -192,11 +198,11 @@
         {
           "title": "Iteme",
           "rows": [
-            ["Aghanim's Scepter", "+63%", "Win rate 50%"],
-            ["Octarine Core", "+54%", "Win rate 51%"],
-            ["Ristul's Devotion", "45%", "Win rate 50%"],
-            ["Sabatons of Mordiggian", "31%", "Win rate 46%"],
-            ["Daedalus", "29%", "Win rate 50%"],
+            ["Aghanim's Scepter", "+63%", ""],
+            ["Octarine Core", "+54%", ""],
+            ["Ristul's Devotion", "45%", ""],
+            ["Sabatons of Mordiggian", "31%", ""],
+            ["Daedalus", "29%", ""],
             ["Aghanim's Shard", "23%", ""]
           ]
         },
@@ -204,9 +210,9 @@
           "title": "Antichități",
           "order": "Havoc Hammer → Paladin Sword → Penta-Edged Sword",
           "rows": [
-            ["Spell Prism", "+38%", "Win rate 54%"],
-            ["Treads of Ermacor", "19%", "Win rate 49%"],
-            ["Timeless Relic", "12%", "Win rate 69% după min. 30"]
+            ["Spell Prism", "+38%", ""],
+            ["Treads of Ermacor", "19%", ""],
+            ["Timeless Relic", "12%", ""]
           ]
         }
       ]
@@ -215,6 +221,8 @@
       "name": "Crystal Maiden",
       "hotkey": "Ctrl+F4",
       "skills": "Crystal Nova → Frostbite, cu Arcane Aura la nivelul 2",
+      "average": 56,
+      "winRates": {"Aghanim's Shard": 58, "Aghanim's Scepter": 59, "Octarine Core": 60, "Boots of Bearing": 59, "Wind Waker": 63, "Spell Prism": 65, "Kaya and Sange": 62, "Guardian Greaves": 57, "Wand of the Brine": 65, "Shiva's Guard": 61, "Force Boots": 61, "Bloodstone": 59, "Timeless Relic": 64, "Trickster Cloak": 65, "Arcanist's Armor": 71, "Arcane Blink": 61, "Telescope": 64, "Starforge": 60, "Ristul's Devotion": 60, "Black King Bar": 63, "Unwavering Condition": 54, "Null Talisman": 53, "Devil's Will": 65, "Apex": 61, "Crella's Crozier": 52},
       "sections": [
         {
           "title": "Suveniruri",
@@ -241,21 +249,21 @@
           "title": "Iteme",
           "rows": [
             ["Aghanim's Shard", "+89%", ""],
-            ["Octarine Core", "+63%", "Win rate 54%"],
-            ["Aghanim's Scepter", "51%", "Win rate 47%"],
-            ["Boots of Bearing", "44%", "Win rate 47%"],
-            ["Wind Waker", "40%", "Win rate 52%"],
-            ["Guardian Greaves", "16%", "Win rate 48%"]
+            ["Octarine Core", "+63%", ""],
+            ["Aghanim's Scepter", "51%", ""],
+            ["Boots of Bearing", "44%", ""],
+            ["Wind Waker", "40%", ""],
+            ["Guardian Greaves", "16%", ""]
           ]
         },
         {
           "title": "Antichități",
           "order": "Force Boots → Telescope → Spell Prism",
           "rows": [
-            ["Spell Prism", "+46%", "Win rate 51%"],
-            ["Force Boots", "21%", "Win rate 46%"],
-            ["Wand of the Brine", "16%", "Win rate 65% după min. 30"],
-            ["Timeless Relic", "Târziu", "Win rate 63%"]
+            ["Spell Prism", "+46%", ""],
+            ["Force Boots", "21%", ""],
+            ["Wand of the Brine", "16%", ""],
+            ["Timeless Relic", "Târziu", ""]
           ]
         }
       ]
