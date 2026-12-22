@@ -398,8 +398,7 @@ internal sealed class OverlayWindow : Window
             var key = Text(hero.Hotkey, KeyBrush(hero.Hotkey), 11);
             key.VerticalAlignment = VerticalAlignment.Center;
             key.Margin = new Thickness(0, 3, 16, 0);
-            line.Children.Add(name);
-            line.Children.Add(key);
+            line.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { name, key } });
         }
 
         return line;
