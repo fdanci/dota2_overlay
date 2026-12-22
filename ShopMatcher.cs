@@ -27,7 +27,8 @@ internal enum Verdict
 /// <param name="Into">The item of the table that this is a part of, when that is why to take it.</param>
 /// <param name="WinRate">With the item, or with the one that this is a part of, when it is known.</param>
 /// <param name="Rank">From 1, the best of what can be bought now.</param>
-internal sealed record Mark(Verdict Verdict, Point Center, string? Into = null, int? WinRate = null, int? Rank = null);
+/// <param name="Icon">The picture of that item, as the game calls it.</param>
+internal sealed record Mark(Verdict Verdict, Point Center, string? Into = null, int? WinRate = null, int? Rank = null, string? Icon = null);
 
 /// <param name="IsOpen">Whether the shop, or a choice between rewards, is on the screen.</param>
 internal sealed record ShopView(bool IsOpen, IReadOnlyList<Offer> Offers, IReadOnlyList<Mark> Marks)
@@ -171,8 +172,8 @@ internal static class ShopMatcher
                 // The parts of an item that is chosen as a whole come with it.
                 if (UseOf(part, uses, column) is { } use && use.Steps[^1] != whole?.Target)
                 {
-                    // At the right of the price.
-                    yield return ToChoice(use, hero, new Point(part.Place.Left + 285, Middle(part).Y + 41));
+                    // At the right of the price, and over the edge into the free space between the columns.
+                    yield return ToChoice(use, hero, new Point(part.Place.Left + 310, Middle(part).Y + 41));
                 }
             }
         }
@@ -189,11 +190,15 @@ internal static class ShopMatcher
             && text.Place.Top > limited.Place.Bottom + 30
             && text.Place.Top < (lives?.Place.Top ?? limited.Place.Bottom + 600) - 20))
         {
-            // At the left of the price.
+            // At the left of the price. With a picture it is wider, and goes over the edge.
             var center = new Point(Middle(limited).X - 190, Middle(item).Y + 96);
             var choice = OfItem(item, items, uses, hero, center)
                 ?? new Choice(new Mark(Verdict.NotInTable, center, null, hero.WinRateOf(item.Text)), item.Text, "", "", null);
-            yield return choice with { IsLimited = true };
+            yield return choice with
+            {
+                IsLimited = true,
+                Mark = choice.Mark with { Center = choice.Mark.Icon is null ? center : center - new Vector(19, 0) },
+            };
         }
     }
 
@@ -291,7 +296,7 @@ internal static class ShopMatcher
     }
 
     private static Choice ToChoice(Use use, Hero hero, Point center) =>
-        new(new Mark(Verdict.Take, center, use.Short, hero.WinRateOf(use.Steps[^1])), use.Name, "", "", use);
+        new(new Mark(Verdict.Take, center, use.Target.Short, hero.WinRateOf(use.Steps[^1]), Icon: use.Target.Icon), use.Name, "", "", use);
 
     private static Verdict Of(Offer? offer) => offer switch
     {

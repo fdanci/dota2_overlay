@@ -70,9 +70,10 @@ internal static class Program
     /// <summary>The screenshot with the marks on it, as they are seen in the game.</summary>
     private static void SaveMarked(string picture, ShopView view, string path)
     {
+        var icons = GameIcons.Load(Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json")).Icons);
         var frame = BitmapFrame.Create(new Uri(Path.GetFullPath(picture)));
         var (width, height) = (frame.PixelWidth * ScreenReader.Height / frame.PixelHeight, ScreenReader.Height);
-        var all = new Grid { Width = width, Height = height, Children = { new Image { Source = frame, Stretch = Stretch.Fill }, MarksWindow.Draw(view.Marks) } };
+        var all = new Grid { Width = width, Height = height, Children = { new Image { Source = frame, Stretch = Stretch.Fill }, MarksWindow.Draw(view.Marks, icons) } };
         all.Measure(new Size(width, height));
         all.Arrange(new Rect(0, 0, width, height));
         var result = new RenderTargetBitmap((int)width, (int)height, 96, 96, PixelFormats.Pbgra32);

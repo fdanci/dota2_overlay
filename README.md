@@ -5,6 +5,7 @@ pentru Legion Commander, Lina, Kunkka și Crystal Maiden. Când se deschide shop
 și are eroul în tabelă. În luptă nu se vede nimic.
 
 E o fereastră Windows obișnuită, transparentă, prin care trec clickurile. Nu citește memoria jocului și nu modifică nimic în el.
+Iconițele itemelor le citește din fișierele Dota instalate pe calculator; în repo nu e nicio imagine din joc.
 
 ## Pornire
 
@@ -62,7 +63,7 @@ din `config.json`, la `top`.
 Verdictul unui item e lângă poza lui, în capul coloanei, și ține loc și pentru componentele lui. O componentă din altă
 coloană are eticheta ei, lângă preț, când intră într-un item din tabelă, direct sau prin alt item. De exemplu, Buckler intră
 în Vladmir's Offering, iar acesta în Ristul's Devotion. Drumul întreg e scris în panoul din dreapta. Componentele cumpărate
-deja nu intră în top.
+deja nu intră în top. Lângă numele itemului mare e și iconița lui. Dacă fișierele jocului nu se pot citi, rămâne doar textul.
 
 La recompense, unde se alege una singură, fiecare are verdictul ei: DA, POATE (depinde de suvenirurile tale) sau NU (gri: nu
 e în tabelă, roșu: de evitat). Cele cu DA sau POATE au și locul lor, de la cea mai bună în jos: întâi cele cu DA, în ordinea

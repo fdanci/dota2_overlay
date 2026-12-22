@@ -3,8 +3,8 @@ namespace Dota2Overlay;
 /// <summary>That something cheaper goes into an item of the hero's table.</summary>
 /// <param name="Name">The part, as the game writes it.</param>
 /// <param name="Steps">What it goes into, one after the other. The last one is in the table.</param>
-/// <param name="Short">The short name of the last one.</param>
-internal sealed record Use(string Name, IReadOnlyList<string> Steps, string Short);
+/// <param name="Target">How the last one is made, with its short name and its picture.</param>
+internal sealed record Use(string Name, IReadOnlyList<string> Steps, Recipe Target);
 
 /// <summary>Finds which items of a hero's table a part goes into, straight or through other items.</summary>
 internal static class PartFinder
@@ -17,22 +17,22 @@ internal static class PartFinder
         {
             if (recipes.FirstOrDefault(recipe => recipe.Item == item) is { } recipe)
             {
-                Add(recipe, [item], recipe.Short);
+                Add(recipe, [item], recipe);
             }
         }
 
         return uses;
 
-        void Add(Recipe recipe, IReadOnlyList<string> steps, string shortName)
+        void Add(Recipe recipe, IReadOnlyList<string> steps, Recipe target)
         {
             foreach (var part in recipe.Parts)
             {
-                uses.Add(new Use(part, steps, shortName));
+                uses.Add(new Use(part, steps, target));
 
                 // A recipe that is written wrong, and needs itself, must not go on forever.
                 if (!steps.Contains(part) && recipes.FirstOrDefault(other => other.Item == part) is { } smaller)
                 {
-                    Add(smaller, [part, .. steps], shortName);
+                    Add(smaller, [part, .. steps], target);
                 }
             }
         }

@@ -111,6 +111,7 @@ internal sealed class OverlayWindow : Window
         _onTop.Start();
         Draw();
         _ = ReadAsync();
+        _ = LoadIconsAsync();
     }
 
     protected override void OnClosed(EventArgs e)
@@ -210,6 +211,9 @@ internal sealed class OverlayWindow : Window
         state.Save(_statePath);
         Draw();
     }
+
+    /// <summary>The list of the game's files is long, so that the marks have no pictures in the first moment.</summary>
+    private async Task LoadIconsAsync() => _marks.Icons = await Task.Run(() => GameIcons.Load(_config.Icons));
 
     /// <summary>Reads the screen again and again, while the game is played, also when nothing is shown.</summary>
     private async Task ReadAsync()

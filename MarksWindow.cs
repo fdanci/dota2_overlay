@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Dota2Overlay;
 
@@ -17,6 +18,9 @@ internal sealed class MarksWindow : Window
 
     /// <summary>What the line with the win rate adds.</summary>
     private const double WinRateHeight = 16;
+
+    /// <summary>What the picture of an item adds.</summary>
+    private const double IconWidth = 50;
 
     private nint _handle;
     private Int32Rect _game;
@@ -35,20 +39,25 @@ internal sealed class MarksWindow : Window
         IsHitTestVisible = false;
     }
 
+    /// <summary>The pictures that could be read, by how the game calls the items.</summary>
+    public IReadOnlyDictionary<string, BitmapSource> Icons { get; set; } = new Dictionary<string, BitmapSource>();
+
     /// <summary>What the marks cover now, in pixels of the screen.</summary>
     public IEnumerable<Rect> Covered => _marks.Select(mark =>
     {
         var scale = _game.Height / ScreenReader.Height;
         return new Rect(
-            _game.X + ((mark.Center.X - (MarkWidth / 2)) * scale),
+            _game.X + ((mark.Center.X - (WidthOf(mark) / 2)) * scale),
             _game.Y + ((mark.Center.Y - (HeightOf(mark) / 2)) * scale),
-            MarkWidth * scale,
+            WidthOf(mark) * scale,
             HeightOf(mark) * scale);
     });
 
+    private static double WidthOf(Mark mark) => MarkWidth + (mark.Icon is null ? 0 : IconWidth);
+
     private static double HeightOf(Mark mark) => (mark.Into is null ? MarkHeight : PartHeight) + (mark.WinRate is null ? 0 : WinRateHeight);
 
-    public static Canvas Draw(IReadOnlyList<Mark> marks)
+    public static Canvas Draw(IReadOnlyList<Mark> marks, IReadOnlyDictionary<string, BitmapSource> icons)
     {
         var canvas = new Canvas();
         foreach (var mark in marks)
@@ -74,15 +83,15 @@ internal sealed class MarksWindow : Window
 
             var box = new Border
             {
-                Width = MarkWidth,
+                Width = WidthOf(mark),
                 Height = HeightOf(mark),
                 CornerRadius = new CornerRadius(8),
                 Background = new SolidColorBrush(color),
                 BorderBrush = Brushes.White,
                 BorderThickness = new Thickness(mark.Verdict == Verdict.NotInTable ? 0 : 2),
-                Child = mark.Rank is null ? lines : Ranked(mark.Rank.Value, color, lines),
+                Child = Inside(mark, color, lines, mark.Icon is null ? null : icons.GetValueOrDefault(mark.Icon)),
             };
-            Canvas.SetLeft(box, mark.Center.X - (MarkWidth / 2));
+            Canvas.SetLeft(box, mark.Center.X - (WidthOf(mark) / 2));
             Canvas.SetTop(box, mark.Center.Y - (HeightOf(mark) / 2));
             canvas.Children.Add(box);
         }
@@ -90,27 +99,45 @@ internal sealed class MarksWindow : Window
         return canvas;
     }
 
-    /// <summary>The place in the top, at the left of the lines, which are made smaller if they are too long for the rest.</summary>
-    private static DockPanel Ranked(int rank, Color color, StackPanel lines)
+    /// <summary>The place in the top, the picture, and the lines, which are made smaller if they are too long for the rest.</summary>
+    private static DockPanel Inside(Mark mark, Color color, StackPanel lines, BitmapSource? icon)
     {
-        var place = new Border
+        var inside = new DockPanel();
+        if (mark.Rank is not null)
         {
-            Width = 26,
-            Background = Brushes.White,
-            CornerRadius = new CornerRadius(5, 0, 0, 5),
-            Child = new TextBlock
+            Add(new Border
             {
-                Text = $"{rank}",
-                FontFamily = new FontFamily("Segoe UI"),
-                FontSize = 26,
-                FontWeight = FontWeights.Black,
-                Foreground = new SolidColorBrush(Color.Multiply(color, 0.6f) with { A = 0xFF }),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            },
-        };
-        DockPanel.SetDock(place, Dock.Left);
-        return new DockPanel { Children = { place, new Viewbox { StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(3, 0, 3, 0), Child = lines } } };
+                Width = 26,
+                Background = Brushes.White,
+                CornerRadius = new CornerRadius(5, 0, 0, 5),
+                Child = new TextBlock
+                {
+                    Text = $"{mark.Rank}",
+                    FontFamily = new FontFamily("Segoe UI"),
+                    FontSize = 26,
+                    FontWeight = FontWeights.Black,
+                    Foreground = new SolidColorBrush(Color.Multiply(color, 0.6f) with { A = 0xFF }),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                },
+            });
+        }
+
+        if (icon is not null)
+        {
+            var picture = new Image { Source = icon, Width = IconWidth, Margin = new Thickness(mark.Rank is null ? 3 : 0, 0, 0, 0) };
+            RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
+            Add(picture);
+        }
+
+        inside.Children.Add(new Viewbox { StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(3, 0, 3, 0), Child = lines });
+        return inside;
+
+        void Add(UIElement element)
+        {
+            DockPanel.SetDock(element, Dock.Left);
+            inside.Children.Add(element);
+        }
     }
 
     /// <summary>The same text is read a little to the side, or in another order, from one time to the next.</summary>
@@ -155,7 +182,7 @@ internal sealed class MarksWindow : Window
 
         var pixel = 1 / VisualTreeHelper.GetDpi(this).DpiScaleY;
         (Left, Top, Width, Height) = (game.X * pixel, game.Y * pixel, game.Width * pixel, game.Height * pixel);
-        var canvas = Draw(marks);
+        var canvas = Draw(marks, Icons);
         var scale = game.Height * pixel / ScreenReader.Height;
         canvas.RenderTransform = new ScaleTransform(scale, scale);
         Content = canvas;

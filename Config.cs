@@ -14,6 +14,9 @@ internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IRe
         RespectRequiredConstructorParameters = true,
     };
 
+    /// <summary>The pictures that can be needed, as the game calls the items.</summary>
+    public IReadOnlySet<string> Icons => Recipes.Select(recipe => recipe.Icon).OfType<string>().ToHashSet();
+
     public static Config Load(string path)
     {
         var config = JsonSerializer.Deserialize<Config>(File.ReadAllText(path), _json)
@@ -30,7 +33,8 @@ internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IRe
 internal sealed record HotkeyNames(string Toggle, string Side, string Size, string Read, string Exit);
 
 /// <param name="Short">The name of the item in the little space next to one of its parts.</param>
-internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts);
+/// <param name="Icon">How the game calls the item in its files, to find its picture.</param>
+internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts, string? Icon = null);
 
 /// <param name="InGame">How the game writes the name, when it is not the same.</param>
 /// <param name="Average">In how many of a hundred runs of 30 minutes or more the hero wins.</param>
