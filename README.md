@@ -65,7 +65,8 @@ coloană are eticheta ei, lângă preț, când intră într-un item din tabelă,
 deja nu intră în top.
 
 La recompense, unde se alege una singură, fiecare are verdictul ei: DA, POATE (depinde de suvenirurile tale) sau NU (gri: nu
-e în tabelă, roșu: de evitat).
+e în tabelă, roșu: de evitat). Cele cu DA sau POATE au și locul lor, de la cea mai bună în jos: întâi cele cu DA, în ordinea
+din tabela eroului. Nu ține cont de ce pierzi când o iei și nici de cât de târziu e în run.
 
 Sub verdict e win rate-ul eroului cu itemul acela sau, la o componentă, cu itemul mare în care intră. E din run-uri de peste
 30 de minute, deci se compară cu media eroului din capul panoului, nu cu 50%. Itemele scumpe par mai bune decât sunt, pentru

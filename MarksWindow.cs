@@ -56,7 +56,7 @@ internal sealed class MarksWindow : Window
             var (text, color) = mark.Verdict switch
             {
                 Verdict.Take => (mark.Rank is null ? "✓ DA" : "DA", Color.FromRgb(0x1E, 0x8E, 0x3E)),
-                Verdict.Maybe => ("? POATE", Color.FromRgb(0xB2, 0x6A, 0x00)),
+                Verdict.Maybe => (mark.Rank is null ? "? POATE" : "POATE", Color.FromRgb(0xB2, 0x6A, 0x00)),
                 Verdict.Avoid => ("✕ NU", Color.FromRgb(0xC5, 0x22, 0x1F)),
                 _ => ("✕ NU", Color.FromRgb(0x55, 0x5A, 0x64)),
             };
@@ -80,7 +80,7 @@ internal sealed class MarksWindow : Window
                 Background = new SolidColorBrush(color),
                 BorderBrush = Brushes.White,
                 BorderThickness = new Thickness(mark.Verdict == Verdict.NotInTable ? 0 : 2),
-                Child = mark.Rank is null ? lines : Ranked(mark.Rank.Value, lines),
+                Child = mark.Rank is null ? lines : Ranked(mark.Rank.Value, color, lines),
             };
             Canvas.SetLeft(box, mark.Center.X - (MarkWidth / 2));
             Canvas.SetTop(box, mark.Center.Y - (HeightOf(mark) / 2));
@@ -91,7 +91,7 @@ internal sealed class MarksWindow : Window
     }
 
     /// <summary>The place in the top, at the left of the lines, which are made smaller if they are too long for the rest.</summary>
-    private static DockPanel Ranked(int rank, StackPanel lines)
+    private static DockPanel Ranked(int rank, Color color, StackPanel lines)
     {
         var place = new Border
         {
@@ -104,7 +104,7 @@ internal sealed class MarksWindow : Window
                 FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 26,
                 FontWeight = FontWeights.Black,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x5C, 0x2A)),
+                Foreground = new SolidColorBrush(Color.Multiply(color, 0.6f) with { A = 0xFF }),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             },

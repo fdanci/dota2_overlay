@@ -49,6 +49,7 @@ internal static class ShopMatcher
     private const string Souvenirs = "Suveniruri";
     private const string Augments = "Augmente";
     private const string Augment = "AUGMENT";
+    private const string AnySouvenir = "SOUVENIRAUGMENT";
 
     /// <summary>The names of the parts that are owned are at about 105, and the others from 215 up, also when there is no gold for them.</summary>
     private const int OwnedBrightness = 160;
@@ -76,7 +77,10 @@ internal static class ShopMatcher
         var offers = found.Select(name => (name.Text, Offer: ToOffer(name.Match, name.Text, texts, isShop, hero))).ToList();
         if (!isShop)
         {
-            return new ShopView(true, [.. offers.Select(offer => offer.Offer).Distinct()], [.. CardMarks(texts, offers)]);
+            var cards = Cards(texts, offers, names);
+            return cards.Count == 0
+                ? new ShopView(true, [.. offers.Select(offer => offer.Offer).Distinct()], [])
+                : new ShopView(true, [.. cards.Select(card => card.Offer).OfType<Offer>()], [.. cards.Select(card => card.Mark)]);
         }
 
         var items = names.Where(name => name.Section is not (Augments or Souvenirs)).ToList();
@@ -228,23 +232,44 @@ internal static class ShopMatcher
         }
     }
 
-    /// <summary>At the left of the picture of each reward. All the names are on a line, and only one of them can be taken.</summary>
-    private static IEnumerable<Mark> CardMarks(IReadOnlyList<ScreenText> texts, List<(ScreenText Text, Offer Offer)> offers)
+    /// <summary>
+    /// The rewards, from the best to the worst, with the marks at the left of their pictures. All the names are on a line, and
+    /// only one of them can be taken. There are no win rates for them, so that the order is the one of the table.
+    /// </summary>
+    private static IReadOnlyList<(Mark Mark, Offer? Offer)> Cards(
+        IReadOnlyList<ScreenText> texts,
+        List<(ScreenText Text, Offer Offer)> offers,
+        List<(string Section, string[] Row, string Name)> names)
     {
         var line = offers.Select(offer => offer.Text).Concat(texts.Where(text => IsAugment(Letters(text.Text)))).FirstOrDefault();
         if (line is null)
         {
-            yield break;
+            return [];
         }
 
-        foreach (var card in texts.Where(text => IsName(text) && Math.Abs(Middle(text).Y - Middle(line).Y) < 25))
+        var cards = new List<(Mark Mark, Offer? Offer)>();
+        foreach (var card in texts.Where(text => IsName(text) && Math.Abs(Middle(text).Y - Middle(line).Y) < 25).OrderBy(text => text.Place.Left))
         {
-            var offer = offers.FirstOrDefault(offer => offer.Text == card).Offer;
-
             // Which of the souvenirs it makes stronger is left to chance.
-            var isForAnySouvenir = Letters(card.Text).EndsWith("SOUVENIRAUGMENT", StringComparison.Ordinal);
-            yield return new Mark(isForAnySouvenir ? Verdict.Maybe : Of(offer), Middle(card) + new Vector(-190, -130));
+            // The space between its words is sometimes missed.
+            var letters = Letters(card.Text);
+            var offer = letters.EndsWith(AnySouvenir, StringComparison.Ordinal)
+                ? new Offer(Augments, $"{Capital(letters[..^AnySouvenir.Length])}Souvenir Augment", "pentru un suvenir la întâmplare", "", null)
+                : offers.FirstOrDefault(offer => offer.Text == card).Offer;
+            cards.Add((new Mark(Of(offer), Middle(card) + new Vector(-190, -130)), offer));
         }
+
+        // What is not in the table, or should not be taken, has no place.
+        var place = 0;
+        return
+        [
+            .. cards
+                .OrderBy(card => card.Mark.Verdict)
+                .ThenBy(card => names.FindIndex(name => name.Name == card.Offer?.Name) is var index and >= 0 ? index : int.MaxValue)
+                .Select(card => card.Mark.Verdict is Verdict.Take or Verdict.Maybe && ++place > 0
+                    ? (card.Mark with { Rank = place }, card.Offer! with { Section = "Recompense", Name = $"{place}. {card.Offer.Name}" })
+                    : card),
+        ];
     }
 
     /// <summary>Null when it is neither in the table, nor a part of something in it.</summary>
@@ -403,6 +428,9 @@ internal static class ShopMatcher
 
     /// <summary>As in "PLUNGE AUGMENT", on the card of a reward.</summary>
     private static bool IsAugment(string letters) => letters.Length > Augment.Length && letters.EndsWith(Augment, StringComparison.Ordinal);
+
+    /// <summary>With a space after it, when there is a word.</summary>
+    private static string Capital(string word) => word.Length == 0 ? "" : $"{Sentence(word)} ";
 
     private static string Sentence(string text) => text[..1].ToUpperInvariant() + text[1..].ToLowerInvariant();
 
