@@ -54,7 +54,8 @@ cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calcula
 | **1** → Scepter, verde | componenta intră în Aghanim's Scepter, care e în tabela eroului |
 | ✓ DA, verde, fără număr | augment cu efectul din tabelă |
 
-Restul itemelor rămân fără etichetă. Topul se face doar din itemele eroului și din componentele lor, după win rate. La
+La Augments și la Limited Time Offer e mereu un verdict, chiar dacă nu intră în top: DA, POATE sau NU. Restul rămân fără
+etichetă. Topul se face doar din itemele eroului și din componentele lor, după win rate. La
 egalitate, întâi ce are nevoie de mai puțini pași, apoi ordinea din tabelă. Nu ține cont de aur. Câte se arată se schimbă
 din `config.json`, la `top`.
 

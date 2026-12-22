@@ -100,7 +100,10 @@ internal static class ShopMatcher
             [.. best.Select(choice => ToOffer(choice, uses, top)), .. others.Distinct()],
             [
                 .. best.Select(choice => choice.Mark),
-                .. choices.Select(choice => choice.Mark).Where(mark => mark.Verdict == Verdict.Avoid),
+                .. choices
+                    .Where(choice => choice.Mark.Verdict == Verdict.Avoid || choice.IsLimited)
+                    .Select(choice => choice.Mark)
+                    .Where(mark => best.All(choice => choice.Mark.Center != mark.Center)),
                 .. AugmentMarks(texts, offers),
             ]);
     }
@@ -126,7 +129,8 @@ internal static class ShopMatcher
     public static string Join(params string[] texts) => string.Join(" · ", texts.Where(text => text.Length > 0));
 
     /// <summary>Something in the shop that is in the table, or that goes into something in it.</summary>
-    private sealed record Choice(Mark Mark, string Name, string Tag, string Detail, Use? Use)
+    /// <param name="IsLimited">Offered for a limited time, and so marked also when it is not among the best.</param>
+    private sealed record Choice(Mark Mark, string Name, string Tag, string Detail, Use? Use, bool IsLimited = false)
     {
         /// <summary>The item of the table.</summary>
         public string Target => Use?.Steps[^1] ?? Name;
@@ -182,10 +186,10 @@ internal static class ShopMatcher
             && text.Place.Top < (lives?.Place.Top ?? limited.Place.Bottom + 600) - 20))
         {
             // At the left of the price.
-            if (OfItem(item, items, uses, hero, new Point(Middle(limited).X - 190, Middle(item).Y + 96)) is { } choice)
-            {
-                yield return choice;
-            }
+            var center = new Point(Middle(limited).X - 190, Middle(item).Y + 96);
+            var choice = OfItem(item, items, uses, hero, center)
+                ?? new Choice(new Mark(Verdict.NotInTable, center, null, hero.WinRateOf(item.Text)), item.Text, "", "", null);
+            yield return choice with { IsLimited = true };
         }
     }
 
@@ -198,19 +202,28 @@ internal static class ShopMatcher
 
     public static bool IsSame(string read, string name) => Mistakes(Letters(read), Letters(name)) <= Letters(name).Length / 5;
 
-    /// <summary>At the right end of the line with the rarity of each augment that is good for sure. The others are only in the panel.</summary>
+    /// <summary>
+    /// At the right end of the line with the rarity of each augment that is sold alone, and of those on parts that are good for
+    /// sure. The others are only in the panel.
+    /// </summary>
     private static IEnumerable<Mark> AugmentMarks(IReadOnlyList<ScreenText> texts, List<(ScreenText Text, Offer Offer)> offers)
     {
-        foreach (var text in texts.Where(IsName))
+        var title = texts.FirstOrDefault(text => Letters(text.Text) == "AUGMENTS");
+        var marked = new HashSet<ScreenText>();
+        foreach (var text in texts.Where(text => IsName(text) && text != title).OrderBy(text => text.Place.Top))
         {
+            // The name is the highest of the texts over a rarity.
             var (effects, rarity) = Under(text, texts);
-            if (effects.Count > 0 && rarity is not null)
+            var isAlone = title is not null && Math.Abs(text.Place.Left + 210 - Middle(title).X) < 120;
+            if (rarity is null || (effects.Count == 0 && !isAlone) || !marked.Add(rarity))
             {
-                var offer = offers.FirstOrDefault(offer => offer.Text == text).Offer;
-                if (Of(offer) is Verdict.Take or Verdict.Avoid)
-                {
-                    yield return new Mark(Of(offer), Middle(rarity) + new Vector(174, 0));
-                }
+                continue;
+            }
+
+            var verdict = Of(offers.FirstOrDefault(offer => offer.Text == text).Offer);
+            if (isAlone || verdict is Verdict.Take or Verdict.Avoid)
+            {
+                yield return new Mark(verdict, Middle(rarity) + new Vector(174, 0));
             }
         }
     }
