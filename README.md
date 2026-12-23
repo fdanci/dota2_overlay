@@ -140,6 +140,15 @@ Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Uni
 La augmente, al cincilea spune ce efect e cel bun, cu numele întreg, cum îl scrie jocul: `"Width|Stun duration"`. Un augment al
 aceleiași abilități cu alt efect, de exemplu `Damage` sau `Cooldown`, nu primește „DA”, iar panoul scrie care e efectul bun.
 
+## Teste
+
+```powershell
+dotnet test tests
+```
+
+Testele rulează pe ce s-a citit din shop-uri și alegeri de recompense reale, păstrat ca text în `tests\Shops` (fiecare rând e un
+text, locul lui și cât de luminos e), fără nicio imagine din joc. Nu au nevoie de Dota și nu depind de win rate-uri.
+
 ## Actualizarea win rate-urilor
 
 Cifrele din `config.json` sunt cele din ziua scrisă la `winRatesFrom`, care apare și în josul tabelei. Se aduc la zi cu:

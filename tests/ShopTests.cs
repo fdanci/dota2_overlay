@@ -1,0 +1,174 @@
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+
+namespace Dota2Overlay.Tests;
+
+/// <summary>
+/// On what was read from real shops and choices of rewards, kept as text: each line is a text, its place and its brightness.
+/// The win rates of config.json change, so that no test counts on which item is better than another.
+/// </summary>
+public class ShopTests
+{
+    private static readonly Config _config = Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json"));
+
+    public static TheoryData<string, string> ShopsAndHeroes()
+    {
+        var all = new TheoryData<string, string>();
+        foreach (var shop in new[] { "shop-a", "shop-b", "shop-c" })
+        {
+            foreach (var hero in _config.Heroes)
+            {
+                all.Add(shop, hero.Name);
+            }
+        }
+
+        return all;
+    }
+
+    [Theory]
+    [MemberData(nameof(ShopsAndHeroes))]
+    public void A_shop_marks_at_most_the_top_and_only_what_the_table_has(string shop, string hero)
+    {
+        var view = Look(shop, hero);
+
+        Assert.True(view.IsOpen);
+        var ranked = view.Marks.Where(mark => mark.Rank is not null).ToList();
+        Assert.InRange(ranked.Count, 1, _config.Top);
+        Assert.All(ranked, mark => Assert.Equal(Verdict.Take, mark.Verdict));
+        Assert.All(ranked, mark => Assert.InRange(mark.Rank!.Value, 1, 40));
+    }
+
+    [Theory]
+    [InlineData("shop-b", 1713)]
+    [InlineData("shop-c", 4583)]
+    [InlineData("shop-a", null)]
+    public void The_gold_is_the_one_next_to_the_reroll_button(string shop, int? gold) => Assert.Equal(gold, Look(shop, "Kunkka").Gold);
+
+    [Fact]
+    public void A_tooltip_over_an_ability_is_not_a_shop() => Assert.All(_config.Heroes, hero => Assert.False(Look("tooltip", hero.Name).IsOpen));
+
+    [Fact]
+    public void The_number_of_a_part_is_the_place_of_its_item_among_all_of_the_hero()
+    {
+        var view = Look("shop-c", "Kunkka");
+
+        var scepter = view.Marks.Where(mark => mark.Into == "Scepter").ToList();
+        Assert.Equal(2, scepter.Count);
+        Assert.Single(scepter.Select(mark => mark.Rank).Distinct());
+        Assert.Equal(view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.WinRate).OrderDescending(), view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.WinRate));
+        Assert.Equal(view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.Rank).Order(), view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.Rank));
+    }
+
+    [Fact]
+    public void What_the_hero_has_is_left_out_with_its_parts()
+    {
+        var view = Look("shop-c", "Kunkka", new Player(null, new HashSet<string> { "Ogre Axe", "Armlet of Mordiggian" }));
+
+        Assert.True(view.KnowsItems);
+        Assert.DoesNotContain(view.Offers, offer => offer.Name.Contains("Ogre Axe") || offer.Name.Contains("Armlet") || offer.Name.Contains("Helm of Iron Will"));
+    }
+
+    [Fact]
+    public void What_the_gold_is_not_enough_for_comes_last_and_pale()
+    {
+        var texts = Read("shop-c").Select(text => text.Text.Contains("4,583") ? text with { Text = "900" } : text).ToList();
+
+        var view = ShopMatcher.Look(texts, Hero("Kunkka"), _config.Recipes, _config.Top);
+
+        Assert.Equal(900, view.Gold);
+        Assert.Equal("dddn", string.Concat(view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.CanBuy ? "d" : "n")));
+        Assert.Contains(view.Offers, offer => offer.Detail.StartsWith("îți lipsesc ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void An_augment_with_another_effect_than_the_good_one_is_not_a_yes()
+    {
+        var augments = Augments(Read("shop-b"));
+
+        Assert.DoesNotContain(augments, offer => offer.Name == "Ghostship" && offer.IsGood == true);
+        Assert.Equal(2, augments.Count(offer => offer is { Name: "Ghostship", Tag: "alt efect decât în tabelă", IsGood: null }));
+        Assert.All(augments.Where(offer => offer.Name == "Ghostship"), offer => Assert.EndsWith("bun e: Width sau Stun duration", offer.Detail));
+    }
+
+    [Fact]
+    public void An_augment_with_the_good_effect_is_a_yes()
+    {
+        var augments = Augments(Changed("shop-b", ("COOLDOWN", "WIDTH: +75"), ("DAMAGE", "STUN DURATION: +1.5")));
+
+        Assert.Equal(2, augments.Count(offer => offer is { Name: "Ghostship", Tag: "Mijloc", IsGood: true }));
+    }
+
+    [Fact]
+    public void The_effect_is_told_by_its_whole_name()
+    {
+        var augments = Augments(Changed("shop-b", ("GHOSTSHIP", "TIDEBRINGER"), ("COOLDOWN", "CLEAVE RANGE: +125"), ("DAMAGE", "CLEAVE DAMAGE: +30%")));
+
+        Assert.Single(augments, offer => offer is { Name: "Tidebringer", IsGood: true });
+        Assert.Single(augments, offer => offer is { Name: "Tidebringer", Tag: "alt efect decât în tabelă" });
+    }
+
+    [Fact]
+    public void A_letter_that_is_read_wrong_does_not_change_the_effect() =>
+        Assert.Contains(Augments(Changed("shop-b", ("COOLDOWN", "WlDTH: +75"))), offer => offer is { Name: "Ghostship", IsGood: true });
+
+    [Fact]
+    public void A_souvenir_has_its_place_in_the_table_and_what_is_not_there_has_none()
+    {
+        var view = Look("rewards-a", "Kunkka");
+
+        Assert.Equal("1. Captain's Wheel", view.Offers[0].Name);
+        Assert.Contains("pierzi 6 strength, de care eroul are nevoie", view.Offers[0].Detail);
+        Assert.Equal([Verdict.Take, Verdict.Maybe, Verdict.NotInTable], view.Marks.Select(mark => mark.Verdict));
+        Assert.Equal([1, null, null], view.Marks.Select(mark => mark.Rank));
+        Assert.Equal("−6 strength", view.Marks[0].Cost);
+    }
+
+    [Fact]
+    public void The_rewards_are_in_the_order_of_the_table()
+    {
+        var view = Look("rewards-b", "Crystal Maiden");
+
+        Assert.Equal(["2. Keen Beacon", "6. Stormcrafter's Armor", "Rare Souvenir Augment"], view.Offers.Select(offer => offer.Name));
+        Assert.Null(view.Marks[0].Cost);
+        Assert.Equal("−30 mana", view.Marks[2].Cost);
+    }
+
+    [Fact]
+    public void Of_two_rewards_of_a_kind_the_one_that_takes_what_the_hero_needs_comes_second()
+    {
+        var hurt = Rewards(Changed("rewards-b", ("STORMCRAFTER", "GORGON'S GEM")));
+        var spared = Rewards(Changed("rewards-b", ("STORMCRAFTER", "GORGON'S GEM"), ("LOSE 6 STRENGTH", "LOSE 6 AGILITY.")));
+
+        Assert.Equal(["3. Keen Beacon", "2. Gorgon's Gem"], hurt.Take(2));
+        Assert.Equal(["2. Gorgon's Gem", "3. Keen Beacon"], spared.Take(2));
+    }
+
+    private static Hero Hero(string name) => _config.Heroes.First(hero => hero.Name == name);
+
+    private static ShopView Look(string shop, string hero, Player? player = null) =>
+        ShopMatcher.Look(Read(shop), Hero(hero), _config.Recipes, _config.Top, player);
+
+    private static List<Offer> Augments(IReadOnlyList<ScreenText> texts) =>
+        [.. ShopMatcher.Look(texts, Hero("Kunkka"), _config.Recipes, _config.Top).Offers.Where(offer => offer.Section == "Augmente")];
+
+    private static List<string> Rewards(IReadOnlyList<ScreenText> texts) =>
+        [.. ShopMatcher.Look(texts, Hero("Timbersaw"), _config.Recipes, _config.Top).Offers.Select(offer => offer.Name)];
+
+    /// <summary>The same shop, with other words in the texts that have or start with the given ones.</summary>
+    private static List<ScreenText> Changed(string shop, params (string Has, string Becomes)[] changes) =>
+    [
+        .. Read(shop).Select(text => changes.FirstOrDefault(change => text.Text.Contains(change.Has, StringComparison.Ordinal)) is { Becomes: { } becomes }
+            ? text with { Text = becomes }
+            : text),
+    ];
+
+    private static List<ScreenText> Read(string shop) =>
+    [
+        .. JsonSerializer.Deserialize<JsonElement[][]>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Shops", $"{shop}.json")))!
+            .Select(text => new ScreenText(
+                text[0].GetString()!,
+                new Rect(text[1].GetInt32(), text[2].GetInt32(), text[3].GetInt32(), text[4].GetInt32()),
+                text[5].GetInt32())),
+    ];
+}
