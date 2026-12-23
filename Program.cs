@@ -25,6 +25,11 @@ internal static class Program
             return 0;
         }
 
+        if (arguments is ["--update", .. var paths])
+        {
+            return Update(paths.FirstOrDefault() ?? Path.Combine(AppContext.BaseDirectory, "config.json"));
+        }
+
         using var single = new Mutex(initiallyOwned: true, "Dota2Overlay", out var first);
         if (!first)
         {
@@ -44,6 +49,23 @@ internal static class Program
         }
 
         return new Application().Run(new OverlayWindow(config, Path.Combine(AppContext.BaseDirectory, "state.json")));
+    }
+
+    /// <summary>Brings the win rates of a config.json up to date. The overlay that runs has to be started again to show them.</summary>
+    private static int Update(string path)
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        try
+        {
+            Console.WriteLine(WinRates.UpdateAsync(path).GetAwaiter().GetResult());
+            return 0;
+        }
+        catch (Exception exception) when (exception is System.Net.Http.HttpRequestException or TaskCanceledException or IOException
+            or UnauthorizedAccessException or InvalidDataException or JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            Console.WriteLine($"Cifrele nu s-au putut actualiza: {exception.Message}");
+            return 1;
+        }
     }
 
     /// <summary>Writes what is read from a screenshot of the game, and what of it the hero needs, to see why a name is missed.</summary>

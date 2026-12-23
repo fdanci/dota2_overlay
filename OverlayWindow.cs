@@ -348,7 +348,8 @@ internal sealed class OverlayWindow : Window
         }
 
         table.Children.Add(Keys());
-        table.Children.Add(Text($"{_config.Note}{Average(hero)}", _dim, 11));
+        var from = _config.WinRatesFrom is null ? "" : $" · cifre din {_config.WinRatesFrom}";
+        table.Children.Add(Text($"{_config.Note}{Average(hero)}{from}", _dim, 11));
         table.Children.Add(Text($"Citire shop: {_problem ?? (_state.Reads ? "pornită" : "oprită")} · inventar din joc: {Inventory()}", _problem is null ? _dim : _bad, 11));
         Fit(table, double.PositiveInfinity);
     }

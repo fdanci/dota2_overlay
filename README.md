@@ -132,6 +132,19 @@ Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Uni
 `inGame` spune cum scrie jocul numele unui erou, dacă diferă de `name`.
 La augmente, al cincilea spune ce efect e cel bun: `"Width|Stun"`.
 
+## Actualizarea win rate-urilor
+
+Cifrele din `config.json` sunt cele din ziua scrisă la `winRatesFrom`, care apare și în josul tabelei. Se aduc la zi cu:
+
+```powershell
+.\app\Dota2Overlay.exe --update | Out-Host
+```
+
+Comanda descarcă cifrele publice de pe dotacounterpick.com și rescrie doar liniile `average` și `winRates` ale fiecărui erou din
+`app\config.json`. Cu o cale la sfârșit rescrie alt fișier, de exemplu `config.json` din repo. Restul fișierului rămâne cum
+era. Overlay-ul pornit le arată după o repornire. Doar comanda asta folosește internetul: overlay-ul însuși nu trimite și nu
+descarcă nimic.
+
 ## De unde vin datele
 
 De pe site-uri făcute de fani, citite în 20–22 decembrie 2026, nu de la Valve: [midwaybuilds.me](https://midwaybuilds.me),

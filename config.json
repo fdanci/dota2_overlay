@@ -9,6 +9,7 @@
   "game": "dota2",
   "top": 4,
   "gamePort": 53570,
+  "winRatesFrom": "2026-12-23",
   "note": "% = în câte build-uri câștigătoare apare; win = win rate cu itemul, în run-uri de peste 30 de minute",
   "recipes": [
     { "item": "Daedalus", "icon": "greater_crit", "short": "Daedalus", "parts": ["Crystalys", "Demon Edge"] },
@@ -74,8 +75,8 @@
       "inGame": "Legion Commander",
       "hotkey": "Ctrl+F1",
       "skills": "Overwhelming Odds → Press the Attack / Moment of Courage",
-      "average": 64,
-      "winRates": {"Daedalus": 69, "Aghanim's Shard": 64, "Ristul's Devotion": 66, "Sabatons of Mordiggian": 67, "Assault Cuirass": 66, "Satanic": 69, "Watcher's Gaze": 73, "Aghanim's Scepter": 66, "Treads of Ermacor": 69, "Sange and Yasha": 69, "Butterfly": 64, "Slippers of the Abyss": 72, "Spell Prism": 76, "Arcanist's Armor": 76, "Giant's Ring": 65, "Paladin Sword": 71, "Battle Fury": 64, "Vermillion Robe": 68, "Harpoon": 71, "Apex": 73, "Moon Shard": 69, "Penta-Edged Sword": 70, "Overwhelming Blink": 69, "Octarine Core": 74, "Havoc Hammer": 70, "Wind Waker": 69, "Unwavering Condition": 52, "Vindicator's Axe": 73, "Minotaur Horn": 62, "Black King Bar": 67, "Elven Tunic": 70},
+      "average": 65,
+      "winRates": {"Daedalus": 70, "Aghanim's Shard": 66, "Ristul's Devotion": 68, "Sabatons of Mordiggian": 68, "Assault Cuirass": 67, "Satanic": 69, "Watcher's Gaze": 74, "Treads of Ermacor": 69, "Aghanim's Scepter": 68, "Sange and Yasha": 70, "Butterfly": 66, "Slippers of the Abyss": 74, "Spell Prism": 78, "Arcanist's Armor": 77, "Battle Fury": 65, "Paladin Sword": 73, "Giant's Ring": 64, "Vermillion Robe": 69, "Harpoon": 70, "Moon Shard": 68, "Penta-Edged Sword": 72, "Apex": 72, "Overwhelming Blink": 69, "Octarine Core": 72, "Wind Waker": 72, "Havoc Hammer": 70, "Vindicator's Axe": 73, "Unwavering Condition": 49, "Minotaur Horn": 68, "Black King Bar": 64, "Elven Tunic": 69},
       "sections": [
         {
           "title": "Suveniruri",
@@ -124,8 +125,8 @@
       "name": "Lina",
       "hotkey": "Ctrl+F2",
       "skills": "Dragon Slave → Fiery Soul → Light Strike Array",
-      "average": 54,
-      "winRates": {"Daedalus": 58, "Aghanim's Shard": 59, "Hydra's Breath": 56, "Mjollnir": 55, "Aghanim's Scepter": 58, "Octarine Core": 57, "Satanic": 60, "Yasha and Kaya": 57, "Moon Shard": 59, "Wind Waker": 61, "Treads of Ermacor": 60, "Spell Prism": 62, "Butterfly": 57, "Parasma": 64, "Ballista": 67, "Bloodstone": 63, "Slippers of the Abyss": 64, "Guardian Greaves": 54, "Force Boots": 60, "Timeless Relic": 63, "Wand of the Brine": 62, "Paladin Sword": 59, "Kaya and Sange": 60, "Unwavering Condition": 46, "Arcane Blink": 59, "Starforge": 59, "Telescope": 61, "Sange and Yasha": 54, "Null Talisman": 42, "Hurricane Pike": 57, "Devil's Will": 58, "Khanda": 73, "Apex": 60, "Vindicator's Axe": 70, "Crella's Crozier": 59, "Ristul's Devotion": 57, "Black King Bar": 68},
+      "average": 55,
+      "winRates": {"Daedalus": 58, "Aghanim's Shard": 60, "Hydra's Breath": 56, "Mjollnir": 55, "Aghanim's Scepter": 60, "Satanic": 61, "Octarine Core": 59, "Yasha and Kaya": 59, "Moon Shard": 61, "Treads of Ermacor": 61, "Wind Waker": 61, "Spell Prism": 64, "Parasma": 66, "Butterfly": 58, "Ballista": 68, "Bloodstone": 63, "Slippers of the Abyss": 64, "Guardian Greaves": 56, "Force Boots": 63, "Timeless Relic": 67, "Wand of the Brine": 63, "Paladin Sword": 57, "Kaya and Sange": 59, "Arcane Blink": 63, "Unwavering Condition": 47, "Telescope": 58, "Sange and Yasha": 50, "Starforge": 64, "Devil's Will": 60, "Null Talisman": 47, "Khanda": 67, "Hurricane Pike": 59, "Ristul's Devotion": 60},
       "sections": [
         {
           "title": "Suveniruri",
@@ -173,8 +174,8 @@
       "name": "Kunkka",
       "hotkey": "Ctrl+F3",
       "skills": "Torrent → Tidebringer → X Marks the Spot",
-      "average": 53,
-      "winRates": {"Aghanim's Scepter": 58, "Daedalus": 54, "Aghanim's Shard": 52, "Ristul's Devotion": 56, "Octarine Core": 58, "Sabatons of Mordiggian": 57, "Assault Cuirass": 56, "Wind Waker": 62, "Spell Prism": 65, "Shiva's Guard": 57, "Treads of Ermacor": 56, "Satanic": 57, "Watcher's Gaze": 59, "Giant's Ring": 59, "Slippers of the Abyss": 60, "Paladin Sword": 62, "Vermillion Robe": 61, "Timeless Relic": 69, "Overwhelming Blink": 61, "Havoc Hammer": 56, "Penta-Edged Sword": 60, "Apex": 60, "Eye of Skadi": 60, "Harpoon": 50, "Battle Fury": 49, "Unwavering Condition": 39, "Minotaur Horn": 58, "Black King Bar": 55, "Arcanist's Armor": 67},
+      "average": 54,
+      "winRates": {"Aghanim's Scepter": 58, "Daedalus": 56, "Aghanim's Shard": 53, "Ristul's Devotion": 57, "Octarine Core": 58, "Sabatons of Mordiggian": 57, "Assault Cuirass": 56, "Wind Waker": 62, "Spell Prism": 65, "Treads of Ermacor": 59, "Satanic": 57, "Shiva's Guard": 59, "Watcher's Gaze": 60, "Slippers of the Abyss": 58, "Paladin Sword": 62, "Vermillion Robe": 63, "Giant's Ring": 59, "Timeless Relic": 73, "Havoc Hammer": 58, "Apex": 62, "Overwhelming Blink": 63, "Penta-Edged Sword": 62, "Battle Fury": 53, "Harpoon": 54, "Eye of Skadi": 57, "Unwavering Condition": 45, "Minotaur Horn": 57, "Black King Bar": 58, "Arcanist's Armor": 63, "Moon Shard": 58},
       "sections": [
         {
           "title": "Suveniruri",
@@ -224,7 +225,7 @@
       "hotkey": "Ctrl+F4",
       "skills": "Crystal Nova → Frostbite, cu Arcane Aura la nivelul 2",
       "average": 56,
-      "winRates": {"Aghanim's Shard": 58, "Aghanim's Scepter": 59, "Octarine Core": 60, "Boots of Bearing": 59, "Wind Waker": 63, "Spell Prism": 65, "Kaya and Sange": 62, "Guardian Greaves": 57, "Wand of the Brine": 65, "Shiva's Guard": 61, "Force Boots": 61, "Bloodstone": 59, "Timeless Relic": 64, "Trickster Cloak": 65, "Arcanist's Armor": 71, "Arcane Blink": 61, "Telescope": 64, "Starforge": 60, "Ristul's Devotion": 60, "Black King Bar": 63, "Unwavering Condition": 54, "Null Talisman": 53, "Devil's Will": 65, "Apex": 61, "Crella's Crozier": 52},
+      "winRates": {"Aghanim's Shard": 58, "Aghanim's Scepter": 59, "Octarine Core": 61, "Boots of Bearing": 59, "Wind Waker": 63, "Spell Prism": 65, "Kaya and Sange": 61, "Guardian Greaves": 58, "Wand of the Brine": 67, "Shiva's Guard": 60, "Force Boots": 62, "Bloodstone": 58, "Timeless Relic": 67, "Trickster Cloak": 64, "Arcanist's Armor": 71, "Arcane Blink": 62, "Telescope": 63, "Starforge": 61, "Ristul's Devotion": 60, "Black King Bar": 65, "Unwavering Condition": 58, "Null Talisman": 52, "Devil's Will": 63, "Apex": 58},
       "sections": [
         {
           "title": "Suveniruri",
