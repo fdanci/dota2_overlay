@@ -40,7 +40,7 @@ public class ShopTests
         var top = Top(view);
         Assert.InRange(top.Count, 1, _config.Top);
         Assert.All(view.Marks.Where(mark => mark.Rank is not null), mark => Assert.Equal(Verdict.Take, mark.Verdict));
-        Assert.All(top, mark => Assert.InRange(mark.Rank!.Value, 1, 40));
+        Assert.All(view.Marks.Where(mark => mark.Verdict == Verdict.Take && mark.Into is not null), mark => Assert.InRange(mark.Rank!.Value, 1, 40));
     }
 
     [Theory]
@@ -78,6 +78,33 @@ public class ShopTests
         Assert.Contains(view.Marks, mark => mark is { Rank: 1, Into: "G. Ring", WinRate: 70 });
         Assert.Contains(view.Marks, mark => mark is { Rank: 2, Into: "Scepter", WinRate: 50 });
         Assert.Contains(view.Offers, offer => offer.Name == "1. Ogre Axe" && offer.Detail.Contains("și în Aghanim's Scepter"));
+    }
+
+    [Theory]
+    [MemberData(nameof(ShopsAndHeroes))]
+    public void The_item_of_every_column_has_a_verdict_also_when_it_is_not_among_the_best(string shop, string hero)
+    {
+        var texts = Read(shop);
+        var view = ShopMatcher.Look(texts, Hero(hero), _config.Recipes, _config.Top);
+
+        // The name of a column is the one with "TOTAL:" right under it.
+        var columns = texts.Where(text => text.Text.StartsWith("TOTAL", StringComparison.OrdinalIgnoreCase)).ToList();
+        Assert.NotEmpty(columns);
+        Assert.All(columns, total => Assert.Contains(view.Marks, mark =>
+            mark.Verdict is Verdict.Take or Verdict.Avoid or Verdict.NotInTable
+            && Math.Abs(mark.Center.X - (total.Place.Left + (total.Place.Width / 2))) < 420
+            && mark.Center.Y < total.Place.Top
+            && mark.Center.Y > total.Place.Top - 260));
+    }
+
+    [Fact]
+    public void An_item_that_is_not_in_the_table_says_so_at_the_head_of_its_column()
+    {
+        // Black King Bar is in no table of Kunkka, and the Ogre Axe under it is for another item.
+        var view = Look("shop-c", "Kunkka");
+
+        Assert.Contains(view.Marks, mark => mark is { Verdict: Verdict.NotInTable, Rank: null, Into: null });
+        Assert.Contains(view.Offers, offer => offer.Name.Contains("Ogre Axe"));
     }
 
     [Fact]

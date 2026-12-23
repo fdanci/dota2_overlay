@@ -142,8 +142,10 @@ internal static class ShopMatcher
             [
                 .. best.Select(choice => choice.Mark),
                 .. choices
-                    .Where(choice => choice.Mark.Verdict == Verdict.Avoid || choice.IsLimited)
-                    .Select(choice => choice.Mark)
+                    .Where(choice => choice.Mark.Verdict == Verdict.Avoid || choice.IsAlways)
+                    .Select(choice => choice.Mark.Verdict == Verdict.Take
+                        ? choice.Mark with { Rank = places.GetValueOrDefault(choice.Target, all.Count) }
+                        : choice.Mark)
                     .Where(mark => best.All(choice => choice.Mark.Center != mark.Center)),
                 .. AugmentMarks(texts, offers),
             ],
@@ -224,10 +226,10 @@ internal static class ShopMatcher
     public static string Join(params string[] texts) => string.Join(" · ", texts.Where(text => text.Length > 0));
 
     /// <summary>Something in the shop that is in the table, or that goes into something in it.</summary>
-    /// <param name="IsLimited">Offered for a limited time, and so marked also when it is not among the best.</param>
+    /// <param name="IsAlways">The item of a column, or one offered for a limited time: marked also when it is not among the best.</param>
     /// <param name="Price">What is paid for it now, when it could be read.</param>
     /// <param name="PricePlace">Where its price is written, if it is known where.</param>
-    private sealed record Choice(Mark Mark, string Name, string Tag, string Detail, Use? Use, bool IsLimited = false, int? Price = null,
+    private sealed record Choice(Mark Mark, string Name, string Tag, string Detail, Use? Use, bool IsAlways = false, int? Price = null,
         Rect? PricePlace = null)
     {
         /// <summary>With what it costs, and whether the gold is enough for it. What is not known does not count against it.</summary>
@@ -262,11 +264,12 @@ internal static class ShopMatcher
                     && Math.Abs(Middle(text).X - Middle(column).X) < 250
                     && text.Place.Top > column.Place.Bottom)
                 .MinBy(text => text.Place.Top);
-            var whole = OfItem(column, items, uses, hero, Middle(column) + new Vector(-168, 156))?.Priced(Number(total?.Text ?? ""), gold);
-            if (whole is not null)
-            {
-                yield return whole;
-            }
+            // The item of a column always has its verdict, as the limited offer has.
+            var head = Middle(column) + new Vector(-168, 156);
+            var whole = (OfItem(column, items, uses, hero, head)
+                ?? new Choice(new Mark(Verdict.NotInTable, head, null, hero.WinRateOf(column.Text)), column.Text, "", "", null))
+                .Priced(Number(total?.Text ?? ""), gold) with { IsAlways = true };
+            yield return whole;
 
             foreach (var part in texts.Where(text => IsName(text)
                 && text.Place.Top > column.Place.Bottom + 200
@@ -278,7 +281,7 @@ internal static class ShopMatcher
                 // for all of them.
                 var through = UseOf(part, uses, column);
                 var use = UseOf(part, uses) is { } best && best.Target.Item != through?.Target.Item ? best : through;
-                if (use is not null && (use.Steps[^1] != whole?.Target || whole?.Mark.CanBuy == false))
+                if (use is not null && (use.Steps[^1] != whole.Target || !whole.Mark.CanBuy))
                 {
                     // At the right of the price, and over the edge into the free space between the columns.
                     var place = new Rect(part.Place.Left - 20, part.Place.Bottom - 10, 320, 58);
@@ -309,7 +312,7 @@ internal static class ShopMatcher
                 && text.Place.Top < item.Place.Bottom + 110
                 && Math.Abs(Middle(text).X - Middle(limited).X) < 300);
             var moved = choice with { Mark = choice.Mark with { Center = choice.Mark.Icon is null ? center : center - new Vector(19, 0) } };
-            yield return moved.Priced(price, gold) with { IsLimited = true };
+            yield return moved.Priced(price, gold) with { IsAlways = true };
         }
     }
 

@@ -58,9 +58,11 @@ mai multe, eticheta e pentru cel mai bun dintre ele, chiar dacă nu e cel din ca
 | **3** DA, verde | itemul e în tabela eroului, al treilea ca win rate |
 | **6** → Scepter, verde | componenta intră în Aghanim's Scepter, care e al șaselea |
 | ✓ DA, verde, fără număr | augment cu efectul din tabelă |
+| ✕ NU, gri | itemul din capul coloanei nu e în tabelă și nu intră în niciun item din ea |
 
-La Augments și la Limited Time Offer e mereu un verdict, chiar dacă nu intră în top: DA, POATE sau NU. Restul rămân fără
-etichetă. Topul se face doar din itemele eroului și din componentele lor, în ordinea locului. La
+La itemul din capul fiecărei coloane, la Augments și la Limited Time Offer e mereu un verdict, chiar dacă nu intră în top:
+locul lui, POATE sau NU. Un „NU” gri înseamnă doar că itemul nu e în tabela eroului; win rate-ul de sub el arată cât de bine
+merge totuși. Componentele rămân fără etichetă când nu sunt în top. Topul se face doar din itemele eroului și din componentele lor, în ordinea locului. La
 același loc, întâi ce are nevoie de mai puțini pași. Câte se arată se schimbă din `config.json`, la `top`.
 
 Verdictul unui item e lângă poza lui, în capul coloanei, și ține loc și pentru componentele lui. O componentă din altă
