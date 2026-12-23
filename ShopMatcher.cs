@@ -117,16 +117,20 @@ internal static class ShopMatcher
             .ThenBy(all.IndexOf)
             .Select((item, place) => (item, place))
             .ToDictionary(item => item.item, item => item.place + 1);
-        var uses = PartFinder.Uses(wanted, recipes, part => owned.Contains(Letters(part)));
+
+        // A part that goes into more items is for the best of them, and of the ways to it, for the shortest.
+        var uses = PartFinder.Uses(wanted, recipes, part => owned.Contains(Letters(part)))
+            .OrderBy(use => places.GetValueOrDefault(use.Target.Item, all.Count))
+            .ThenBy(use => use.Steps.Count)
+            .ToList();
         var choices = Choices(texts, items, uses, hero, gold).ToList();
 
-        // What can be paid for comes first. Of that, what is best, then what needs the fewest steps, then what is higher in the table.
+        // What can be paid for comes first. Of that, what is for the item with the best place, then what needs the fewest steps.
         var best = choices
             .Where(choice => choice.Mark.Verdict == Verdict.Take)
             .OrderByDescending(choice => choice.Mark.CanBuy)
-            .ThenByDescending(choice => choice.Mark.WinRate ?? 0)
+            .ThenBy(choice => places.GetValueOrDefault(choice.Target, all.Count))
             .ThenBy(choice => choice.Use?.Steps.Count ?? 0)
-            .ThenBy(choice => wanted.IndexOf(choice.Target))
             .DistinctBy(choice => choice.Name)
             .Take(top)
             .Select(choice => choice with { Mark = choice.Mark with { Rank = places.GetValueOrDefault(choice.Target, all.Count) } })
@@ -269,8 +273,12 @@ internal static class ShopMatcher
                 && Math.Abs(text.Place.Left - Middle(column).X) < 250
                 && text.Brightness > OwnedBrightness).OrderBy(text => text.Place.Top))
             {
-                // The parts of an item that is chosen as a whole come with it, unless there is no gold for all of them.
-                if (UseOf(part, uses, column) is { } use && (use.Steps[^1] != whole?.Target || whole?.Mark.CanBuy == false))
+                // A part is for the best item that it goes into, which is not always the one of its column. The parts of an
+                // item that is chosen as a whole, and that are for the same item as it, come with it, unless there is no gold
+                // for all of them.
+                var through = UseOf(part, uses, column);
+                var use = UseOf(part, uses) is { } best && best.Target.Item != through?.Target.Item ? best : through;
+                if (use is not null && (use.Steps[^1] != whole?.Target || whole?.Mark.CanBuy == false))
                 {
                     // At the right of the price, and over the edge into the free space between the columns.
                     var place = new Rect(part.Place.Left - 20, part.Place.Bottom - 10, 320, 58);
@@ -305,7 +313,7 @@ internal static class ShopMatcher
         }
     }
 
-    /// <summary>What a part is for: rather through the item of its column, if that one goes further, else what is first in the table.</summary>
+    /// <summary>What a part is for: rather through the item of its column, if that one goes further, else the best item that it goes into.</summary>
     private static Use? UseOf(ScreenText text, IReadOnlyList<Use> uses, ScreenText? column = null)
     {
         var found = uses.Where(use => IsSame(text.Text, use.Name)).ToList();

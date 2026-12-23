@@ -50,7 +50,8 @@ cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calcula
 
 În shop sunt marcate doar cele mai bune 4 iteme de cumpărat atunci. Numărul de pe etichetă e locul itemului între toate
 itemele și antichitățile din tabela eroului, după win rate, nu doar între cele oferite: 1 e cel mai bun item al eroului, iar
-într-un shop pot apărea, de exemplu, doar 5, 6 și 9. La o componentă e locul itemului mare în care intră.
+într-un shop pot apărea, de exemplu, doar 5, 6 și 9. La o componentă e locul itemului mare în care intră. Dacă intră în
+mai multe, eticheta e pentru cel mai bun dintre ele, chiar dacă nu e cel din capul coloanei; celelalte sunt scrise în panou.
 
 | Etichetă | Ce înseamnă |
 |---|---|
@@ -59,9 +60,8 @@ itemele și antichitățile din tabela eroului, după win rate, nu doar între c
 | ✓ DA, verde, fără număr | augment cu efectul din tabelă |
 
 La Augments și la Limited Time Offer e mereu un verdict, chiar dacă nu intră în top: DA, POATE sau NU. Restul rămân fără
-etichetă. Topul se face doar din itemele eroului și din componentele lor, după win rate. La
-egalitate, întâi ce are nevoie de mai puțini pași, apoi ordinea din tabelă. Câte se arată se schimbă
-din `config.json`, la `top`.
+etichetă. Topul se face doar din itemele eroului și din componentele lor, în ordinea locului. La
+același loc, întâi ce are nevoie de mai puțini pași. Câte se arată se schimbă din `config.json`, la `top`.
 
 Verdictul unui item e lângă poza lui, în capul coloanei, și ține loc și pentru componentele lui. O componentă din altă
 coloană are eticheta ei, lângă preț, când intră într-un item din tabelă, direct sau prin alt item. De exemplu, Buckler intră

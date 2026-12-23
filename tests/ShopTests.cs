@@ -26,6 +26,10 @@ public class ShopTests
         return all;
     }
 
+    /// <summary>The marks of the best to buy, which come first, as many as the panel lists under its top.</summary>
+    private static List<Mark> Top(ShopView view) =>
+        [.. view.Marks.Take(view.Offers.Count(offer => offer.Section.StartsWith("Top", StringComparison.Ordinal)))];
+
     [Theory]
     [MemberData(nameof(ShopsAndHeroes))]
     public void A_shop_marks_at_most_the_top_and_only_what_the_table_has(string shop, string hero)
@@ -33,10 +37,10 @@ public class ShopTests
         var view = Look(shop, hero);
 
         Assert.True(view.IsOpen);
-        var ranked = view.Marks.Where(mark => mark.Rank is not null).ToList();
-        Assert.InRange(ranked.Count, 1, _config.Top);
-        Assert.All(ranked, mark => Assert.Equal(Verdict.Take, mark.Verdict));
-        Assert.All(ranked, mark => Assert.InRange(mark.Rank!.Value, 1, 40));
+        var top = Top(view);
+        Assert.InRange(top.Count, 1, _config.Top);
+        Assert.All(view.Marks.Where(mark => mark.Rank is not null), mark => Assert.Equal(Verdict.Take, mark.Verdict));
+        Assert.All(top, mark => Assert.InRange(mark.Rank!.Value, 1, 40));
     }
 
     [Theory]
@@ -53,11 +57,27 @@ public class ShopTests
     {
         var view = Look("shop-c", "Kunkka");
 
-        var scepter = view.Marks.Where(mark => mark.Into == "Scepter").ToList();
-        Assert.Equal(2, scepter.Count);
-        Assert.Single(scepter.Select(mark => mark.Rank).Distinct());
-        Assert.Equal(view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.WinRate).OrderDescending(), view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.WinRate));
-        Assert.Equal(view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.Rank).Order(), view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.Rank));
+        Assert.All(view.Marks.Where(mark => mark.Rank is not null).GroupBy(mark => mark.Into), same => Assert.Single(same.Select(mark => mark.Rank).Distinct()));
+        Assert.Equal(Top(view).Select(mark => mark.WinRate).OrderDescending(), Top(view).Select(mark => mark.WinRate));
+        Assert.Equal(Top(view).Select(mark => mark.Rank).Order(), Top(view).Select(mark => mark.Rank));
+    }
+
+    [Fact]
+    public void A_part_of_more_items_is_marked_for_the_best_of_them_and_not_for_the_first_in_the_table()
+    {
+        var hero = new Hero(
+            "Someone",
+            "Ctrl+F1",
+            "",
+            [new Section("Suveniruri", []), new Section("Augmente", []), new Section("Iteme", [["Aghanim's Scepter", "+50%", ""]]), new Section("Antichități", [["Giant's Ring", "10%", ""]])],
+            WinRates: new Dictionary<string, int> { ["Aghanim's Scepter"] = 50, ["Giant's Ring"] = 70 });
+
+        var view = ShopMatcher.Look(Read("shop-c"), hero, _config.Recipes, _config.Top);
+
+        // The Ogre Axe goes into both, and the Blade of Alacrity only into the Scepter.
+        Assert.Contains(view.Marks, mark => mark is { Rank: 1, Into: "G. Ring", WinRate: 70 });
+        Assert.Contains(view.Marks, mark => mark is { Rank: 2, Into: "Scepter", WinRate: 50 });
+        Assert.Contains(view.Offers, offer => offer.Name == "1. Ogre Axe" && offer.Detail.Contains("și în Aghanim's Scepter"));
     }
 
     [Fact]
@@ -77,7 +97,7 @@ public class ShopTests
         var view = ShopMatcher.Look(texts, Hero("Kunkka"), _config.Recipes, _config.Top);
 
         Assert.Equal(900, view.Gold);
-        Assert.Equal("dddn", string.Concat(view.Marks.Where(mark => mark.Rank is not null).Select(mark => mark.CanBuy ? "d" : "n")));
+        Assert.Equal("dddn", string.Concat(Top(view).Select(mark => mark.CanBuy ? "d" : "n")));
         Assert.Contains(view.Offers, offer => offer.Detail.StartsWith("îți lipsesc ", StringComparison.Ordinal));
     }
 
