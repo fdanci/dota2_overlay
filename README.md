@@ -68,7 +68,7 @@ deja nu intră în top. Lângă numele itemului mare e și iconița lui. Dacă f
 
 La recompense, unde se alege una singură, fiecare are verdictul ei: DA, POATE (depinde de suvenirurile tale) sau NU (gri: nu
 e în tabelă, roșu: de evitat). Cele cu DA sau POATE au și locul lor, de la cea mai bună în jos: întâi cele cu DA, în ordinea
-din tabela eroului. Nu ține cont de ce pierzi când o iei și nici de cât de târziu e în run.
+din tabela eroului. Nu ține cont de cât de târziu e în run.
 Sub fiecare recompensă jocul scrie ce pierzi dacă o iei, de exemplu „Lose 6 Strength”. Panoul arată asta la fiecare. Dacă e
 ceva de care eroul are nevoie (lista `hurts` din `config.json`, aleasă după atributul și felul eroului), e scris și pe etichetă,
 iar recompensa trece după cele de același nivel care nu costă așa ceva. Ce suveniruri ai deja, overlay-ul nu știe.
