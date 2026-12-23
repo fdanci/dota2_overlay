@@ -8,6 +8,7 @@
   },
   "game": "dota2",
   "top": 4,
+  "gamePort": 53570,
   "note": "% = în câte build-uri câștigătoare apare; win = win rate cu itemul, în run-uri de peste 30 de minute",
   "recipes": [
     { "item": "Daedalus", "icon": "greater_crit", "short": "Daedalus", "parts": ["Crystalys", "Demon Edge"] },

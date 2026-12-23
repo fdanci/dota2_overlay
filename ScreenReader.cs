@@ -22,8 +22,15 @@ internal sealed class ScreenReader(string game)
 
     private readonly OcrEngine? _engine = OcrEngine.TryCreateFromLanguage(new Language("en-US")) ?? OcrEngine.TryCreateFromUserProfileLanguages();
 
+    /// <summary>Around a small place that is read alone, since the reader wants more than a line of text.</summary>
+    private const int Margin = 40;
+
     /// <summary>The same for each reading, since it is of many megabytes.</summary>
     private byte[] _pixels = [];
+
+    /// <summary>What <see cref="_pixels"/> holds now: how wide the picture is, and where in the game its corner is.</summary>
+    private int _width;
+    private Vector _corner;
 
     public bool CanRead => _engine is not null;
 
@@ -65,8 +72,9 @@ internal sealed class ScreenReader(string game)
                 place.Height * scale));
         }
 
+        (_width, _corner) = (width, new Vector((part.X - window.X) * scale, (part.Y - window.Y) * scale));
         using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(_pixels.AsBuffer(), BitmapPixelFormat.Bgra8, width, height, BitmapAlphaMode.Ignore);
-        return await RecognizeAsync(bitmap, _pixels, new Vector((part.X - window.X) * scale, (part.Y - window.Y) * scale));
+        return await RecognizeAsync(bitmap, _pixels, _corner);
     }
 
     /// <summary>The same reading, from a screenshot of the whole game.</summary>
@@ -87,9 +95,43 @@ internal sealed class ScreenReader(string game)
         };
         using var bitmap = await decoder.GetSoftwareBitmapAsync(
             BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, crop, ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
-        var pixels = new byte[part.Width * part.Height * 4];
-        bitmap.CopyToBuffer(pixels.AsBuffer());
-        return await RecognizeAsync(bitmap, pixels, new Vector(part.X, part.Y));
+        _pixels = new byte[part.Width * part.Height * 4];
+        bitmap.CopyToBuffer(_pixels.AsBuffer());
+        (_width, _corner) = (part.Width, new Vector(part.X, part.Y));
+        return await RecognizeAsync(bitmap, _pixels, _corner);
+    }
+
+    /// <summary>
+    /// Reads small places of the last picture once more, each alone. A short number, as a price is, is sometimes missed among
+    /// all the rest, and found when there is nothing else around it.
+    /// </summary>
+    /// <param name="places">Measured as for <see cref="ScreenText"/>.</param>
+    public async Task<IReadOnlyList<ScreenText>> ReadAgainAsync(IReadOnlyList<Rect> places)
+    {
+        var texts = new List<ScreenText>();
+        var height = _width == 0 ? 0 : _pixels.Length / 4 / _width;
+        foreach (var place in places)
+        {
+            var inside = Rect.Offset(place, -_corner);
+            inside.Intersect(new Rect(0, 0, _width, height));
+            if (inside.IsEmpty || (int)inside.Width == 0 || (int)inside.Height == 0)
+            {
+                continue;
+            }
+
+            var (left, top, wide, high) = ((int)inside.Left, (int)inside.Top, (int)inside.Width, (int)inside.Height);
+            var pixels = new byte[(wide + (2 * Margin)) * (high + (2 * Margin)) * 4];
+            for (var row = 0; row < high; row++)
+            {
+                Array.Copy(_pixels, (((top + row) * _width) + left) * 4, pixels, (((row + Margin) * (wide + (2 * Margin))) + Margin) * 4, wide * 4);
+            }
+
+            using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(
+                pixels.AsBuffer(), BitmapPixelFormat.Bgra8, wide + (2 * Margin), high + (2 * Margin), BitmapAlphaMode.Ignore);
+            texts.AddRange(await RecognizeAsync(bitmap, pixels, _corner + new Vector(left - Margin, top - Margin)));
+        }
+
+        return texts;
     }
 
     private static Int32Rect Middle(Int32Rect window)

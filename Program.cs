@@ -14,8 +14,10 @@ internal static class Program
     {
         if (arguments is ["--check", var picture, var hero, .. var rest])
         {
-            var view = CheckAsync(picture, hero).GetAwaiter().GetResult();
-            if (rest is [var marked])
+            // After the picture to save, the items that the hero has, with | between them.
+            var owned = rest.ElementAtOrDefault(1)?.Split('|').ToHashSet();
+            var view = CheckAsync(picture, hero, owned is null ? null : new Player(null, owned)).GetAwaiter().GetResult();
+            if (rest is [{ Length: > 0 } marked, ..])
             {
                 SaveMarked(picture, view, marked);
             }
@@ -45,20 +47,21 @@ internal static class Program
     }
 
     /// <summary>Writes what is read from a screenshot of the game, and what of it the hero needs, to see why a name is missed.</summary>
-    private static async Task<ShopView> CheckAsync(string picture, string name)
+    private static async Task<ShopView> CheckAsync(string picture, string name, Player? player)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         var config = Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json"));
         var hero = config.Heroes.First(hero => hero.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-        var texts = await new ScreenReader(config.Game).ReadFileAsync(picture).ConfigureAwait(false);
+        var reader = new ScreenReader(config.Game);
+        var texts = await reader.ReadFileAsync(picture).ConfigureAwait(false);
         foreach (var text in texts)
         {
             Console.WriteLine($"{text.Place.X,5:0} {text.Place.Y,5:0} {text.Brightness,4}  {text.Text}");
         }
 
-        var view = ShopMatcher.Look(texts, hero, config.Recipes, config.Top);
+        var view = await ShopMatcher.LookTwiceAsync(reader, texts, hero, config.Recipes, config.Top, player).ConfigureAwait(false);
         Console.WriteLine($"--- erou: {PlayedHero.Find(texts, config.Heroes)?.Name ?? "necunoscut"}");
-        Console.WriteLine($"--- {(view.IsOpen ? "deschis" : "închis")}");
+        Console.WriteLine($"--- {(view.IsOpen ? "deschis" : "închis")}, aur: {view.Gold?.ToString() ?? "necunoscut"}");
         foreach (var offer in view.Offers)
         {
             Console.WriteLine($"{offer.IsGood?.ToString() ?? "-",-5} {offer.Section}: {offer.Name} [{offer.Tag}] {offer.Detail}");
@@ -70,7 +73,7 @@ internal static class Program
     /// <summary>The screenshot with the marks on it, as they are seen in the game.</summary>
     private static void SaveMarked(string picture, ShopView view, string path)
     {
-        var icons = GameIcons.Load(Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json")).Icons);
+        var icons = GameFiles.Load(Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json")).Icons).Icons;
         var frame = BitmapFrame.Create(new Uri(Path.GetFullPath(picture)));
         var (width, height) = (frame.PixelWidth * ScreenReader.Height / frame.PixelHeight, ScreenReader.Height);
         var all = new Grid { Width = width, Height = height, Children = { new Image { Source = frame, Stretch = Stretch.Fill }, MarksWindow.Draw(view.Marks, icons) } };

@@ -48,11 +48,14 @@ internal sealed class OverlayWindow : Window
     private readonly ScreenReader _reader;
     private readonly PlayedHero _played;
     private readonly MarksWindow _marks = new();
+    private readonly GameState _game = new();
+    private readonly bool _listens;
     private readonly CancellationTokenSource _stop = new();
     private readonly DispatcherTimer _onTop = new() { Interval = TimeSpan.FromSeconds(2) };
 
     private State _state;
     private ShopView _shop = ShopView.Closed;
+    private GameData _files = GameData.None;
     private int _misses;
 
     /// <summary>Shown at the start, so that it is seen that the overlay runs, and what its keys are.</summary>
@@ -65,6 +68,7 @@ internal sealed class OverlayWindow : Window
         (_config, _statePath) = (config, statePath);
         _reader = new ScreenReader(config.Game);
         _played = new PlayedHero(config.Heroes);
+        _listens = _game.Start(config.GamePort);
         _problem = _reader.CanRead ? null : "Windows nu are cititorul de text în engleză";
         _state = State.Load(statePath);
         _state = _state with { Size = Math.Clamp(_state.Size, 0, _sizes.Length - 1) };
@@ -111,7 +115,7 @@ internal sealed class OverlayWindow : Window
         _onTop.Start();
         Draw();
         _ = ReadAsync();
-        _ = LoadIconsAsync();
+        _ = LoadFilesAsync();
     }
 
     protected override void OnClosed(EventArgs e)
@@ -119,6 +123,7 @@ internal sealed class OverlayWindow : Window
         _onTop.Stop();
         _stop.Cancel();
         _marks.Close();
+        _game.Dispose();
         for (var id = 0; id < _commands.Count; id++)
         {
             Native.UnregisterHotKey(_handle, id);
@@ -213,7 +218,11 @@ internal sealed class OverlayWindow : Window
     }
 
     /// <summary>The list of the game's files is long, so that the marks have no pictures in the first moment.</summary>
-    private async Task LoadIconsAsync() => _marks.Icons = await Task.Run(() => GameIcons.Load(_config.Icons));
+    private async Task LoadFilesAsync()
+    {
+        _files = await Task.Run(() => GameFiles.Load(_config.Icons));
+        _marks.Icons = _files.Icons;
+    }
 
     /// <summary>Reads the screen again and again, while the game is played, also when nothing is shown.</summary>
     private async Task ReadAsync()
@@ -267,7 +276,8 @@ internal sealed class OverlayWindow : Window
                     _state.Save(_statePath);
                 }
 
-                var view = ShopMatcher.Look(texts, hero, _config.Recipes, _config.Top);
+                var player = _game.Now(_files.Names);
+                var view = await Task.Run(() => ShopMatcher.LookTwiceAsync(_reader, texts, hero, _config.Recipes, _config.Top, player));
 
                 // Unlike the panel, the marks are over the fight if they stay after the shop.
                 _marks.Put(game, view.Marks);
@@ -295,7 +305,9 @@ internal sealed class OverlayWindow : Window
     }
 
     private static bool Same((ShopView Shop, string? Problem) one, (ShopView Shop, string? Problem) other) =>
-        one.Problem == other.Problem && one.Shop.IsOpen == other.Shop.IsOpen && one.Shop.Offers.SequenceEqual(other.Shop.Offers);
+        one.Problem == other.Problem
+        && (one.Shop.IsOpen, one.Shop.Gold, one.Shop.KnowsItems) == (other.Shop.IsOpen, other.Shop.Gold, other.Shop.KnowsItems)
+        && one.Shop.Offers.SequenceEqual(other.Shop.Offers);
 
     private void Draw()
     {
@@ -337,9 +349,12 @@ internal sealed class OverlayWindow : Window
 
         table.Children.Add(Keys());
         table.Children.Add(Text($"{_config.Note}{Average(hero)}", _dim, 11));
-        table.Children.Add(Text($"Citire shop: {_problem ?? (_state.Reads ? "pornită" : "oprită")}", _problem is null ? _dim : _bad, 11));
+        table.Children.Add(Text($"Citire shop: {_problem ?? (_state.Reads ? "pornită" : "oprită")} · inventar din joc: {Inventory()}", _problem is null ? _dim : _bad, 11));
         Fit(table, double.PositiveInfinity);
     }
+
+    /// <summary>Whether the game tells what the hero has. It does that only when it is set to: see the README.</summary>
+    private string Inventory() => !_listens ? "portul e ocupat" : _game.Now(_files.Names) is null ? "nu vine" : "vine";
 
     /// <summary>What the win rates of the items are compared with.</summary>
     private static string Average(Hero hero) => hero.Average is null ? "" : $" · media {hero.Average}%";
@@ -349,6 +364,11 @@ internal sealed class OverlayWindow : Window
     {
         var list = new StackPanel { Width = OfferWidth };
         list.Children.Add(Text($"{Current.Name}: în ofertă acum{Average(Current)}", _title, 14, bold: true));
+        if (_shop.Gold is not null)
+        {
+            list.Children.Add(Text($"Aur: {_shop.Gold} · inventar: {(_shop.KnowsItems ? "știut din joc" : "neștiut")}", _dim, 11));
+        }
+
         foreach (var section in _shop.Offers.GroupBy(offer => offer.Section))
         {
             var title = Text(section.Key, _title, 12);

@@ -10,7 +10,8 @@ internal sealed record Use(string Name, IReadOnlyList<string> Steps, Recipe Targ
 internal static class PartFinder
 {
     /// <summary>In the order of the table, so that the first use of a part is the most wanted one.</summary>
-    public static IReadOnlyList<Use> Uses(IEnumerable<string> items, IReadOnlyList<Recipe> recipes)
+    /// <param name="isOwned">Says of a part whether the hero has it. Then neither it, nor what it is made of, is needed.</param>
+    public static IReadOnlyList<Use> Uses(IEnumerable<string> items, IReadOnlyList<Recipe> recipes, Func<string, bool>? isOwned = null)
     {
         var uses = new List<Use>();
         foreach (var item in items)
@@ -25,7 +26,7 @@ internal static class PartFinder
 
         void Add(Recipe recipe, IReadOnlyList<string> steps, Recipe target)
         {
-            foreach (var part in recipe.Parts)
+            foreach (var part in recipe.Parts.Where(part => isOwned?.Invoke(part) != true))
             {
                 uses.Add(new Use(part, steps, target));
 

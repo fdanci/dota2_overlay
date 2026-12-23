@@ -8,11 +8,24 @@ using Microsoft.Win32;
 
 namespace Dota2Overlay;
 
-/// <summary>The pictures of the items, from the files of the installed game, which are only read.</summary>
-internal static partial class GameIcons
+/// <summary>What is read from the files of the installed game, which are never written.</summary>
+/// <param name="Icons">The pictures of the items, by how the game calls them.</param>
+/// <param name="Names">How the game shows each item, by how it calls it, as in item_blink.</param>
+internal sealed record GameData(IReadOnlyDictionary<string, BitmapSource> Icons, IReadOnlyDictionary<string, string> Names)
 {
-    private const string Folder = "panorama/images/items";
+    public static GameData None { get; } = new(new Dictionary<string, BitmapSource>(), new Dictionary<string, string>());
+}
+
+internal static partial class GameFiles
+{
+    private const string IconKind = "vtex_c";
+    private const string IconFolder = "panorama/images/items";
     private const string Ending = "_png";
+    private const string TextKind = "txt";
+    private const string TextFolder = "resource/localization";
+
+    /// <summary>The names of the items of the game, and of those that only the event has.</summary>
+    private static readonly string[] _texts = ["abilities_english", "dota_english", "dark_carnival_game_mode_english"];
 
     /// <summary>The number of the archive that means the list itself.</summary>
     private const int InList = 0x7FFF;
@@ -20,23 +33,31 @@ internal static partial class GameIcons
     private const byte Dxt5 = 2;
     private const byte Bgra = 28;
 
-    /// <param name="names">As the game calls the items, which is not how it shows them.</param>
+    /// <param name="icons">The items whose pictures are needed, as the game calls them, which is not how it shows them.</param>
     /// <returns>What could be read. Without a picture, a mark still has its text.</returns>
-    public static IReadOnlyDictionary<string, BitmapSource> Load(IReadOnlySet<string> names)
+    public static GameData Load(IReadOnlySet<string> icons)
     {
-        var icons = new Dictionary<string, BitmapSource>();
+        var pictures = new Dictionary<string, BitmapSource>();
+        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         try
         {
             if (FindList() is not { } list)
             {
-                return icons;
+                return GameData.None;
             }
 
-            foreach (var (name, file) in Find(list, names))
+            var files = Find(list, (kind, folder, file) => kind == IconKind
+                ? folder == IconFolder && file.EndsWith(Ending, StringComparison.Ordinal) && icons.Contains(file[..^Ending.Length])
+                : kind == TextKind && folder == TextFolder && _texts.Contains(file));
+            foreach (var (kind, name, file) in files)
             {
-                if (Decode(file) is { } icon)
+                if (kind == TextKind)
                 {
-                    icons[name] = icon;
+                    AddNames(file, names);
+                }
+                else if (Decode(file) is { } icon)
+                {
+                    pictures[name[..^Ending.Length]] = icon;
                 }
             }
         }
@@ -45,8 +66,21 @@ internal static partial class GameIcons
             // The game is being updated, or its files are not as they were.
         }
 
-        return icons;
+        return new GameData(pictures, names);
     }
+
+    private static void AddNames(ReadOnlySpan<byte> file, Dictionary<string, string> names)
+    {
+        var text = file.StartsWith<byte>([0xFF, 0xFE]) ? Encoding.Unicode.GetString(file) : Encoding.UTF8.GetString(file);
+        foreach (Match match in ItemName().Matches(text))
+        {
+            names.TryAdd(match.Groups[1].Value, match.Groups[2].Value);
+        }
+    }
+
+    /// <summary>Some names have, after a colon, a mark for the words that change with the number.</summary>
+    [GeneratedRegex("\"DOTA_Tooltip_ability_(item_\\w+)(?::\\w+)?\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase)]
+    private static partial Regex ItemName();
 
     /// <summary>The list of the game's files, in the first Steam library that has the game.</summary>
     private static string? FindList()
@@ -69,10 +103,10 @@ internal static partial class GameIcons
     private static partial Regex LibraryPath();
 
     /// <summary>The list has the kinds of files, for each its folders, and for each folder its files, all ended by an empty name.</summary>
-    private static List<(string Name, byte[] File)> Find(string list, IReadOnlySet<string> names)
+    private static List<(string Kind, string Name, byte[] File)> Find(string list, Func<string, string, string, bool> isWanted)
     {
         var bytes = ReadPart(list, 0, null);
-        var found = new List<(string Name, byte[] File)>();
+        var found = new List<(string Kind, string Name, byte[] File)>();
         var headerSize = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4)) == 2 ? 28 : 12;
         var afterList = headerSize + BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(8));
         var at = headerSize;
@@ -80,7 +114,6 @@ internal static partial class GameIcons
         {
             while (Next() is { Length: > 0 } folder)
             {
-                var isWanted = kind == "vtex_c" && folder == Folder;
                 while (Next() is { Length: > 0 } file)
                 {
                     var entry = bytes.AsSpan(at, 18);
@@ -89,12 +122,12 @@ internal static partial class GameIcons
                     var offset = BinaryPrimitives.ReadUInt32LittleEndian(entry[8..]);
                     var size = BinaryPrimitives.ReadUInt32LittleEndian(entry[12..]);
                     at += 18;
-                    if (isWanted && file.EndsWith(Ending, StringComparison.Ordinal) && names.Contains(file[..^Ending.Length]))
+                    if (isWanted(kind, folder, file))
                     {
                         var rest = archive == InList
                             ? ReadPart(list, afterList + offset, checked((int)size))
                             : ReadPart(list.Replace("_dir.vpk", $"_{archive:000}.vpk", StringComparison.Ordinal), offset, checked((int)size));
-                        found.Add((file[..^Ending.Length], [.. bytes.AsSpan(at, startSize), .. rest]));
+                        found.Add((kind, file, [.. bytes.AsSpan(at, startSize), .. rest]));
                     }
 
                     at += startSize;

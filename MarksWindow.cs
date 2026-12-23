@@ -89,6 +89,9 @@ internal sealed class MarksWindow : Window
                 Background = new SolidColorBrush(color),
                 BorderBrush = Brushes.White,
                 BorderThickness = new Thickness(mark.Verdict == Verdict.NotInTable ? 0 : 2),
+
+                // Paler, when the gold is not enough for it yet.
+                Opacity = mark.CanBuy ? 1 : 0.5,
                 Child = Inside(mark, color, lines, mark.Icon is null ? null : icons.GetValueOrDefault(mark.Icon)),
             };
             Canvas.SetLeft(box, mark.Center.X - (WidthOf(mark) / 2));

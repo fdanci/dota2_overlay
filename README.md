@@ -89,6 +89,41 @@ Dacă scapă un nume, un screenshot al jocului se poate verifica așa:
 
 Cu încă o cale la sfârșit, de exemplu `C:\cale\verdicte.png`, salvează acolo captura cu etichetele pe ea.
 
+### Aur și inventar
+
+Aurul e citit din shop, de lângă butonul Re-roll, iar prețurile de lângă fiecare item. În top e întâi ce îți permiți acum.
+Ce e prea scump vine după, cu eticheta palidă, iar în panou scrie cât aur îți lipsește. Dacă un item întreg e prea scump,
+apar în schimb piesele lui pe care ți le permiți. Un preț care nu s-a putut citi nu scoate nimic din top.
+
+Ce ai deja în inventar se poate afla doar de la joc, prin Game State Integration, funcția oficială prin care Dota trimite
+date unui program de pe același calculator. Overlay-ul doar le primește, pe `127.0.0.1`, portul `gamePort` din `config.json`.
+Ca să meargă:
+
+1. Pune fișierul `gamestate_integration_dota2overlay.cfg` în folderul jocului, la `game\dota\cfg\gamestate_integration\`,
+   cu conținutul de mai jos.
+2. În Steam, la Dota 2 → Properties → Launch Options, adaugă `-gamestateintegration`.
+3. Repornește Dota.
+
+```
+"Dota2Overlay"
+{
+    "uri"       "http://127.0.0.1:53570/"
+    "timeout"   "5.0"
+    "buffer"    "0.5"
+    "throttle"  "0.5"
+    "heartbeat" "10.0"
+    "data"
+    {
+        "player"    "1"
+        "hero"      "1"
+        "items"     "1"
+    }
+}
+```
+
+Când datele vin, itemele din tabelă pe care le ai deja nu mai apar în top, și nici piesele pentru ele. În josul tabelei scrie
+„inventar din joc: vine” sau „nu vine”. Fără pașii de mai sus totul merge ca înainte, doar că overlay-ul nu știe ce ai.
+
 ## Schimbarea datelor
 
 Eroii, tabelele și tastele sunt în `config.json`. După o schimbare, se rulează din nou `dotnet publish`.

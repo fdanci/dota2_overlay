@@ -28,10 +28,16 @@ internal enum Verdict
 /// <param name="WinRate">With the item, or with the one that this is a part of, when it is known.</param>
 /// <param name="Rank">From 1, the best of what can be bought now.</param>
 /// <param name="Icon">The picture of that item, as the game calls it.</param>
-internal sealed record Mark(Verdict Verdict, Point Center, string? Into = null, int? WinRate = null, int? Rank = null, string? Icon = null);
+/// <param name="CanBuy">False when it is known that the gold is not enough for it.</param>
+internal sealed record Mark(Verdict Verdict, Point Center, string? Into = null, int? WinRate = null, int? Rank = null, string? Icon = null,
+    bool CanBuy = true);
 
 /// <param name="IsOpen">Whether the shop, or a choice between rewards, is on the screen.</param>
-internal sealed record ShopView(bool IsOpen, IReadOnlyList<Offer> Offers, IReadOnlyList<Mark> Marks)
+/// <param name="Gold">What the player has, when it is known.</param>
+/// <param name="KnowsItems">Whether the game told what the hero has, so that it is not offered again.</param>
+/// <param name="Unread">Where the price of something that could be taken should be, and was not read.</param>
+internal sealed record ShopView(bool IsOpen, IReadOnlyList<Offer> Offers, IReadOnlyList<Mark> Marks, int? Gold = null, bool KnowsItems = false,
+    IReadOnlyList<Rect>? Unread = null)
 {
     public static ShopView Closed { get; } = new(false, [], []);
 }
@@ -57,7 +63,18 @@ internal static class ShopMatcher
 
     private static readonly string[] _rarities = ["COMMON", "UNCOMMON", "RARE", "MYTHICAL", "LEGENDARY", "ANCIENT", "IMMORTAL", "ELDRITCH"];
 
-    public static ShopView Look(IReadOnlyList<ScreenText> texts, Hero hero, IReadOnlyList<Recipe> recipes, int top)
+    /// <summary>The same, after the prices that were missed among the rest are read once more, each alone.</summary>
+    public static async Task<ShopView> LookTwiceAsync(
+        ScreenReader reader, IReadOnlyList<ScreenText> texts, Hero hero, IReadOnlyList<Recipe> recipes, int top, Player? player = null)
+    {
+        var view = Look(texts, hero, recipes, top, player);
+        return view.Unread is { Count: > 0 } unread
+            ? Look([.. texts, .. await reader.ReadAgainAsync(unread).ConfigureAwait(false)], hero, recipes, top, player)
+            : view;
+    }
+
+    /// <param name="player">What the game told of the player, if it told anything.</param>
+    public static ShopView Look(IReadOnlyList<ScreenText> texts, Hero hero, IReadOnlyList<Recipe> recipes, int top, Player? player = null)
     {
         var letters = texts.Select(text => Letters(text.Text)).ToList();
         var isShop = letters.Any(text => _shopSigns.Any(text.Contains));
@@ -84,15 +101,19 @@ internal static class ShopMatcher
                 : new ShopView(true, [.. cards.Select(card => card.Offer).OfType<Offer>()], [.. cards.Select(card => card.Mark)]);
         }
 
-        var items = names.Where(name => name.Section is not (Augments or Souvenirs)).ToList();
+        // The shop itself shows the gold, and it is the one that takes it.
+        var owned = (player?.Owned ?? (IEnumerable<string>)[]).Select(Letters).ToHashSet();
+        var gold = GoldOnScreen(texts) ?? player?.Gold;
+        var items = names.Where(name => name.Section is not (Augments or Souvenirs) && !owned.Contains(Letters(name.Name))).ToList();
         var wanted = items.Select(item => item.Name).Distinct().ToList();
-        var uses = PartFinder.Uses(wanted, recipes);
-        var choices = Choices(texts, items, uses, hero).ToList();
+        var uses = PartFinder.Uses(wanted, recipes, part => owned.Contains(Letters(part)));
+        var choices = Choices(texts, items, uses, hero, gold).ToList();
 
-        // What is best comes first, and of what is as good, what needs the fewest steps, and then what is higher in the table.
+        // What can be paid for comes first. Of that, what is best, then what needs the fewest steps, then what is higher in the table.
         var best = choices
             .Where(choice => choice.Mark.Verdict == Verdict.Take)
-            .OrderByDescending(choice => choice.Mark.WinRate ?? 0)
+            .OrderByDescending(choice => choice.Mark.CanBuy)
+            .ThenByDescending(choice => choice.Mark.WinRate ?? 0)
             .ThenBy(choice => choice.Use?.Steps.Count ?? 0)
             .ThenBy(choice => wanted.IndexOf(choice.Target))
             .DistinctBy(choice => choice.Name)
@@ -102,7 +123,7 @@ internal static class ShopMatcher
         var others = offers.Select(offer => offer.Offer).Where(offer => offer.IsGood == false || offer.Section.StartsWith(Augments, StringComparison.Ordinal));
         return new ShopView(
             true,
-            [.. best.Select(choice => ToOffer(choice, uses, top)), .. others.Distinct()],
+            [.. best.Select(choice => ToOffer(choice, uses, top, gold)), .. others.Distinct()],
             [
                 .. best.Select(choice => choice.Mark),
                 .. choices
@@ -110,23 +131,77 @@ internal static class ShopMatcher
                     .Select(choice => choice.Mark)
                     .Where(mark => best.All(choice => choice.Mark.Center != mark.Center)),
                 .. AugmentMarks(texts, offers),
-            ]);
+            ],
+            gold,
+            player is not null,
+
+            // Without the gold, the prices change nothing.
+            gold is null ? [] : [.. choices.Where(choice => choice.Mark.Verdict == Verdict.Take && choice.Price is null).Select(choice => choice.PricePlace).OfType<Rect>()]);
     }
 
-    private static Offer ToOffer(Choice choice, IReadOnlyList<Use> uses, int top)
+    /// <summary>At the left of the button that changes what the shop offers.</summary>
+    private static int? GoldOnScreen(IReadOnlyList<ScreenText> texts)
+    {
+        if (texts.FirstOrDefault(text => Letters(text.Text).Contains("REROLLSHOP")) is not { } reroll)
+        {
+            return null;
+        }
+
+        // The two are sometimes read as one text.
+        var before = reroll.Text[..Math.Max(0, reroll.Text.IndexOf("Re", StringComparison.OrdinalIgnoreCase))];
+        return Number(before) ?? texts
+            .Where(text => text != reroll
+                && Math.Abs(Middle(text).Y - Middle(reroll).Y) < 40
+                && text.Place.Right < reroll.Place.Left + 20
+                && text.Place.Left > reroll.Place.Left - 600)
+            .OrderByDescending(text => text.Place.Right)
+            .Select(text => Number(text.Text))
+            .FirstOrDefault(number => number is not null);
+    }
+
+    /// <summary>The last number that is written: after a price that was cut comes the one that is paid.</summary>
+    private static int? Number(string text)
+    {
+        var end = text.Length;
+        while (end > 0 && !char.IsAsciiDigit(text[end - 1]))
+        {
+            end--;
+        }
+
+        // The thousands are after a comma, and sometimes a space is read before or after it.
+        var start = end;
+        while (start > 0 && (char.IsAsciiDigit(text[start - 1])
+            || text[start - 1] is ',' or '.'
+            || (text[start - 1] == ' ' && (text[start] is ',' or '.' || (start > 1 && text[start - 2] is ',' or '.')))))
+        {
+            start--;
+        }
+
+        return int.TryParse(string.Concat(text[start..end].Where(char.IsAsciiDigit)), out var number) ? number : null;
+    }
+
+    /// <summary>What is written in a place, from left to right.</summary>
+    private static int? Price(IReadOnlyList<ScreenText> texts, Func<ScreenText, bool> isThere) =>
+        Number(string.Join(' ', texts.Where(isThere).OrderBy(text => text.Place.Left).Select(text => text.Text)));
+
+    private static Offer ToOffer(Choice choice, IReadOnlyList<Use> uses, int top, int? gold)
     {
         var name = $"{choice.Mark.Rank}. {choice.Name}";
         var wins = Wins(choice.Mark.WinRate);
+
+        // Not green, since it cannot be taken yet.
+        bool? isGood = choice.Mark.CanBuy ? true : null;
+        var missing = choice.Mark.CanBuy ? "" : $"îți lipsesc {choice.Price - gold} aur";
         if (choice.Use is not { } use)
         {
-            return new Offer($"Top {top}", name, choice.Tag, Join(wins, choice.Detail), true);
+            return new Offer($"Top {top}", name, choice.Tag, Join(missing, wins, choice.Detail), isGood);
         }
 
         // Through what it goes there, and where else it could go.
         var through = use.Steps.Count > 1 ? $"prin {string.Join(" → ", use.Steps.SkipLast(1))}" : "";
         var others = uses.Where(other => other.Name == use.Name && other.Steps[^1] != choice.Target).Select(other => other.Steps[^1]).Distinct().ToList();
         var also = others.Count > 0 ? $"și în {string.Join(", ", others)}" : "";
-        return new Offer($"Top {top}", name, $"→ {choice.Target}", Join(wins, through, also), true);
+        return new Offer($"Top {top}", name, $"→ {choice.Target}", Join(missing, wins, through, also), isGood);
     }
 
     public static string Wins(int? winRate) => winRate is null ? "" : $"{winRate}% win";
@@ -135,8 +210,16 @@ internal static class ShopMatcher
 
     /// <summary>Something in the shop that is in the table, or that goes into something in it.</summary>
     /// <param name="IsLimited">Offered for a limited time, and so marked also when it is not among the best.</param>
-    private sealed record Choice(Mark Mark, string Name, string Tag, string Detail, Use? Use, bool IsLimited = false)
+    /// <param name="Price">What is paid for it now, when it could be read.</param>
+    /// <param name="PricePlace">Where its price is written, if it is known where.</param>
+    private sealed record Choice(Mark Mark, string Name, string Tag, string Detail, Use? Use, bool IsLimited = false, int? Price = null,
+        Rect? PricePlace = null)
     {
+        /// <summary>With what it costs, and whether the gold is enough for it. What is not known does not count against it.</summary>
+        public Choice Priced(int? price, int? gold) =>
+            this with { Price = price, Mark = Mark with { CanBuy = price is null || gold is null || price <= gold } };
+
+
         /// <summary>The item of the table.</summary>
         public string Target => Use?.Steps[^1] ?? Name;
     }
@@ -153,12 +236,18 @@ internal static class ShopMatcher
         IReadOnlyList<ScreenText> texts,
         List<(string Section, string[] Row, string Name)> items,
         IReadOnlyList<Use> uses,
-        Hero hero)
+        Hero hero,
+        int? gold)
     {
         foreach (var column in Columns(texts))
         {
-            // At the left of the picture of the item.
-            var whole = OfItem(column, items, uses, hero, Middle(column) + new Vector(-168, 156));
+            // At the left of the picture of the item. Under it is what all its parts that are not owned cost together.
+            var total = texts
+                .Where(text => Letters(text.Text).StartsWith("TOTAL", StringComparison.Ordinal)
+                    && Math.Abs(Middle(text).X - Middle(column).X) < 250
+                    && text.Place.Top > column.Place.Bottom)
+                .MinBy(text => text.Place.Top);
+            var whole = OfItem(column, items, uses, hero, Middle(column) + new Vector(-168, 156))?.Priced(Number(total?.Text ?? ""), gold);
             if (whole is not null)
             {
                 yield return whole;
@@ -169,11 +258,13 @@ internal static class ShopMatcher
                 && Math.Abs(text.Place.Left - Middle(column).X) < 250
                 && text.Brightness > OwnedBrightness).OrderBy(text => text.Place.Top))
             {
-                // The parts of an item that is chosen as a whole come with it.
-                if (UseOf(part, uses, column) is { } use && use.Steps[^1] != whole?.Target)
+                // The parts of an item that is chosen as a whole come with it, unless there is no gold for all of them.
+                if (UseOf(part, uses, column) is { } use && (use.Steps[^1] != whole?.Target || whole?.Mark.CanBuy == false))
                 {
                     // At the right of the price, and over the edge into the free space between the columns.
-                    yield return ToChoice(use, hero, new Point(part.Place.Left + 310, Middle(part).Y + 41));
+                    var place = new Rect(part.Place.Left - 20, part.Place.Bottom - 10, 320, 58);
+                    var price = Price(texts, text => text != part && place.Contains(text.Place.TopLeft));
+                    yield return ToChoice(use, hero, new Point(part.Place.Left + 310, Middle(part).Y + 41)).Priced(price, gold) with { PricePlace = place };
                 }
             }
         }
@@ -194,11 +285,12 @@ internal static class ShopMatcher
             var center = new Point(Middle(limited).X - 190, Middle(item).Y + 96);
             var choice = OfItem(item, items, uses, hero, center)
                 ?? new Choice(new Mark(Verdict.NotInTable, center, null, hero.WinRateOf(item.Text)), item.Text, "", "", null);
-            yield return choice with
-            {
-                IsLimited = true,
-                Mark = choice.Mark with { Center = choice.Mark.Icon is null ? center : center - new Vector(19, 0) },
-            };
+            var price = Price(texts, text => text != item
+                && text.Place.Top > item.Place.Bottom + 20
+                && text.Place.Top < item.Place.Bottom + 110
+                && Math.Abs(Middle(text).X - Middle(limited).X) < 300);
+            var moved = choice with { Mark = choice.Mark with { Center = choice.Mark.Icon is null ? center : center - new Vector(19, 0) } };
+            yield return moved.Priced(price, gold) with { IsLimited = true };
         }
     }
 
