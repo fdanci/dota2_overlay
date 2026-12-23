@@ -81,7 +81,10 @@
     { "item": "Pipe of Insight", "short": "Pipe", "parts": ["Ring of Tarrasque", "Cloak", "Shawl"] },
     { "item": "Enchanted Quiver", "short": "Quiver", "parts": ["Broadsword", "Staff of Wizardry"] },
     { "item": "Veil of Discord", "short": "Veil", "parts": ["Voodoo Mask", "Robe of the Magi", "Fluffy Hat"] },
-    { "item": "Maelstrom", "short": "Maelstrom", "parts": ["Mithril Hammer", "Gloves of Haste"] }
+    { "item": "Maelstrom", "short": "Maelstrom", "parts": ["Mithril Hammer", "Gloves of Haste"] },
+    { "item": "Trident", "icon": "trident", "short": "Trident", "parts": ["Kaya", "Sange", "Yasha", "Kaya and Sange", "Sange and Yasha", "Yasha and Kaya"] },
+    { "item": "Slippers of the Abyss", "icon": "slippers_of_the_abyss", "short": "Slippers", "parts": ["Phase Boots", "Mask of Madness", "Talisman of Evasion"] },
+    { "item": "Mask of Madness", "short": "Mask", "parts": ["Morbid Mask", "Quarterstaff"] }
   ],
   "heroes": [
     {
@@ -496,6 +499,58 @@
             ["Arcanist's Armor", "20%", "Cel mai bun win rate după min. 30"],
             ["Timeless Relic", "20%", "Bun după min. 30"],
             ["Force Boots", "Târziu", "Bun după min. 30"]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Venomancer",
+      "hotkey": "Ctrl+Shift+F5",
+      "hurts": ["Intelligence", "All stats", "Spell amplification", "Mana"],
+      "skills": "Snakekiss primul; nu maximiza Venomous Gale primul",
+      "average": 56,
+      "winRates": {"Aghanim's Shard": 56, "Octarine Core": 58, "Aghanim's Scepter": 58, "Wind Waker": 62, "Boots of Bearing": 60, "Trident": 64, "Guardian Greaves": 55, "Spell Prism": 63, "Bloodstone": 61, "Hydra's Breath": 59, "Parasma": 64, "Ristul's Devotion": 67, "Force Boots": 64, "Shiva's Guard": 55, "Trickster Cloak": 69, "Timeless Relic": 62, "Wand of the Brine": 59, "Ballista": 70, "Slippers of the Abyss": 59, "Telescope": 61, "Yasha and Kaya": 58, "Kaya and Sange": 53, "Prince's Knife": 58, "Unwavering Condition": 41, "Starforge": 69, "Arcanist's Armor": 78, "Apex": 70},
+      "sections": [
+        {
+          "title": "Suveniruri",
+          "rows": [
+            ["Serpent Locket", "+Esențial", "Aliații cu Snakekiss dau pe loc 40% din Poison Sting rămas"],
+            ["Keen Beacon", "+Bun la start", "2 turete la fiecare 3 vrăji; bun și târziu"],
+            ["Side Gunner", "Bun la start", "Un tunar care atacă odată cu tine, la 1,5 s"],
+            ["Spiteblood Gland", "Bun", "Noxious Plague de la nivelul 1, +1 nivel maxim"],
+            ["King's Pincer", "Bun", "Inamicii cu debuff explodează când mor"],
+            ["Nesting Urn", "Situațional", "Unește Plague Ward-urile apropiate într-unul mare"],
+            ["Miasma Fang", "Situațional", "Inel de otravă când moare un inamic cu Venomous Gale"],
+            ["Stormcrafter's Armor, Gorgon's Gem", "Târziu", "Mai bune spre finalul run-ului", "Stormcrafter's Armor|Gorgon's Gem"]
+          ]
+        },
+        {
+          "title": "Augmente",
+          "rows": [
+            ["Venomous Gale", "Devreme", "Damage inițial +100–190, pe tick +40–100", "", "Initial damage|Damage per tick"],
+            ["Plague Ward", "Devreme", "Damage ward +25–70, HP ward +65–260", "", "Ward damage|Ward HP"],
+            ["Poison Sting", "Mijloc", "+12 / 15 / 18 / 21 damage pe secundă", "", "Damage per second"],
+            ["Noxious Plague", "Mijloc", "Damage inițial +90–225, pe secundă +60–120", "", "Initial damage|Damage per second"],
+            ["Augment Amplifier", "Mijloc", "Celelalte din item +15 / 25 / 35%"]
+          ]
+        },
+        {
+          "title": "Iteme",
+          "rows": [
+            ["Aghanim's Shard", "+61%", ""],
+            ["Octarine Core", "35%", "Cooldown mai mic"],
+            ["Wind Waker", "29%", ""],
+            ["Aghanim's Scepter", "27%", ""],
+            ["Bloodstone", "27%", ""],
+            ["Boots of Bearing", "27%", ""]
+          ]
+        },
+        {
+          "title": "Antichități",
+          "rows": [
+            ["Trident", "+55%", "Kaya + Sange + Yasha"],
+            ["Slippers of the Abyss", "25%", ""],
+            ["Spell Prism", "22%", ""]
           ]
         }
       ]
