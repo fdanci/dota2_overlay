@@ -152,7 +152,7 @@ internal sealed class OverlayWindow : Window
     private static Grid Row(string[] cells)
     {
         var grid = new Grid();
-        foreach (var width in new[] { 145.0, 75, TableWidth - 220 })
+        foreach (var width in new[] { 165.0, 70, TableWidth - 235 })
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         }
@@ -330,6 +330,7 @@ internal sealed class OverlayWindow : Window
         var table = new StackPanel { Width = TableWidth };
         table.Children.Add(Heroes(hero));
         table.Children.Add(Text($"Abilități: {hero.Skills}", _dim));
+        var places = ShopMatcher.Places(hero);
         foreach (var section in hero.Sections)
         {
             var title = Text(section.Title, _title, 13, bold: true);
@@ -342,8 +343,10 @@ internal sealed class OverlayWindow : Window
 
             foreach (var row in section.Rows)
             {
+                // The number is the one that the shop writes next to the item, and next to what goes into it.
+                var name = places.TryGetValue(row[0], out var place) ? $"{place}. {row[0]}" : row[0];
                 var wins = ShopMatcher.Wins(hero.WinRateOf(row[0]));
-                table.Children.Add(Row([row[0], row.ElementAtOrDefault(1) ?? "", ShopMatcher.Join(wins, row.ElementAtOrDefault(2) ?? "")]));
+                table.Children.Add(Row([name, row.ElementAtOrDefault(1) ?? "", ShopMatcher.Join(wins, row.ElementAtOrDefault(2) ?? "")]));
             }
         }
 

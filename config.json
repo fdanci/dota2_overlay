@@ -10,7 +10,7 @@
   "top": 4,
   "gamePort": 53570,
   "winRatesFrom": "2026-12-23",
-  "note": "% = în câte build-uri câștigătoare apare; win = win rate cu itemul, în run-uri de peste 30 de minute",
+  "note": "nr. = locul itemului după %, cel scris și în shop; % = în câte build-uri câștigătoare apare; win = win rate cu itemul, în run-uri de peste 30 de minute",
   "recipes": [
     { "item": "Daedalus", "icon": "greater_crit", "short": "Daedalus", "parts": ["Crystalys", "Demon Edge"] },
     { "item": "Ristul's Devotion", "icon": "ristuls_devotion", "short": "Ristul's", "parts": ["Vladmir's Offering", "Splintmail", "Voodoo Mask"] },

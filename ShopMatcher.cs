@@ -111,12 +111,7 @@ internal static class ShopMatcher
         var items = names.Where(name => name.Section is not (Augments or Souvenirs) && !owned.Contains(Letters(name.Name))).ToList();
         var wanted = items.Select(item => item.Name).Distinct().ToList();
 
-        // The place of an item is the same in every shop: the one among all the items of the hero, the best first.
-        var places = all
-            .OrderByDescending(item => hero.WinRateOf(item) ?? 0)
-            .ThenBy(all.IndexOf)
-            .Select((item, place) => (item, place))
-            .ToDictionary(item => item.item, item => item.place + 1);
+        var places = Places(hero);
 
         // A part that goes into more items is for the best of them, and of the ways to it, for the shortest.
         var uses = PartFinder.Uses(wanted, recipes, part => owned.Contains(Letters(part)))
@@ -511,6 +506,24 @@ internal static class ShopMatcher
     private static string EffectName(string line) => line.Split(':')[0];
 
     /// <summary>The names that are looked for: those of the rows, and those that are only in the order of buying.</summary>
+    /// <summary>
+    /// The place of every item and antique of a hero, from 1. It is the same in every shop, and it follows the table: first by
+    /// how often the winning builds have the item, then what has no such figure, as the table lists it.
+    /// </summary>
+    public static IReadOnlyDictionary<string, int> Places(Hero hero)
+    {
+        var all = Names(hero).Where(name => name.Section is not (Augments or Souvenirs)).DistinctBy(name => name.Name).ToList();
+        return all
+            .OrderByDescending(item => Share(item.Row))
+            .ThenBy(all.IndexOf)
+            .Select((item, place) => (item.Name, place))
+            .ToDictionary(item => item.Name, item => item.place + 1);
+    }
+
+    /// <summary>In how many of the winning builds an item is, as its row says: "+50%" is 50. Without a figure, less than any.</summary>
+    private static int Share(string[] row) =>
+        row.ElementAtOrDefault(1)?.TrimStart('+') is [.. var figure, '%'] && int.TryParse(figure, out var share) ? share : -1;
+
     private static IEnumerable<(string Section, string[] Row, string Name)> Names(Hero hero)
     {
         foreach (var section in hero.Sections)

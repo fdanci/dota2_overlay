@@ -58,25 +58,47 @@ public class ShopTests
         var view = Look("shop-c", "Kunkka");
 
         Assert.All(view.Marks.Where(mark => mark.Rank is not null).GroupBy(mark => mark.Into), same => Assert.Single(same.Select(mark => mark.Rank).Distinct()));
-        Assert.Equal(Top(view).Select(mark => mark.WinRate).OrderDescending(), Top(view).Select(mark => mark.WinRate));
         Assert.Equal(Top(view).Select(mark => mark.Rank).Order(), Top(view).Select(mark => mark.Rank));
     }
 
     [Fact]
-    public void A_part_of_more_items_is_marked_for_the_best_of_them_and_not_for_the_first_in_the_table()
+    public void The_place_of_an_item_follows_the_table_and_not_the_win_rate()
+    {
+        var places = ShopMatcher.Places(Hero("Lina"));
+
+        // The items and the antiques together, by how often the winning builds have them. Timeless Relic wins most, and has no figure.
+        Assert.Equal(1, places["Octarine Core"]);
+        Assert.Equal(2, places["Aghanim's Shard"]);
+        Assert.Equal(3, places["Aghanim's Scepter"]);
+        Assert.Equal(5, places["Spell Prism"]);
+        Assert.True(places["Timeless Relic"] > places["Force Boots"]);
+        Assert.Equal(Enumerable.Range(1, places.Count), places.Values.Order());
+    }
+
+    [Fact]
+    public void An_item_without_a_figure_comes_after_those_that_have_one()
+    {
+        var places = ShopMatcher.Places(Hero("Legion"));
+
+        Assert.True(places["Octarine Core"] > places["Watcher's Gaze"]);
+        Assert.True(places["Aghanim's Scepter"] < places["Sabatons of Mordiggian"]);
+    }
+
+    [Fact]
+    public void A_part_of_more_items_is_marked_for_the_one_with_the_best_place()
     {
         var hero = new Hero(
             "Someone",
             "Ctrl+F1",
             "",
-            [new Section("Suveniruri", []), new Section("Augmente", []), new Section("Iteme", [["Aghanim's Scepter", "+50%", ""]]), new Section("Antichități", [["Giant's Ring", "10%", ""]])],
-            WinRates: new Dictionary<string, int> { ["Aghanim's Scepter"] = 50, ["Giant's Ring"] = 70 });
+            [new Section("Suveniruri", []), new Section("Augmente", []), new Section("Iteme", [["Aghanim's Scepter", "10%", ""]]), new Section("Antichități", [["Giant's Ring", "+50%", ""]])],
+            WinRates: new Dictionary<string, int> { ["Aghanim's Scepter"] = 70, ["Giant's Ring"] = 50 });
 
         var view = ShopMatcher.Look(Read("shop-c"), hero, _config.Recipes, _config.Top);
 
         // The Ogre Axe goes into both, and the Blade of Alacrity only into the Scepter.
-        Assert.Contains(view.Marks, mark => mark is { Rank: 1, Into: "G. Ring", WinRate: 70 });
-        Assert.Contains(view.Marks, mark => mark is { Rank: 2, Into: "Scepter", WinRate: 50 });
+        Assert.Contains(view.Marks, mark => mark is { Rank: 1, Into: "G. Ring", WinRate: 50 });
+        Assert.Contains(view.Marks, mark => mark is { Rank: 2, Into: "Scepter", WinRate: 70 });
         Assert.Contains(view.Offers, offer => offer.Name == "1. Ogre Axe" && offer.Detail.Contains("și în Aghanim's Scepter"));
     }
 

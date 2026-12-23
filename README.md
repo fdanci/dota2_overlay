@@ -49,13 +49,15 @@ cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calcula
 - Jocul trebuie să fie în engleză, iar Windows să aibă instalată limba engleză.
 
 În shop sunt marcate doar cele mai bune 4 iteme de cumpărat atunci. Numărul de pe etichetă e locul itemului între toate
-itemele și antichitățile din tabela eroului, după win rate, nu doar între cele oferite: 1 e cel mai bun item al eroului, iar
-într-un shop pot apărea, de exemplu, doar 5, 6 și 9. La o componentă e locul itemului mare în care intră. Dacă intră în
+itemele și antichitățile din tabela eroului, nu doar între cele oferite, și e scris și în tabelă, în fața numelui. Locul
+urmează tabela: întâi după procentul din ea (în câte build-uri câștigătoare apare itemul), cu itemele și antichitățile la
+un loc, apoi cele fără procent („Târziu” sau doar în linia „Ordine”), cum sunt scrise. Win rate-ul nu schimbă locul, e doar
+scris sub verdict. 1 e primul item al eroului, iar într-un shop pot apărea, de exemplu, doar 5, 6 și 9. La o componentă e locul itemului mare în care intră. Dacă intră în
 mai multe, eticheta e pentru cel mai bun dintre ele, chiar dacă nu e cel din capul coloanei; celelalte sunt scrise în panou.
 
 | Etichetă | Ce înseamnă |
 |---|---|
-| **3** DA, verde | itemul e în tabela eroului, al treilea ca win rate |
+| **3** DA, verde | itemul e în tabela eroului, al treilea ca procent |
 | **6** → Scepter, verde | componenta intră în Aghanim's Scepter, care e al șaselea |
 | ✓ DA, verde, fără număr | augment cu efectul din tabelă |
 | ✕ NU, gri | itemul din capul coloanei nu e în tabelă și nu intră în niciun item din ea |
