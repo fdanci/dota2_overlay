@@ -22,6 +22,10 @@ public class ConfigTests
     }
 
     [Fact]
+    public void Every_hero_has_the_idea_of_the_build_in_a_few_lines() =>
+        Assert.All(_config.Heroes, hero => Assert.InRange(hero.Idea?.Length ?? 0, 60, 260));
+
+    [Fact]
     public void Every_hero_has_the_four_tables_with_a_name_and_a_tag_on_each_row()
     {
         Assert.All(_config.Heroes, hero =>

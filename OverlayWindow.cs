@@ -329,6 +329,11 @@ internal sealed class OverlayWindow : Window
         var hero = Current;
         var table = new StackPanel { Width = TableWidth };
         table.Children.Add(Heroes(hero));
+        if (hero.Idea is { Length: > 0 } idea)
+        {
+            table.Children.Add(Text(idea, _text));
+        }
+
         table.Children.Add(Text($"Abilități: {hero.Skills}", _dim));
         var places = ShopMatcher.Places(hero);
         foreach (var section in hero.Sections)

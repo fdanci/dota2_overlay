@@ -140,6 +140,7 @@ Eroii, tabelele și tastele sunt în `config.json`. După o schimbare, se ruleaz
 Un rând e `["nume", "etichetă", "detaliu"]`, iar o etichetă care începe cu `+` e verde și una cu `-` e roșie.
 Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Unicycle"` caută oricare dintre cele două.
 `inGame` spune cum scrie jocul numele unui erou, dacă diferă de `name`.
+`idea` e descrierea scurtă a build-ului, scrisă în capul tabelei: ce abilitate spamezi și ce urmărește build-ul.
 `hurts` spune ce nu vrea eroul să piardă, cum scrie jocul sub o recompensă: `["Strength", "All stats"]`.
 La augmente, al cincilea spune ce efect e cel bun, cu numele întreg, cum îl scrie jocul: `"Width|Stun duration"`. Un augment al
 aceleiași abilități cu alt efect, de exemplu `Damage` sau `Cooldown`, nu primește „DA”, iar panoul scrie care e efectul bun.

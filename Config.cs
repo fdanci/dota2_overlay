@@ -40,11 +40,12 @@ internal sealed record HotkeyNames(string Toggle, string Side, string Size, stri
 internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts, string? Icon = null);
 
 /// <param name="InGame">How the game writes the name, when it is not the same.</param>
+/// <param name="Idea">In a sentence or two, which ability to cast again and again, and what the build is after.</param>
 /// <param name="Average">In how many of a hundred runs of 30 minutes or more the hero wins.</param>
 /// <param name="WinRates">The same, for the runs that ended with an item.</param>
 /// <param name="Hurts">What the hero needs, as the game writes it under a reward that takes it, as in "Strength".</param>
 internal sealed record Hero(string Name, string Hotkey, string Skills, IReadOnlyList<Section> Sections, string? InGame = null,
-    int? Average = null, IReadOnlyDictionary<string, int>? WinRates = null, IReadOnlyList<string>? Hurts = null)
+    int? Average = null, IReadOnlyDictionary<string, int>? WinRates = null, IReadOnlyList<string>? Hurts = null, string? Idea = null)
 {
     /// <param name="item">As it is read from the screen, maybe with a wrong letter.</param>
     public int? WinRateOf(string item)
