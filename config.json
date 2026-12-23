@@ -106,8 +106,8 @@
           "title": "Augmente",
           "rows": [
             ["Moment of Courage", "Devreme", "Lifesteal +12 / 15 / 18 / 21%", "", "Lifesteal"],
-            ["Overwhelming Odds", "Oricând", "+6 / 8 / 10 / 12 damage per inamic", "", "Damage"],
-            ["Gladiators, Unite!", "Oricând", "Damage permanent sau cooldown", "", "Damage|Cooldown"],
+            ["Overwhelming Odds", "Oricând", "Damage +6–12 per creep, +30–75 per erou", "", "Damage per creep|Damage per hero"],
+            ["Gladiators, Unite!", "Oricând", "Damage permanent din kill-uri sau cooldown", "", "Bonus damage per unit kill|Bonus damage per captain kill|Max permanent damage per cast|Cooldown"],
             ["Press the Attack", "Mijloc", "Rază +50 / 75 / 100 / 125", "", "Radius"],
             ["Grow", "Târziu", "+25% HP maxim, −25 viteză"]
           ]
@@ -156,7 +156,7 @@
         {
           "title": "Augmente",
           "rows": [
-            ["Light Strike Array", "Devreme", "Rază +50–125 sau stun 0,4–1 s", "", "Radius|Stun"],
+            ["Light Strike Array", "Devreme", "Rază +50–125 și stun +0,4–1 s", "", "Radius|Stun duration"],
             ["Laguna Blade", "Mijloc", "+150 / 225 / 300 / 375 damage", "", "Damage"],
             ["Adjacent Amplifier", "Mijloc", "Vecinele +25 / 50 / 75 / 100%"],
             ["Zappy's Spell Amp.", "Târziu", "+8% spell amp", "Zappy's Spell Amplification"]
@@ -206,8 +206,8 @@
           "title": "Augmente",
           "rows": [
             ["Torrent damage", "+Oricând", "Cât mai mult", "Torrent", "Damage"],
-            ["Tidebringer", "Devreme", "Damage +35–95 sau cleave +25–40%", "", "Damage|Cleave"],
-            ["Ghostship", "Mijloc", "Lățime +50–125 sau stun 1–2,5 s", "", "Width|Stun"],
+            ["Tidebringer", "Devreme", "Damage +40–130 și cleave +25–40%", "", "Damage bonus|Cleave damage"],
+            ["Ghostship", "Mijloc", "Lățime +50–125 și stun +1–2,5 s", "", "Width|Stun duration"],
             ["Adjacent Amplifier", "Mijloc", "Vecinele +25 / 50 / 75 / 100%"],
             ["Grow", "Târziu", "+25% HP maxim, −25 viteză"]
           ]
@@ -256,8 +256,8 @@
         {
           "title": "Augmente",
           "rows": [
-            ["Arcane Aura", "Devreme", "Regenerare +0,5–1,25 și mană +50–125", "", "Mana regen|Mana restore"],
-            ["Freezing Field", "Mijloc", "Rază +75–150 și încetinire", "", "Radius|Slow"],
+            ["Arcane Aura", "Devreme", "Regenerare +1–1,75 și mană +100–250", "", "Mana regen|Mana restore"],
+            ["Freezing Field", "Mijloc", "Rază +75–150 și încetinire", "", "Radius|Attack slow|Movement slow"],
             ["Augment Amplifier", "Mijloc", "Celelalte din item +15 / 25 / 35%"],
             ["Zappy's Magic Res.", "Târziu", "+15% rezistență la magie", "Zappy's Magic Resistance"]
           ]

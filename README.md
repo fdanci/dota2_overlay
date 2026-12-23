@@ -131,7 +131,8 @@ Eroii, tabelele și tastele sunt în `config.json`. După o schimbare, se ruleaz
 Un rând e `["nume", "etichetă", "detaliu"]`, iar o etichetă care începe cu `+` e verde și una cu `-` e roșie.
 Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Unicycle"` caută oricare dintre cele două.
 `inGame` spune cum scrie jocul numele unui erou, dacă diferă de `name`.
-La augmente, al cincilea spune ce efect e cel bun: `"Width|Stun"`.
+La augmente, al cincilea spune ce efect e cel bun, cu numele întreg, cum îl scrie jocul: `"Width|Stun duration"`. Un augment al
+aceleiași abilități cu alt efect, de exemplu `Damage` sau `Cooldown`, nu primește „DA”, iar panoul scrie care e efectul bun.
 
 ## Actualizarea win rate-urilor
 
@@ -152,3 +153,5 @@ De pe site-uri făcute de fani, citite în 20–22 decembrie 2026, nu de la Valv
 [dotacounterpick.com](https://dotacounterpick.com/midway-of-madness/kunkka), [shrinecodex.com](https://shrinecodex.com),
 [skycoach.gg](https://skycoach.gg/blog/dota-2/articles/midway-of-madness-guide) și un ghid de pe Steam.
 Procentul de lângă un item arată în câte build-uri câștigătoare apare, nu șansa de câștig.
+Numele itemelor, rețetele antichităților și numele și valorile efectelor de la augmente sunt verificate cu fișierele modului
+din jocul instalat (`game\dota_addons\dark_carnival`), unde diferă de site-uri.

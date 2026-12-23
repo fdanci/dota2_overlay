@@ -431,12 +431,17 @@ internal static class ShopMatcher
             return new Offer(match.Section, match.Name, tag, effect, !tag.StartsWith('-'));
         }
 
+        // By the whole name of the effect, since "Cleave range" is not "Cleave damage".
+        var good = $"bun e: {string.Join(" sau ", wanted)}";
         return effects.Count == 0
-            ? new Offer(match.Section, match.Name, "vezi efectul în joc", "", null)
-            : effects.Any(line => wanted.Any(word => line.Contains(word, StringComparison.OrdinalIgnoreCase)))
+            ? new Offer(match.Section, match.Name, "vezi efectul în joc", good, null)
+            : effects.Any(line => wanted.Any(word => IsSame(EffectName(line), word)))
                 ? new Offer(match.Section, match.Name, tag, effect, true)
-                : new Offer(match.Section, match.Name, "alt efect decât în tabelă", effect, null);
+                : new Offer(match.Section, match.Name, "alt efect decât în tabelă", Join(effect, good), null);
     }
+
+    /// <summary>As in "Stun duration", of "Stun duration: +1.5".</summary>
+    private static string EffectName(string line) => line.Split(':')[0];
 
     /// <summary>The names that are looked for: those of the rows, and those that are only in the order of buying.</summary>
     private static IEnumerable<(string Section, string[] Row, string Name)> Names(Hero hero)
@@ -505,6 +510,7 @@ internal static class ShopMatcher
         var bottom = rarity?.Place.Top ?? name.Place.Bottom + (4 * height);
 
         var effects = new List<string>();
+        var start = "";
         foreach (var line in under.Where(text => text.Place.Top < bottom && Math.Abs(text.Place.Left - name.Place.Left) < 2 * height))
         {
             var isValue = line.Text.Any(char.IsDigit);
@@ -515,7 +521,13 @@ internal static class ShopMatcher
             }
             else if (line.Text.Contains(':') || (isValue && line.Text.Contains('+')))
             {
-                effects.Add(Sentence(line.Text));
+                effects.Add(Sentence($"{start}{line.Text}"));
+                start = "";
+            }
+            else if (!isValue)
+            {
+                // A very long name of an effect is on two lines.
+                start = $"{line.Text} ";
             }
         }
 
