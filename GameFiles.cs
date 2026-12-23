@@ -24,8 +24,11 @@ internal static partial class GameFiles
     private const string TextKind = "txt";
     private const string TextFolder = "resource/localization";
 
-    /// <summary>The names of the items of the game, and of those that only the event has.</summary>
+    /// <summary>The names of the items of the game.</summary>
     private static readonly string[] _texts = ["abilities_english", "dota_english", "dark_carnival_game_mode_english"];
+
+    /// <summary>The names that only the event has, or that it changes, from the folder of the list of the game's files.</summary>
+    private static readonly string[] _eventTexts = ["..", "dota_addons", "dark_carnival", "resource", "addon_english.txt"];
 
     /// <summary>The number of the archive that means the list itself.</summary>
     private const int InList = 0x7FFF;
@@ -44,6 +47,13 @@ internal static partial class GameFiles
             if (FindList() is not { } list)
             {
                 return GameData.None;
+            }
+
+            // First, since the name that the event gives an item is the one on the screen.
+            var eventTexts = Path.Combine([Path.GetDirectoryName(list)!, .. _eventTexts]);
+            if (File.Exists(eventTexts))
+            {
+                AddNames(File.ReadAllBytes(eventTexts), names);
             }
 
             var files = Find(list, (kind, folder, file) => kind == IconKind

@@ -49,7 +49,7 @@
     { "item": "Fairy's Trinket", "short": "Trinket", "parts": ["Fluffy Hat", "Mantle of Intelligence"] },
     { "item": "Keen Optic", "short": "Optic", "parts": ["Sage's Mask", "Mantle of Intelligence"] },
     { "item": "Power Treads", "short": "Treads", "parts": ["Boots of Speed", "Gloves of Haste", "Belt of Strength", "Robe of the Magi", "Band of Elvenskin"] },
-    { "item": "Desolator", "short": "Desolator", "parts": ["Mithril Hammer", "Orb of Blight"] },
+    { "item": "Desolator", "icon": "desolator", "short": "Desolator", "parts": ["Mithril Hammer", "Orb of Blight"] },
     { "item": "Force Staff", "short": "Force", "parts": ["Staff of Wizardry", "Fluffy Hat"] },
     { "item": "Aether Lens", "short": "Aether", "parts": ["Energy Booster", "Void Stone"] },
     { "item": "Sange", "short": "Sange", "parts": ["Ogre Axe", "Belt of Strength"] },
@@ -67,7 +67,21 @@
     { "item": "Eul's Scepter of Divinity", "short": "Eul's", "parts": ["Staff of Wizardry", "Void Stone", "Wind Lace"] },
     { "item": "Arcane Boots", "short": "Arcane", "parts": ["Boots of Speed", "Ring of Basilius", "Wizard Hat"] },
     { "item": "Mekansm", "short": "Mekansm", "parts": ["Headdress", "Chainmail"] },
-    { "item": "Headdress", "short": "Headdress", "parts": ["Ring of Regen"] }
+    { "item": "Headdress", "short": "Headdress", "parts": ["Ring of Regen"] },
+    { "item": "Arcanist's Armor", "icon": "force_field", "short": "Arcanist", "parts": ["Consecrated Wraps", "Pipe of Insight", "Buckler"] },
+    { "item": "Assault Cuirass", "icon": "assault", "short": "Cuirass", "parts": ["Buckler", "Hyperstone", "Platemail"] },
+    { "item": "Ballista", "icon": "ballista", "short": "Ballista", "parts": ["Enchanted Quiver", "Dragon Lance"] },
+    { "item": "Bloodstone", "icon": "bloodstone", "short": "Bloodston", "parts": ["Veil of Discord", "Soul Booster"] },
+    { "item": "Book of the Dead", "icon": "demonicon", "short": "Book", "parts": ["Necronomicon"] },
+    { "item": "Butterfly", "icon": "butterfly", "short": "Butterfly", "parts": ["Eaglesong", "Talisman of Evasion", "Quarterstaff"] },
+    { "item": "Kaya and Sange", "icon": "kaya_and_sange", "short": "K & Sange", "parts": ["Kaya", "Sange"] },
+    { "item": "Mjollnir", "icon": "mjollnir", "short": "Mjollnir", "parts": ["Maelstrom", "Hyperstone"] },
+    { "item": "Swift Blink", "icon": "swift_blink", "short": "S. Blink", "parts": ["Blink Dagger", "Eaglesong"] },
+    { "item": "Consecrated Wraps", "short": "Wraps", "parts": ["Vitality Booster", "Shawl", "Crown"] },
+    { "item": "Pipe of Insight", "short": "Pipe", "parts": ["Ring of Tarrasque", "Cloak", "Shawl"] },
+    { "item": "Enchanted Quiver", "short": "Quiver", "parts": ["Broadsword", "Staff of Wizardry"] },
+    { "item": "Veil of Discord", "short": "Veil", "parts": ["Voodoo Mask", "Robe of the Magi", "Fluffy Hat"] },
+    { "item": "Maelstrom", "short": "Maelstrom", "parts": ["Mithril Hammer", "Gloves of Haste"] }
   ],
   "heroes": [
     {
@@ -267,6 +281,213 @@
             ["Force Boots", "21%", ""],
             ["Wand of the Brine", "16%", ""],
             ["Timeless Relic", "Târziu", ""]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gyrocopter",
+      "hotkey": "Ctrl+Shift+F1",
+      "skills": "Flak Cannon → Rocket Barrage → Homing Missile",
+      "average": 57,
+      "winRates": {"Daedalus": 61, "Hydra's Breath": 58, "Satanic": 62, "Aghanim's Shard": 59, "Aghanim's Scepter": 63, "Treads of Ermacor": 60, "Mjollnir": 59, "Butterfly": 64, "Moon Shard": 62, "Octarine Core": 63, "Ballista": 66, "Watcher's Gaze": 66, "Wind Waker": 68, "Spell Prism": 69, "Slippers of the Abyss": 63, "Monkey King Bar": 63, "Sabatons of Mordiggian": 61, "Kaya and Sange": 62, "Eye of Skadi": 65, "Sange and Yasha": 63, "Paladin Sword": 64, "Unwavering Condition": 49, "Yasha and Kaya": 61, "Swift Blink": 62, "Vindicator's Axe": 64, "Timeless Relic": 64, "Shiva's Guard": 57, "Prince's Knife": 57, "Ristul's Devotion": 58, "Wraith Band": 41, "Apex": 58, "Hurricane Pike": 63},
+      "sections": [
+        {
+          "title": "Suveniruri",
+          "rows": [
+            ["Wingman's Badge", "+Esențial", "Call Down de la nivelul 1, 2 piloți cu Rocket Barrage"],
+            ["Jaw of the Vile", "+Bun la start", "18% lifesteal, HP permanent din kill-uri"],
+            ["Flightless Tachi", "+Foarte bun", "Atacurile aplică bleed cumulativ"],
+            ["Napalm Array", "Târziu", "Flak Cannon lasă dâre de foc"],
+            ["Zaru'Kina Cape", "Târziu", "Viteză și evaziune la fiecare atac"],
+            ["Aviator's Radio", "Bun", "Homing Missile cheamă un Call Down"],
+            ["Strygwyr's Tooth, Explosive Boots", "-Evită", "Slabe în general", "Strygwyr's Tooth|Explosive Boots|Skeletal Grimoire|Gummy Vitamin"]
+          ]
+        },
+        {
+          "title": "Augmente",
+          "rows": [
+            ["Flak Cannon", "Devreme", "+2 / 3 / 4 / 5 ținte", "", "Additional targets"],
+            ["Side Gunner", "Mijloc", "+1 tunar doar la ultima raritate (0 / 0 / 0 / 1)", "", "Side gunners"],
+            ["Item Base Stats", "Mijloc", "Statisticile itemului +25 / 50 / 75 / 100%"],
+            ["Glass Cannon", "Târziu", "+10% damage dat și primit"]
+          ]
+        },
+        {
+          "title": "Iteme",
+          "rows": [
+            ["Daedalus", "+49%", "Critical"],
+            ["Hydra's Breath", "38%", "Proiectile în plus, otravă"],
+            ["Aghanim's Scepter", "36%", ""],
+            ["Octarine Core", "36%", ""],
+            ["Satanic", "31%", "Lifesteal, supraviețuire"],
+            ["Aghanim's Shard", "27%", ""],
+            ["Wind Waker", "Târziu", "Bun după min. 30"]
+          ]
+        },
+        {
+          "title": "Antichități",
+          "order": "Treads of Ermacor → Elven Tunic → Ballista",
+          "rows": [
+            ["Treads of Ermacor", "+37%", "Cea mai folosită"],
+            ["Spell Prism", "27%", "Bun după min. 30"],
+            ["Ballista", "20%", "Bun după min. 30"],
+            ["Watcher's Gaze", "Târziu", "Bun după min. 30"]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hoodwink",
+      "hotkey": "Ctrl+Shift+F2",
+      "skills": "Scurry / Acorn Shot → Bushwhack la final",
+      "average": 58,
+      "winRates": {"Daedalus": 62, "Hydra's Breath": 61, "Mjollnir": 61, "Treads of Ermacor": 64, "Watcher's Gaze": 64, "Butterfly": 60, "Ballista": 70, "Aghanim's Shard": 60, "Wind Waker": 61, "Yasha and Kaya": 63, "Octarine Core": 57, "Aghanim's Scepter": 55, "Spell Prism": 64, "Moon Shard": 66, "Guardian Greaves": 54, "Ristul's Devotion": 62, "Swift Blink": 68, "Prince's Knife": 61, "Unwavering Condition": 50, "Force Boots": 65, "Wraith Band": 49, "Apex": 70},
+      "sections": [
+        {
+          "title": "Suveniruri",
+          "rows": [
+            ["Seed Repeater", "+Esențial", "24% șansă de Acorn Shot la fiecare atac"],
+            ["Side Gunner", "+Foarte bun", "Un tunar care atacă la 1,5 s"],
+            ["Conifer Caltrops", "Bun", "Scurry plantează copaci care trag Acorn Shot"],
+            ["Bandit's Net", "Bun", "Copacii devin mine Bushwhack"],
+            ["Voodoo Staff", "Bun la start", "Ultimate-ul lasă un Death Ward"],
+            ["Flightless Tachi, Yurnero's Katana", "Târziu", "Bune pe aproape orice erou", "Flightless Tachi|Yurnero's Katana"],
+            ["Gummy Vitamin, Explosive Boots", "-Evită", "Slabe în general", "Gummy Vitamin|Explosive Boots|Strygwyr's Tooth"]
+          ]
+        },
+        {
+          "title": "Augmente",
+          "rows": [
+            ["Acorn Shot", "Devreme", "+1 / 2 / 3 / 4 ricoșeuri", "", "Bounce count"],
+            ["Sharpshooter", "Mijloc", "Damage maxim +440 / 660 / 880 / 1100", "", "Max damage"],
+            ["Adjacent Amplifier", "Mijloc", "Vecinele +25 / 50 / 75 / 100%"],
+            ["Glass Cannon", "Târziu", "+10% damage dat și primit"]
+          ]
+        },
+        {
+          "title": "Iteme",
+          "rows": [
+            ["Daedalus", "+85%", "Critical"],
+            ["Hydra's Breath", "+64%", "Proiectile în plus, otravă"],
+            ["Mjollnir", "+54%", ""],
+            ["Butterfly", "27%", ""],
+            ["Desolator", "17%", "Parte din Watcher's Gaze"],
+            ["Yasha and Kaya", "12%", ""],
+            ["Swift Blink", "Târziu", "Bun după min. 30"]
+          ]
+        },
+        {
+          "title": "Antichități",
+          "order": "Force Boots → Prince's Knife → Ballista",
+          "rows": [
+            ["Treads of Ermacor", "+53%", "Cea mai folosită"],
+            ["Watcher's Gaze", "+39%", "Bun după min. 30"],
+            ["Ballista", "29%", "Cel mai bun win rate după min. 30"]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dark Seer",
+      "hotkey": "Ctrl+Shift+F3",
+      "skills": "Ion Shell → Surge → Vacuum",
+      "average": 57,
+      "winRates": {"Aghanim's Shard": 61, "Aghanim's Scepter": 59, "Ristul's Devotion": 61, "Octarine Core": 61, "Wind Waker": 63, "Guardian Greaves": 57, "Boots of Bearing": 60, "Kaya and Sange": 60, "Shiva's Guard": 58, "Arcanist's Armor": 69, "Spell Prism": 64, "Assault Cuirass": 65, "Bloodstone": 57, "Treads of Ermacor": 59, "Wand of the Brine": 63, "Timeless Relic": 73, "Giant's Ring": 65, "Trickster Cloak": 68, "Force Boots": 62, "Havoc Hammer": 63, "Arcane Blink": 62, "Starforge": 68, "Paladin Sword": 61, "Vermillion Robe": 64, "Minotaur Horn": 58, "Unwavering Condition": 44, "Apex": 66, "Overwhelming Blink": 55},
+      "sections": [
+        {
+          "title": "Suveniruri",
+          "rows": [
+            ["Pocket Mirror", "+Esențial", "Wall of Replica de la nivelul 1, iluzie la fiecare vrajă"],
+            ["Keen Beacon", "Bun la start", "2 turete la fiecare 3 vrăji"],
+            ["Gorgon's Gem", "Bun la start", "Mana devine scut"],
+            ["Damathryx' Belt", "Târziu", "Surge vindecă pe distanța parcursă"],
+            ["Staff of the Scion", "Târziu", "Trage singur în cel mai apropiat inamic"],
+            ["Frostburn Skull", "Bun", "Damage-ul magic încetinește și arde"],
+            ["Explosive Boots, Strygwyr's Tooth", "-Evită", "Slabe în general", "Explosive Boots|Strygwyr's Tooth|Skeletal Grimoire|Admiral's Cutlass"]
+          ]
+        },
+        {
+          "title": "Augmente",
+          "rows": [
+            ["Ion Shell", "Devreme", "+24 / 36 / 48 / 60 damage pe secundă", "", "Damage per second"],
+            ["Vacuum", "Mijloc", "Rază +75 / 100 / 125 / 150", "", "Radius"],
+            ["Adjacent Amplifier", "Mijloc", "Vecinele +25 / 50 / 75 / 100%"],
+            ["Zappy's Spell Amp.", "Târziu", "+8% spell amp", "Zappy's Spell Amplification"]
+          ]
+        },
+        {
+          "title": "Iteme",
+          "rows": [
+            ["Aghanim's Shard", "+66%", ""],
+            ["Octarine Core", "40%", "Cooldown mai mic"],
+            ["Aghanim's Scepter", "38%", ""],
+            ["Bloodstone", "32%", ""],
+            ["Ristul's Devotion", "32%", ""],
+            ["Boots of Bearing", "30%", ""],
+            ["Assault Cuirass", "Târziu", "Bun după min. 30"]
+          ]
+        },
+        {
+          "title": "Antichități",
+          "order": "Minotaur Horn → Force Boots → Spell Prism",
+          "rows": [
+            ["Spell Prism", "+34%", ""],
+            ["Force Boots", "23%", ""],
+            ["Timeless Relic", "21%", "Cel mai bun win rate după min. 30"],
+            ["Arcanist's Armor", "Târziu", "Bun după min. 30"],
+            ["Book of the Dead", "Situațional", "Pui Ion Shell pe summon-uri"]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Timbersaw",
+      "hotkey": "Ctrl+Shift+F4",
+      "skills": "Timber Chain primul; cei mai mulți: Whirling Death → Reactive Armor",
+      "average": 57,
+      "winRates": {"Aghanim's Shard": 57, "Guardian Greaves": 58, "Kaya and Sange": 62, "Octarine Core": 60, "Aghanim's Scepter": 58, "Wind Waker": 65, "Shiva's Guard": 58, "Bloodstone": 61, "Arcanist's Armor": 70, "Spell Prism": 64, "Vermillion Robe": 66, "Assault Cuirass": 59, "Timeless Relic": 68, "Ristul's Devotion": 60, "Giant's Ring": 59, "Force Boots": 70, "Apex": 60, "Havoc Hammer": 61, "Overwhelming Blink": 59, "Starforge": 60, "Arcane Blink": 66, "Unwavering Condition": 39, "Trickster Cloak": 68, "Paladin Sword": 55, "Minotaur Horn": 57, "Boots of Bearing": 66},
+      "sections": [
+        {
+          "title": "Suveniruri",
+          "rows": [
+            ["Voodoo Staff", "+Esențial", "Ia-l dacă apare: Death Ward la ultimate"],
+            ["Gorgon's Gem", "+Foarte bun", "Mana devine scut; bun și târziu"],
+            ["Keen Beacon", "+Bun la start", "2 turete la fiecare 3 vrăji"],
+            ["Barbed Plate", "Bun", "Chakram de la nivelul 1, mini-chakramuri din Reactive Armor"],
+            ["Warped Saw", "Bun", "Chakram de la nivelul 1 și un al doilea, curbat"],
+            ["Grand Magus Staff, Staff of the Scion", "Târziu", "Mai bune spre finalul run-ului", "Grand Magus Staff|Staff of the Scion"],
+            ["Explosive Boots, Strygwyr's Tooth", "-Evită", "Slabe în general", "Explosive Boots|Strygwyr's Tooth|Skeletal Grimoire"]
+          ]
+        },
+        {
+          "title": "Augmente",
+          "rows": [
+            ["Reactive Armor", "Devreme", "+5 / 8 / 11 / 14 stack-uri maxime", "", "Max stacks"],
+            ["Chakram", "Mijloc", "Damage la trecere +80–200, pe secundă +40–100", "", "Pass damage|Damage per second"],
+            ["Augment Amplifier", "Mijloc", "Celelalte din item +15 / 25 / 35%"],
+            ["Grow", "Târziu", "+25% HP maxim, −25 viteză"]
+          ]
+        },
+        {
+          "title": "Iteme",
+          "rows": [
+            ["Kaya and Sange", "+54%", ""],
+            ["Guardian Greaves", "+52%", ""],
+            ["Aghanim's Shard", "42%", ""],
+            ["Bloodstone", "42%", ""],
+            ["Octarine Core", "37%", "Cooldown mai mic"],
+            ["Wind Waker", "28%", "Bun după min. 30"]
+          ]
+        },
+        {
+          "title": "Antichități",
+          "order": "Minotaur Horn → Giant's Ring → Spell Prism",
+          "rows": [
+            ["Spell Prism", "+35%", ""],
+            ["Arcanist's Armor", "20%", "Cel mai bun win rate după min. 30"],
+            ["Timeless Relic", "20%", "Bun după min. 30"],
+            ["Force Boots", "Târziu", "Bun după min. 30"]
           ]
         }
       ]
