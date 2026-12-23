@@ -140,6 +140,16 @@ Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Uni
 La augmente, al cincilea spune ce efect e cel bun, cu numele întreg, cum îl scrie jocul: `"Width|Stun duration"`. Un augment al
 aceleiași abilități cu alt efect, de exemplu `Damage` sau `Cooldown`, nu primește „DA”, iar panoul scrie care e efectul bun.
 
+## Cât costă și pe ce ecrane merge
+
+O citire durează cam 130 ms și folosește cam 150 ms de procesor (măsurat pe un ecran 4K). În luptă se citește o dată pe
+secundă, adică în jur de 15% dintr-un singur nucleu, iar cu shop-ul deschis de trei ori pe secundă, în jur de 50% dintr-un
+nucleu. Efectul asupra FPS-ului din joc nu a fost măsurat.
+
+Locurile etichetelor sunt socotite din înălțimea ferestrei jocului. Aceleași shop-uri, micșorate la 1440p și la 1080p, dau
+aceleași verdicte și aceleași locuri ca la mărimea lor; la 1080p cititorul mai scapă câte o valoare mică, de exemplu „-4%”.
+Pe ecrane care nu sunt 16:9 nu a fost încercat.
+
 ## Teste
 
 ```powershell

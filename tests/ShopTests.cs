@@ -144,6 +144,20 @@ public class ShopTests
         Assert.Equal(["2. Gorgon's Gem", "3. Keen Beacon"], spared.Take(2));
     }
 
+    [Fact]
+    public void What_a_reward_takes_is_put_together_when_it_is_read_in_two()
+    {
+        var texts = Read("rewards-b");
+        var whole = texts.Single(text => text.Text.StartsWith("LOSE 6%", StringComparison.Ordinal));
+        texts.Remove(whole);
+        texts.Add(whole with { Text = "LOSE", Place = whole.Place with { Width = 90 } });
+        texts.Add(whole with { Text = "6% BASE ATTACK DAMAGE.", Place = new Rect(whole.Place.X + 110, whole.Place.Y + 2, whole.Place.Width - 110, whole.Place.Height) });
+
+        var view = ShopMatcher.Look(texts, Hero("Legion"), _config.Recipes, _config.Top);
+
+        Assert.Contains(view.Marks, mark => mark.Cost == "−6% base attack damage");
+    }
+
     private static Hero Hero(string name) => _config.Heroes.First(hero => hero.Name == name);
 
     private static ShopView Look(string shop, string hero, Player? player = null) =>

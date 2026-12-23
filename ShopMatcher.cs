@@ -430,19 +430,25 @@ internal static class ShopMatcher
     /// <returns>As in "6 strength" and in "2 all stats".</returns>
     private static string? CostOf(ScreenText card, IReadOnlyList<ScreenText> texts)
     {
-        var cost = texts
+        // On a smaller screen, the line is sometimes read as more texts, one after the other.
+        var under = texts
             .Where(text => text.Place.Top > card.Place.Top + 400
                 && text.Place.Top < card.Place.Top + 760
-                && Math.Abs(Middle(text).X - Middle(card).X) < 300
-                && (Letters(text.Text).StartsWith(Lose, StringComparison.Ordinal) || (text.Text.Contains(':') && text.Text.Contains('-'))))
-            .OrderBy(text => Math.Abs(Middle(text).X - Middle(card).X))
-            .FirstOrDefault();
+                && Math.Abs(Middle(text).X - Middle(card).X) < 330)
+            .ToList();
+        var cost = under
+            .Select(first => string.Join(' ', under
+                .Where(text => Math.Abs(text.Place.Top - first.Place.Top) < 20)
+                .OrderBy(text => text.Place.Left)
+                .Select(text => text.Text.Trim())))
+            .FirstOrDefault(line => line.Contains(' ')
+                && (Letters(line).StartsWith(Lose, StringComparison.Ordinal) || (line.Contains(':') && line.Contains('-'))));
         if (cost is null)
         {
             return null;
         }
 
-        var words = cost.Text.Trim().TrimEnd('.');
+        var words = cost.TrimEnd('.');
         return words.Split(':') is [var name, var value]
             ? $"{value.Trim().TrimStart('-')} {name.Trim()}".ToLowerInvariant()
             : words[(words.IndexOf(' ') + 1)..].ToLowerInvariant();
