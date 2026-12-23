@@ -41,7 +41,7 @@
     { "item": "Minotaur Horn", "icon": "minotaur_horn", "short": "Minotaur", "parts": ["Sange", "Vanguard", "Wind Lace"] },
     { "item": "Paladin Sword", "icon": "paladin_sword", "short": "Paladin", "parts": ["Sange", "Vampire Fangs"] },
     { "item": "Giant's Ring", "icon": "giants_ring", "short": "G. Ring", "parts": ["Ring of Health", "Reaver", "Ogre Axe"] },
-    { "item": "Devil's Will", "icon": "devils_will", "short": "Devil's", "parts": ["Dagon"] },
+    { "item": "Devil's Will", "icon": "dagon_5", "short": "Devil's", "parts": ["Dagon"] },
     { "item": "Havoc Hammer", "icon": "havoc_hammer", "short": "Havoc", "parts": ["Reaver", "Chasm Stone", "Mithril Hammer"] },
     { "item": "Penta-Edged Sword", "icon": "penta_edged_sword", "short": "Penta", "parts": ["Broom Handle", "Broadsword", "Sacred Relic"] },
     { "item": "Quickening Charm", "short": "Charm", "parts": ["Perseverance"] },
