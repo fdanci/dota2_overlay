@@ -26,21 +26,23 @@ public class ShopTests
         return all;
     }
 
-    /// <summary>The marks of the best to buy, which come first, as many as the panel lists under its top.</summary>
+    /// <summary>The marks of the items, which come first, as many as the panel lists under its top.</summary>
     private static List<Mark> Top(ShopView view) =>
         [.. view.Marks.Take(view.Offers.Count(offer => offer.Section.StartsWith("Top", StringComparison.Ordinal)))];
 
     [Theory]
     [MemberData(nameof(ShopsAndHeroes))]
-    public void A_shop_marks_at_most_the_top_and_only_what_the_table_has(string shop, string hero)
+    public void A_shop_marks_only_the_augments_and_what_is_for_the_first_items_of_the_hero(string shop, string hero)
     {
         var view = Look(shop, hero);
 
         Assert.True(view.IsOpen);
-        var top = Top(view);
-        Assert.InRange(top.Count, 1, _config.Top);
-        Assert.All(view.Marks.Where(mark => mark.Rank is not null), mark => Assert.Equal(Verdict.Take, mark.Verdict));
-        Assert.All(view.Marks.Where(mark => mark.Verdict == Verdict.Take && mark.Into is not null), mark => Assert.InRange(mark.Rank!.Value, 1, 40));
+        var items = Top(view);
+        Assert.All(items, mark => Assert.Equal(Verdict.Take, mark.Verdict));
+        Assert.All(items, mark => Assert.InRange(mark.Rank!.Value, 1, _config.Top));
+
+        // The rest are the verdicts of the augments, which have no place and no win rate.
+        Assert.All(view.Marks.Skip(items.Count), mark => Assert.True(mark is { Rank: null, Into: null, WinRate: null }));
     }
 
     [Theory]
@@ -102,31 +104,29 @@ public class ShopTests
         Assert.Contains(view.Offers, offer => offer.Name == "1. Ogre Axe" && offer.Detail.Contains("și în Aghanim's Scepter"));
     }
 
-    [Theory]
-    [MemberData(nameof(ShopsAndHeroes))]
-    public void The_item_of_every_column_has_a_verdict_also_when_it_is_not_among_the_best(string shop, string hero)
+    [Fact]
+    public void What_is_not_for_the_first_items_has_no_mark()
     {
-        var texts = Read(shop);
-        var view = ShopMatcher.Look(texts, Hero(hero), _config.Recipes, _config.Top);
+        // Black King Bar is in no table of Kunkka. The Armlet is for the Sabatons, which are the fifth.
+        var view = Look("shop-c", "Kunkka");
 
-        // The name of a column is the one with "TOTAL:" right under it.
-        var columns = texts.Where(text => text.Text.StartsWith("TOTAL", StringComparison.OrdinalIgnoreCase)).ToList();
-        Assert.NotEmpty(columns);
-        Assert.All(columns, total => Assert.Contains(view.Marks, mark =>
-            mark.Verdict is Verdict.Take or Verdict.Avoid or Verdict.NotInTable
-            && Math.Abs(mark.Center.X - (total.Place.Left + (total.Place.Width / 2))) < 420
-            && mark.Center.Y < total.Place.Top
-            && mark.Center.Y > total.Place.Top - 260));
+        Assert.DoesNotContain(view.Marks, mark => mark.Verdict == Verdict.NotInTable && mark.WinRate is not null);
+        Assert.DoesNotContain(view.Offers, offer => offer.Name.Contains("Armlet") || offer.Name.Contains("Gloves of Haste"));
+        Assert.Contains(view.Offers, offer => offer.Name == "1. Ogre Axe");
     }
 
     [Fact]
-    public void An_item_that_is_not_in_the_table_says_so_at_the_head_of_its_column()
+    public void With_the_first_items_bought_the_next_ones_take_their_turn()
     {
-        // Black King Bar is in no table of Kunkka, and the Ogre Axe under it is for another item.
-        var view = Look("shop-c", "Kunkka");
+        var has = new Player(null, new HashSet<string> { "Aghanim's Scepter", "Octarine Core", "Ristul's Devotion" });
 
-        Assert.Contains(view.Marks, mark => mark is { Verdict: Verdict.NotInTable, Rank: null, Into: null });
-        Assert.Contains(view.Offers, offer => offer.Name.Contains("Ogre Axe"));
+        var view = Look("shop-c", "Kunkka", has);
+
+        // Now the fourth, the fifth and the sixth count, each with its own number.
+        Assert.NotEmpty(Top(view));
+        Assert.All(Top(view), mark => Assert.InRange(mark.Rank!.Value, 4, 6));
+        Assert.Contains(view.Offers, offer => offer.Name.Contains("Armlet"));
+        Assert.DoesNotContain(view.Offers, offer => offer.Name.Contains("Ogre Axe") && offer.Tag.Contains("Scepter"));
     }
 
     [Fact]
@@ -146,7 +146,10 @@ public class ShopTests
         var view = ShopMatcher.Look(texts, Hero("Kunkka"), _config.Recipes, _config.Top);
 
         Assert.Equal(900, view.Gold);
-        Assert.Equal("dddn", string.Concat(Top(view).Select(mark => mark.CanBuy ? "d" : "n")));
+        var canBuy = Top(view).Select(mark => mark.CanBuy).ToList();
+        Assert.Equal(canBuy.OrderDescending(), canBuy);
+        Assert.Contains(true, canBuy);
+        Assert.Contains(false, canBuy);
         Assert.Contains(view.Offers, offer => offer.Detail.StartsWith("îți lipsesc ", StringComparison.Ordinal));
     }
 

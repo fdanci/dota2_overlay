@@ -7,7 +7,7 @@
     "exit": "Ctrl+F11"
   },
   "game": "dota2",
-  "top": 4,
+  "top": 3,
   "gamePort": 53570,
   "winRatesFrom": "2026-12-23",
   "note": "nr. = locul itemului după %, cel scris și în shop; % = în câte build-uri câștigătoare apare; win = win rate cu itemul, în run-uri de peste 30 de minute",

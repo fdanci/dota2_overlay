@@ -4,10 +4,10 @@ using System.Text.Json;
 namespace Dota2Overlay;
 
 /// <summary>What config.json holds: the keys, what items are made of, and the table of each hero.</summary>
-/// <param name="Top">How many items are marked in the shop.</param>
+/// <param name="Top">How many of the first items of a hero's table, of those not owned yet, are marked in the shop with their parts.</param>
 /// <param name="GamePort">Where the game sends what it knows of the player, on this computer.</param>
 /// <param name="WinRatesFrom">The day of the figures.</param>
-internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IReadOnlyList<Recipe> Recipes, IReadOnlyList<Hero> Heroes, int Top = 4,
+internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IReadOnlyList<Recipe> Recipes, IReadOnlyList<Hero> Heroes, int Top = 3,
     int GamePort = 53570, string? WinRatesFrom = null)
 {
     private static readonly JsonSerializerOptions _json = new()

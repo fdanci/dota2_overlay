@@ -113,12 +113,17 @@ internal static class ShopMatcher
 
         var places = Places(hero);
 
+        // Only the first items of the table count, of those that the hero does not have yet: with the first one bought, the
+        // next one takes its turn. The number of each stays its place in the table.
+        var first = wanted.OrderBy(item => places.GetValueOrDefault(item, all.Count)).Take(top).ToList();
+        var firstItems = items.Where(item => first.Contains(item.Name)).ToList();
+
         // A part that goes into more items is for the best of them, and of the ways to it, for the shortest.
-        var uses = PartFinder.Uses(wanted, recipes, part => owned.Contains(Letters(part)))
+        var uses = PartFinder.Uses(first, recipes, part => owned.Contains(Letters(part)))
             .OrderBy(use => places.GetValueOrDefault(use.Target.Item, all.Count))
             .ThenBy(use => use.Steps.Count)
             .ToList();
-        var choices = Choices(texts, items, uses, hero, gold).ToList();
+        var choices = Choices(texts, firstItems, uses, hero, gold).ToList();
 
         // What can be paid for comes first. Of that, what is for the item with the best place, then what needs the fewest steps.
         var best = choices
@@ -127,23 +132,13 @@ internal static class ShopMatcher
             .ThenBy(choice => places.GetValueOrDefault(choice.Target, all.Count))
             .ThenBy(choice => choice.Use?.Steps.Count ?? 0)
             .DistinctBy(choice => choice.Name)
-            .Take(top)
             .Select(choice => choice with { Mark = choice.Mark with { Rank = places.GetValueOrDefault(choice.Target, all.Count) } })
             .ToList();
         var others = offers.Select(offer => offer.Offer).Where(offer => offer.IsGood == false || offer.Section.StartsWith(Augments, StringComparison.Ordinal));
         return new ShopView(
             true,
             [.. best.Select(choice => ToOffer(choice, uses, top, gold)), .. others.Distinct()],
-            [
-                .. best.Select(choice => choice.Mark),
-                .. choices
-                    .Where(choice => choice.Mark.Verdict == Verdict.Avoid || choice.IsAlways)
-                    .Select(choice => choice.Mark.Verdict == Verdict.Take
-                        ? choice.Mark with { Rank = places.GetValueOrDefault(choice.Target, all.Count) }
-                        : choice.Mark)
-                    .Where(mark => best.All(choice => choice.Mark.Center != mark.Center)),
-                .. AugmentMarks(texts, offers),
-            ],
+            [.. best.Select(choice => choice.Mark), .. AugmentMarks(texts, offers)],
             gold,
             player is not null,
 
@@ -221,10 +216,9 @@ internal static class ShopMatcher
     public static string Join(params string[] texts) => string.Join(" · ", texts.Where(text => text.Length > 0));
 
     /// <summary>Something in the shop that is in the table, or that goes into something in it.</summary>
-    /// <param name="IsAlways">The item of a column, or one offered for a limited time: marked also when it is not among the best.</param>
     /// <param name="Price">What is paid for it now, when it could be read.</param>
     /// <param name="PricePlace">Where its price is written, if it is known where.</param>
-    private sealed record Choice(Mark Mark, string Name, string Tag, string Detail, Use? Use, bool IsAlways = false, int? Price = null,
+    private sealed record Choice(Mark Mark, string Name, string Tag, string Detail, Use? Use, int? Price = null,
         Rect? PricePlace = null)
     {
         /// <summary>With what it costs, and whether the gold is enough for it. What is not known does not count against it.</summary>
@@ -259,12 +253,11 @@ internal static class ShopMatcher
                     && Math.Abs(Middle(text).X - Middle(column).X) < 250
                     && text.Place.Top > column.Place.Bottom)
                 .MinBy(text => text.Place.Top);
-            // The item of a column always has its verdict, as the limited offer has.
-            var head = Middle(column) + new Vector(-168, 156);
-            var whole = (OfItem(column, items, uses, hero, head)
-                ?? new Choice(new Mark(Verdict.NotInTable, head, null, hero.WinRateOf(column.Text)), column.Text, "", "", null))
-                .Priced(Number(total?.Text ?? ""), gold) with { IsAlways = true };
-            yield return whole;
+            var whole = OfItem(column, items, uses, hero, Middle(column) + new Vector(-168, 156))?.Priced(Number(total?.Text ?? ""), gold);
+            if (whole is not null)
+            {
+                yield return whole;
+            }
 
             foreach (var part in texts.Where(text => IsName(text)
                 && text.Place.Top > column.Place.Bottom + 200
@@ -276,7 +269,7 @@ internal static class ShopMatcher
                 // for all of them.
                 var through = UseOf(part, uses, column);
                 var use = UseOf(part, uses) is { } best && best.Target.Item != through?.Target.Item ? best : through;
-                if (use is not null && (use.Steps[^1] != whole.Target || !whole.Mark.CanBuy))
+                if (use is not null && (use.Steps[^1] != whole?.Target || whole?.Mark.CanBuy == false))
                 {
                     // At the right of the price, and over the edge into the free space between the columns.
                     var place = new Rect(part.Place.Left - 20, part.Place.Bottom - 10, 320, 58);
@@ -300,14 +293,17 @@ internal static class ShopMatcher
         {
             // At the left of the price. With a picture it is wider, and goes over the edge.
             var center = new Point(Middle(limited).X - 190, Middle(item).Y + 96);
-            var choice = OfItem(item, items, uses, hero, center)
-                ?? new Choice(new Mark(Verdict.NotInTable, center, null, hero.WinRateOf(item.Text)), item.Text, "", "", null);
+            if (OfItem(item, items, uses, hero, center) is not { } choice)
+            {
+                continue;
+            }
+
             var price = Price(texts, text => text != item
                 && text.Place.Top > item.Place.Bottom + 20
                 && text.Place.Top < item.Place.Bottom + 110
                 && Math.Abs(Middle(text).X - Middle(limited).X) < 300);
             var moved = choice with { Mark = choice.Mark with { Center = choice.Mark.Icon is null ? center : center - new Vector(19, 0) } };
-            yield return moved.Priced(price, gold) with { IsAlways = true };
+            yield return moved.Priced(price, gold);
         }
     }
 

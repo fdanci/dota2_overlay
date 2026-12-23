@@ -48,24 +48,24 @@ cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calcula
 
 - Jocul trebuie să fie în engleză, iar Windows să aibă instalată limba engleză.
 
-În shop sunt marcate doar cele mai bune 4 iteme de cumpărat atunci. Numărul de pe etichetă e locul itemului între toate
-itemele și antichitățile din tabela eroului, nu doar între cele oferite, și e scris și în tabelă, în fața numelui. Locul
-urmează tabela: întâi după procentul din ea (în câte build-uri câștigătoare apare itemul), cu itemele și antichitățile la
-un loc, apoi cele fără procent („Târziu” sau doar în linia „Ordine”), cum sunt scrise. Win rate-ul nu schimbă locul, e doar
-scris sub verdict. 1 e primul item al eroului, iar într-un shop pot apărea, de exemplu, doar 5, 6 și 9. La o componentă e locul itemului mare în care intră. Dacă intră în
-mai multe, eticheta e pentru cel mai bun dintre ele, chiar dacă nu e cel din capul coloanei; celelalte sunt scrise în panou.
+În shop sunt marcate doar două lucruri: augmentele și ce ține de primele 3 iteme din tabela eroului, adică itemele
+acelea și componentele lor. Restul shop-ului rămâne fără etichete. Dacă jocul trimite inventarul, un item pe care îl ai deja
+iese din cele 3 și îi ia locul următorul din tabelă. Câte iteme contează se schimbă din `config.json`, la `top`.
+
+Numărul de pe etichetă e locul itemului între toate itemele și antichitățile din tabela eroului și e scris și în tabelă, în
+fața numelui. Locul urmează tabela: întâi după procentul din ea (în câte build-uri câștigătoare apare itemul), cu itemele și
+antichitățile la un loc, apoi cele fără procent („Târziu” sau doar în linia „Ordine”), cum sunt scrise. Win rate-ul nu
+schimbă locul, e doar scris sub verdict. La o componentă e locul itemului mare în care intră. Dacă intră în mai multe dintre
+primele 3, eticheta e pentru cel mai bun dintre ele, chiar dacă nu e cel din capul coloanei.
 
 | Etichetă | Ce înseamnă |
 |---|---|
-| **3** DA, verde | itemul e în tabela eroului, al treilea ca procent |
-| **6** → Scepter, verde | componenta intră în Aghanim's Scepter, care e al șaselea |
+| **2** DA, verde | itemul e al doilea în tabela eroului |
+| **3** → Scepter, verde | componenta intră în Aghanim's Scepter, care e al treilea |
 | ✓ DA, verde, fără număr | augment cu efectul din tabelă |
-| ✕ NU, gri | itemul din capul coloanei nu e în tabelă și nu intră în niciun item din ea |
 
-La itemul din capul fiecărei coloane, la Augments și la Limited Time Offer e mereu un verdict, chiar dacă nu intră în top:
-locul lui, POATE sau NU. Un „NU” gri înseamnă doar că itemul nu e în tabela eroului; win rate-ul de sub el arată cât de bine
-merge totuși. Componentele rămân fără etichetă când nu sunt în top. Topul se face doar din itemele eroului și din componentele lor, în ordinea locului. La
-același loc, întâi ce are nevoie de mai puțini pași. Câte se arată se schimbă din `config.json`, la `top`.
+La Augments e mereu un verdict: DA, POATE sau NU. Un augment prins sub o componentă are etichetă doar când e bun. La
+același loc, în panou e întâi ce are nevoie de mai puțini pași.
 
 Verdictul unui item e lângă poza lui, în capul coloanei, și ține loc și pentru componentele lui. O componentă din altă
 coloană are eticheta ei, lângă preț, când intră într-un item din tabelă, direct sau prin alt item. De exemplu, Buckler intră
