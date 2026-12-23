@@ -29,8 +29,9 @@ internal enum Verdict
 /// <param name="Rank">From 1, the best of what can be bought now.</param>
 /// <param name="Icon">The picture of that item, as the game calls it.</param>
 /// <param name="CanBuy">False when it is known that the gold is not enough for it.</param>
+/// <param name="Cost">What a reward takes from the hero, when it is something that the hero needs.</param>
 internal sealed record Mark(Verdict Verdict, Point Center, string? Into = null, int? WinRate = null, int? Rank = null, string? Icon = null,
-    bool CanBuy = true);
+    bool CanBuy = true, string? Cost = null);
 
 /// <param name="IsOpen">Whether the shop, or a choice between rewards, is on the screen.</param>
 /// <param name="Gold">What the player has, when it is known.</param>
@@ -60,6 +61,8 @@ internal static class ShopMatcher
 
     /// <summary>The names of the parts that are owned are at about 105, and the others from 215 up, also when there is no gold for them.</summary>
     private const int OwnedBrightness = 160;
+
+    private const string Lose = "LOSE";
 
     private static readonly string[] _rarities = ["COMMON", "UNCOMMON", "RARE", "MYTHICAL", "LEGENDARY", "ANCIENT", "IMMORTAL", "ELDRITCH"];
 
@@ -95,7 +98,7 @@ internal static class ShopMatcher
         var offers = found.Select(name => (name.Text, Offer: ToOffer(name.Match, name.Text, texts, isShop, hero))).ToList();
         if (!isShop)
         {
-            var cards = Cards(texts, offers, names);
+            var cards = Cards(texts, offers, names, hero);
             return cards.Count == 0
                 ? new ShopView(true, [.. offers.Select(offer => offer.Offer).Distinct()], [])
                 : new ShopView(true, [.. cards.Select(card => card.Offer).OfType<Offer>()], [.. cards.Select(card => card.Mark)]);
@@ -331,12 +334,14 @@ internal static class ShopMatcher
 
     /// <summary>
     /// The rewards, from the best to the worst, with the marks at the left of their pictures. All the names are on a line, and
-    /// only one of them can be taken. There are no win rates for them, so that the order is the one of the table.
+    /// only one of them can be taken. There are no win rates for them, so that the order is the one of the table: first those
+    /// with a green tag, and among those of a kind, first the ones that take nothing that the hero needs.
     /// </summary>
     private static IReadOnlyList<(Mark Mark, Offer? Offer)> Cards(
         IReadOnlyList<ScreenText> texts,
         List<(ScreenText Text, Offer Offer)> offers,
-        List<(string Section, string[] Row, string Name)> names)
+        List<(string Section, string[] Row, string Name)> names,
+        Hero hero)
     {
         var line = offers.Select(offer => offer.Text).Concat(texts.Where(text => IsAugment(Letters(text.Text)))).FirstOrDefault();
         if (line is null)
@@ -353,7 +358,12 @@ internal static class ShopMatcher
             var offer = letters.EndsWith(AnySouvenir, StringComparison.Ordinal)
                 ? new Offer(Augments, $"{Capital(letters[..^AnySouvenir.Length])}Souvenir Augment", "pentru un suvenir la întâmplare", "", null)
                 : offers.FirstOrDefault(offer => offer.Text == card).Offer;
-            cards.Add((new Mark(Of(offer), Middle(card) + new Vector(-190, -130)), offer));
+            var cost = CostOf(card, texts);
+            var hurts = cost is not null && (hero.Hurts ?? []).Any(word => Letters(cost).Contains(Letters(word), StringComparison.Ordinal));
+            var paid = cost is null ? "" : hurts ? $"pierzi {cost}, de care eroul are nevoie" : $"pierzi {cost}";
+            cards.Add((
+                new Mark(Of(offer), Middle(card) + new Vector(-190, -130), Cost: hurts ? $"−{cost}" : null),
+                offer is null ? null : offer with { Detail = Join(offer.Detail, paid) }));
         }
 
         // What is not in the table, or should not be taken, has no place.
@@ -362,6 +372,8 @@ internal static class ShopMatcher
         [
             .. cards
                 .OrderBy(card => card.Mark.Verdict)
+                .ThenBy(card => card.Offer?.Tag.StartsWith('+') != true)
+                .ThenBy(card => card.Mark.Cost is not null)
                 .ThenBy(card => names.FindIndex(name => name.Name == card.Offer?.Name) is var index and >= 0 ? index : int.MaxValue)
                 .Select(card => card.Mark.Verdict is Verdict.Take or Verdict.Maybe && ++place > 0
                     ? (card.Mark with { Rank = place }, card.Offer! with { Section = "Recompense", Name = $"{place}. {card.Offer.Name}" })
@@ -397,6 +409,30 @@ internal static class ShopMatcher
         { IsGood: false } => Verdict.Avoid,
         _ => Verdict.Maybe,
     };
+
+    /// <summary>
+    /// What a reward takes is written under its card, as in "LOSE 6 STRENGTH." or in "ALL STATS: -2".
+    /// </summary>
+    /// <returns>As in "6 strength" and in "2 all stats".</returns>
+    private static string? CostOf(ScreenText card, IReadOnlyList<ScreenText> texts)
+    {
+        var cost = texts
+            .Where(text => text.Place.Top > card.Place.Top + 400
+                && text.Place.Top < card.Place.Top + 760
+                && Math.Abs(Middle(text).X - Middle(card).X) < 300
+                && (Letters(text.Text).StartsWith(Lose, StringComparison.Ordinal) || (text.Text.Contains(':') && text.Text.Contains('-'))))
+            .OrderBy(text => Math.Abs(Middle(text).X - Middle(card).X))
+            .FirstOrDefault();
+        if (cost is null)
+        {
+            return null;
+        }
+
+        var words = cost.Text.Trim().TrimEnd('.');
+        return words.Split(':') is [var name, var value]
+            ? $"{value.Trim().TrimStart('-')} {name.Trim()}".ToLowerInvariant()
+            : words[(words.IndexOf(' ') + 1)..].ToLowerInvariant();
+    }
 
     private static Point Middle(ScreenText text) => new(text.Place.X + (text.Place.Width / 2), text.Place.Y + (text.Place.Height / 2));
 

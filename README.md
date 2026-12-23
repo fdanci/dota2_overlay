@@ -69,6 +69,9 @@ deja nu intră în top. Lângă numele itemului mare e și iconița lui. Dacă f
 La recompense, unde se alege una singură, fiecare are verdictul ei: DA, POATE (depinde de suvenirurile tale) sau NU (gri: nu
 e în tabelă, roșu: de evitat). Cele cu DA sau POATE au și locul lor, de la cea mai bună în jos: întâi cele cu DA, în ordinea
 din tabela eroului. Nu ține cont de ce pierzi când o iei și nici de cât de târziu e în run.
+Sub fiecare recompensă jocul scrie ce pierzi dacă o iei, de exemplu „Lose 6 Strength”. Panoul arată asta la fiecare. Dacă e
+ceva de care eroul are nevoie (lista `hurts` din `config.json`, aleasă după atributul și felul eroului), e scris și pe etichetă,
+iar recompensa trece după cele de același nivel care nu costă așa ceva. Ce suveniruri ai deja, overlay-ul nu știe.
 
 Sub verdict e win rate-ul eroului cu itemul acela sau, la o componentă, cu itemul mare în care intră. E din run-uri de peste
 30 de minute, deci se compară cu media eroului din capul panoului, nu cu 50%. Itemele scumpe par mai bune decât sunt, pentru
@@ -131,6 +134,7 @@ Eroii, tabelele și tastele sunt în `config.json`. După o schimbare, se ruleaz
 Un rând e `["nume", "etichetă", "detaliu"]`, iar o etichetă care începe cu `+` e verde și una cu `-` e roșie.
 Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Unicycle"` caută oricare dintre cele două.
 `inGame` spune cum scrie jocul numele unui erou, dacă diferă de `name`.
+`hurts` spune ce nu vrea eroul să piardă, cum scrie jocul sub o recompensă: `["Strength", "All stats"]`.
 La augmente, al cincilea spune ce efect e cel bun, cu numele întreg, cum îl scrie jocul: `"Width|Stun duration"`. Un augment al
 aceleiași abilități cu alt efect, de exemplu `Damage` sau `Cooldown`, nu primește „DA”, iar panoul scrie care e efectul bun.
 

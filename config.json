@@ -88,6 +88,7 @@
       "name": "Legion",
       "inGame": "Legion Commander",
       "hotkey": "Ctrl+F1",
+      "hurts": ["Strength", "All stats", "Base attack damage", "Attack speed"],
       "skills": "Overwhelming Odds → Press the Attack / Moment of Courage",
       "average": 65,
       "winRates": {"Daedalus": 70, "Aghanim's Shard": 66, "Ristul's Devotion": 68, "Sabatons of Mordiggian": 68, "Assault Cuirass": 67, "Satanic": 69, "Watcher's Gaze": 74, "Treads of Ermacor": 69, "Aghanim's Scepter": 68, "Sange and Yasha": 70, "Butterfly": 66, "Slippers of the Abyss": 74, "Spell Prism": 78, "Arcanist's Armor": 77, "Battle Fury": 65, "Paladin Sword": 73, "Giant's Ring": 64, "Vermillion Robe": 69, "Harpoon": 70, "Moon Shard": 68, "Penta-Edged Sword": 72, "Apex": 72, "Overwhelming Blink": 69, "Octarine Core": 72, "Wind Waker": 72, "Havoc Hammer": 70, "Vindicator's Axe": 73, "Unwavering Condition": 49, "Minotaur Horn": 68, "Black King Bar": 64, "Elven Tunic": 69},
@@ -138,6 +139,7 @@
     {
       "name": "Lina",
       "hotkey": "Ctrl+F2",
+      "hurts": ["Intelligence", "All stats", "Spell amplification", "Mana"],
       "skills": "Dragon Slave → Fiery Soul → Light Strike Array",
       "average": 55,
       "winRates": {"Daedalus": 58, "Aghanim's Shard": 60, "Hydra's Breath": 56, "Mjollnir": 55, "Aghanim's Scepter": 60, "Satanic": 61, "Octarine Core": 59, "Yasha and Kaya": 59, "Moon Shard": 61, "Treads of Ermacor": 61, "Wind Waker": 61, "Spell Prism": 64, "Parasma": 66, "Butterfly": 58, "Ballista": 68, "Bloodstone": 63, "Slippers of the Abyss": 64, "Guardian Greaves": 56, "Force Boots": 63, "Timeless Relic": 67, "Wand of the Brine": 63, "Paladin Sword": 57, "Kaya and Sange": 59, "Arcane Blink": 63, "Unwavering Condition": 47, "Telescope": 58, "Sange and Yasha": 50, "Starforge": 64, "Devil's Will": 60, "Null Talisman": 47, "Khanda": 67, "Hurricane Pike": 59, "Ristul's Devotion": 60},
@@ -187,6 +189,7 @@
     {
       "name": "Kunkka",
       "hotkey": "Ctrl+F3",
+      "hurts": ["Strength", "All stats", "Spell amplification"],
       "skills": "Torrent → Tidebringer → X Marks the Spot",
       "average": 54,
       "winRates": {"Aghanim's Scepter": 58, "Daedalus": 56, "Aghanim's Shard": 53, "Ristul's Devotion": 57, "Octarine Core": 58, "Sabatons of Mordiggian": 57, "Assault Cuirass": 56, "Wind Waker": 62, "Spell Prism": 65, "Treads of Ermacor": 59, "Satanic": 57, "Shiva's Guard": 59, "Watcher's Gaze": 60, "Slippers of the Abyss": 58, "Paladin Sword": 62, "Vermillion Robe": 63, "Giant's Ring": 59, "Timeless Relic": 73, "Havoc Hammer": 58, "Apex": 62, "Overwhelming Blink": 63, "Penta-Edged Sword": 62, "Battle Fury": 53, "Harpoon": 54, "Eye of Skadi": 57, "Unwavering Condition": 45, "Minotaur Horn": 57, "Black King Bar": 58, "Arcanist's Armor": 63, "Moon Shard": 58},
@@ -237,6 +240,7 @@
     {
       "name": "Crystal Maiden",
       "hotkey": "Ctrl+F4",
+      "hurts": ["Intelligence", "All stats", "Spell amplification", "Mana"],
       "skills": "Crystal Nova → Frostbite, cu Arcane Aura la nivelul 2",
       "average": 56,
       "winRates": {"Aghanim's Shard": 58, "Aghanim's Scepter": 59, "Octarine Core": 61, "Boots of Bearing": 59, "Wind Waker": 63, "Spell Prism": 65, "Kaya and Sange": 61, "Guardian Greaves": 58, "Wand of the Brine": 67, "Shiva's Guard": 60, "Force Boots": 62, "Bloodstone": 58, "Timeless Relic": 67, "Trickster Cloak": 64, "Arcanist's Armor": 71, "Arcane Blink": 62, "Telescope": 63, "Starforge": 61, "Ristul's Devotion": 60, "Black King Bar": 65, "Unwavering Condition": 58, "Null Talisman": 52, "Devil's Will": 63, "Apex": 58},
@@ -288,6 +292,7 @@
     {
       "name": "Gyrocopter",
       "hotkey": "Ctrl+Shift+F1",
+      "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
       "skills": "Flak Cannon → Rocket Barrage → Homing Missile",
       "average": 57,
       "winRates": {"Daedalus": 61, "Hydra's Breath": 58, "Satanic": 62, "Aghanim's Shard": 59, "Aghanim's Scepter": 63, "Treads of Ermacor": 60, "Mjollnir": 59, "Butterfly": 64, "Moon Shard": 62, "Octarine Core": 63, "Ballista": 66, "Watcher's Gaze": 66, "Wind Waker": 68, "Spell Prism": 69, "Slippers of the Abyss": 63, "Monkey King Bar": 63, "Sabatons of Mordiggian": 61, "Kaya and Sange": 62, "Eye of Skadi": 65, "Sange and Yasha": 63, "Paladin Sword": 64, "Unwavering Condition": 49, "Yasha and Kaya": 61, "Swift Blink": 62, "Vindicator's Axe": 64, "Timeless Relic": 64, "Shiva's Guard": 57, "Prince's Knife": 57, "Ristul's Devotion": 58, "Wraith Band": 41, "Apex": 58, "Hurricane Pike": 63},
@@ -340,6 +345,7 @@
     {
       "name": "Hoodwink",
       "hotkey": "Ctrl+Shift+F2",
+      "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
       "skills": "Scurry / Acorn Shot → Bushwhack la final",
       "average": 58,
       "winRates": {"Daedalus": 62, "Hydra's Breath": 61, "Mjollnir": 61, "Treads of Ermacor": 64, "Watcher's Gaze": 64, "Butterfly": 60, "Ballista": 70, "Aghanim's Shard": 60, "Wind Waker": 61, "Yasha and Kaya": 63, "Octarine Core": 57, "Aghanim's Scepter": 55, "Spell Prism": 64, "Moon Shard": 66, "Guardian Greaves": 54, "Ristul's Devotion": 62, "Swift Blink": 68, "Prince's Knife": 61, "Unwavering Condition": 50, "Force Boots": 65, "Wraith Band": 49, "Apex": 70},
@@ -391,6 +397,7 @@
     {
       "name": "Dark Seer",
       "hotkey": "Ctrl+Shift+F3",
+      "hurts": ["Intelligence", "All stats", "Spell amplification", "Mana"],
       "skills": "Ion Shell → Surge → Vacuum",
       "average": 57,
       "winRates": {"Aghanim's Shard": 61, "Aghanim's Scepter": 59, "Ristul's Devotion": 61, "Octarine Core": 61, "Wind Waker": 63, "Guardian Greaves": 57, "Boots of Bearing": 60, "Kaya and Sange": 60, "Shiva's Guard": 58, "Arcanist's Armor": 69, "Spell Prism": 64, "Assault Cuirass": 65, "Bloodstone": 57, "Treads of Ermacor": 59, "Wand of the Brine": 63, "Timeless Relic": 73, "Giant's Ring": 65, "Trickster Cloak": 68, "Force Boots": 62, "Havoc Hammer": 63, "Arcane Blink": 62, "Starforge": 68, "Paladin Sword": 61, "Vermillion Robe": 64, "Minotaur Horn": 58, "Unwavering Condition": 44, "Apex": 66, "Overwhelming Blink": 55},
@@ -444,6 +451,7 @@
     {
       "name": "Timbersaw",
       "hotkey": "Ctrl+Shift+F4",
+      "hurts": ["Strength", "All stats", "Spell amplification", "Mana"],
       "skills": "Timber Chain primul; cei mai mulți: Whirling Death → Reactive Armor",
       "average": 57,
       "winRates": {"Aghanim's Shard": 57, "Guardian Greaves": 58, "Kaya and Sange": 62, "Octarine Core": 60, "Aghanim's Scepter": 58, "Wind Waker": 65, "Shiva's Guard": 58, "Bloodstone": 61, "Arcanist's Armor": 70, "Spell Prism": 64, "Vermillion Robe": 66, "Assault Cuirass": 59, "Timeless Relic": 68, "Ristul's Devotion": 60, "Giant's Ring": 59, "Force Boots": 70, "Apex": 60, "Havoc Hammer": 61, "Overwhelming Blink": 59, "Starforge": 60, "Arcane Blink": 66, "Unwavering Condition": 39, "Trickster Cloak": 68, "Paladin Sword": 55, "Minotaur Horn": 57, "Boots of Bearing": 66},

@@ -55,7 +55,8 @@ internal sealed class MarksWindow : Window
 
     private static double WidthOf(Mark mark) => MarkWidth + (mark.Icon is null ? 0 : IconWidth);
 
-    private static double HeightOf(Mark mark) => (mark.Into is null ? MarkHeight : PartHeight) + (mark.WinRate is null ? 0 : WinRateHeight);
+    private static double HeightOf(Mark mark) =>
+        (mark.Into is null ? MarkHeight : PartHeight) + (mark.WinRate is null && mark.Cost is null ? 0 : WinRateHeight);
 
     public static Canvas Draw(IReadOnlyList<Mark> marks, IReadOnlyDictionary<string, BitmapSource> icons)
     {
@@ -72,13 +73,17 @@ internal sealed class MarksWindow : Window
             var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             lines.Children.Add(Line(mark.Into is null ? text : $"→ {mark.Into}", (mark.Into, mark.WinRate) switch
             {
-                (null, null) => 23,
+                (null, null) => mark.Cost is null ? 23 : 21,
                 (null, _) => 21,
                 _ => 17,
             }));
             if (mark.WinRate is not null)
             {
                 lines.Children.Add(Line(ShopMatcher.Wins(mark.WinRate), 17));
+            }
+            else if (mark.Cost is not null)
+            {
+                lines.Children.Add(Line(mark.Cost, 17));
             }
 
             var box = new Border
