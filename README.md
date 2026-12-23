@@ -48,17 +48,19 @@ cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calcula
 
 - Jocul trebuie să fie în engleză, iar Windows să aibă instalată limba engleză.
 
-În shop sunt marcate doar cele mai bune 4 iteme de cumpărat atunci, cu locul lor de la 1 la 4:
+În shop sunt marcate doar cele mai bune 4 iteme de cumpărat atunci. Numărul de pe etichetă e locul itemului între toate
+itemele și antichitățile din tabela eroului, după win rate, nu doar între cele oferite: 1 e cel mai bun item al eroului, iar
+într-un shop pot apărea, de exemplu, doar 5, 6 și 9. La o componentă e locul itemului mare în care intră.
 
 | Etichetă | Ce înseamnă |
 |---|---|
-| **1** DA, verde | itemul e în tabela eroului |
-| **1** → Scepter, verde | componenta intră în Aghanim's Scepter, care e în tabela eroului |
+| **3** DA, verde | itemul e în tabela eroului, al treilea ca win rate |
+| **6** → Scepter, verde | componenta intră în Aghanim's Scepter, care e al șaselea |
 | ✓ DA, verde, fără număr | augment cu efectul din tabelă |
 
 La Augments și la Limited Time Offer e mereu un verdict, chiar dacă nu intră în top: DA, POATE sau NU. Restul rămân fără
 etichetă. Topul se face doar din itemele eroului și din componentele lor, după win rate. La
-egalitate, întâi ce are nevoie de mai puțini pași, apoi ordinea din tabelă. Nu ține cont de aur. Câte se arată se schimbă
+egalitate, întâi ce are nevoie de mai puțini pași, apoi ordinea din tabelă. Câte se arată se schimbă
 din `config.json`, la `top`.
 
 Verdictul unui item e lângă poza lui, în capul coloanei, și ține loc și pentru componentele lui. O componentă din altă
@@ -67,8 +69,8 @@ coloană are eticheta ei, lângă preț, când intră într-un item din tabelă,
 deja nu intră în top. Lângă numele itemului mare e și iconița lui. Dacă fișierele jocului nu se pot citi, rămâne doar textul.
 
 La recompense, unde se alege una singură, fiecare are verdictul ei: DA, POATE (depinde de suvenirurile tale) sau NU (gri: nu
-e în tabelă, roșu: de evitat). Cele cu DA sau POATE au și locul lor, de la cea mai bună în jos: întâi cele cu DA, în ordinea
-din tabela eroului. Nu ține cont de cât de târziu e în run.
+e în tabelă, roșu: de evitat). Un suvenir cu DA are și locul lui: al câtelea e între suvenirurile bune din tabela eroului, nu
+între cele trei oferite. Nu ține cont de cât de târziu e în run.
 Sub fiecare recompensă jocul scrie ce pierzi dacă o iei, de exemplu „Lose 6 Strength”. Panoul arată asta la fiecare. Dacă e
 ceva de care eroul are nevoie (lista `hurts` din `config.json`, aleasă după atributul și felul eroului), e scris și pe etichetă,
 iar recompensa trece după cele de același nivel care nu costă așa ceva. Ce suveniruri ai deja, overlay-ul nu știe.

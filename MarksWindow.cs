@@ -122,7 +122,7 @@ internal sealed class MarksWindow : Window
                 {
                     Text = $"{mark.Rank}",
                     FontFamily = new FontFamily("Segoe UI"),
-                    FontSize = 26,
+                    FontSize = mark.Rank < 10 ? 26 : 19,
                     FontWeight = FontWeights.Black,
                     Foreground = new SolidColorBrush(Color.Multiply(color, 0.6f) with { A = 0xFF }),
                     HorizontalAlignment = HorizontalAlignment.Center,

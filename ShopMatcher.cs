@@ -26,7 +26,7 @@ internal enum Verdict
 /// <summary>What is written over the game next to something that it offers, around a point measured as for <see cref="ScreenText"/>.</summary>
 /// <param name="Into">The item of the table that this is a part of, when that is why to take it.</param>
 /// <param name="WinRate">With the item, or with the one that this is a part of, when it is known.</param>
-/// <param name="Rank">From 1, the best of what can be bought now.</param>
+/// <param name="Rank">From 1, the place among all that the table of the hero has of its kind, and not only among what is offered now.</param>
 /// <param name="Icon">The picture of that item, as the game calls it.</param>
 /// <param name="CanBuy">False when it is known that the gold is not enough for it.</param>
 /// <param name="Cost">What a reward takes from the hero, when it is something that the hero needs.</param>
@@ -107,8 +107,16 @@ internal static class ShopMatcher
         // The shop itself shows the gold, and it is the one that takes it.
         var owned = (player?.Owned ?? (IEnumerable<string>)[]).Select(Letters).ToHashSet();
         var gold = GoldOnScreen(texts) ?? player?.Gold;
+        var all = names.Where(name => name.Section is not (Augments or Souvenirs)).Select(name => name.Name).Distinct().ToList();
         var items = names.Where(name => name.Section is not (Augments or Souvenirs) && !owned.Contains(Letters(name.Name))).ToList();
         var wanted = items.Select(item => item.Name).Distinct().ToList();
+
+        // The place of an item is the same in every shop: the one among all the items of the hero, the best first.
+        var places = all
+            .OrderByDescending(item => hero.WinRateOf(item) ?? 0)
+            .ThenBy(all.IndexOf)
+            .Select((item, place) => (item, place))
+            .ToDictionary(item => item.item, item => item.place + 1);
         var uses = PartFinder.Uses(wanted, recipes, part => owned.Contains(Letters(part)));
         var choices = Choices(texts, items, uses, hero, gold).ToList();
 
@@ -121,7 +129,7 @@ internal static class ShopMatcher
             .ThenBy(choice => wanted.IndexOf(choice.Target))
             .DistinctBy(choice => choice.Name)
             .Take(top)
-            .Select((choice, place) => choice with { Mark = choice.Mark with { Rank = place + 1 } })
+            .Select(choice => choice with { Mark = choice.Mark with { Rank = places.GetValueOrDefault(choice.Target, all.Count) } })
             .ToList();
         var others = offers.Select(offer => offer.Offer).Where(offer => offer.IsGood == false || offer.Section.StartsWith(Augments, StringComparison.Ordinal));
         return new ShopView(
@@ -366,19 +374,25 @@ internal static class ShopMatcher
                 offer is null ? null : offer with { Detail = Join(offer.Detail, paid) }));
         }
 
+        // The place of a souvenir is the one of its row among the good rows of the table, whatever else is offered with it.
         // What is not in the table, or should not be taken, has no place.
-        var place = 0;
+        var rows = names.Where(name => name.Section == Souvenirs && !name.Row[1].StartsWith('-')).Select(name => name.Row).Distinct().ToList();
         return
         [
             .. cards
                 .OrderBy(card => card.Mark.Verdict)
                 .ThenBy(card => card.Offer?.Tag.StartsWith('+') != true)
                 .ThenBy(card => card.Mark.Cost is not null)
-                .ThenBy(card => names.FindIndex(name => name.Name == card.Offer?.Name) is var index and >= 0 ? index : int.MaxValue)
-                .Select(card => card.Mark.Verdict is Verdict.Take or Verdict.Maybe && ++place > 0
-                    ? (card.Mark with { Rank = place }, card.Offer! with { Section = "Recompense", Name = $"{place}. {card.Offer.Name}" })
+                .ThenBy(card => PlaceOf(card.Offer))
+                .Select(card => card.Mark.Verdict is Verdict.Take or Verdict.Maybe
+                    ? PlaceOf(card.Offer) is var place and < int.MaxValue
+                        ? (card.Mark with { Rank = place }, card.Offer! with { Section = "Recompense", Name = $"{place}. {card.Offer.Name}" })
+                        : (card.Mark, card.Offer! with { Section = "Recompense" })
                     : card),
         ];
+
+        int PlaceOf(Offer? offer) =>
+            rows.IndexOf(names.FirstOrDefault(name => name.Section == Souvenirs && name.Name == offer?.Name).Row) is var index and >= 0 ? index + 1 : int.MaxValue;
     }
 
     /// <summary>Null when it is neither in the table, nor a part of something in it.</summary>
