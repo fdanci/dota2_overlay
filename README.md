@@ -1,7 +1,7 @@
 # dota2_overlay
 
 Un overlay pentru modul Midway of Madness din Dota 2: arată peste joc suvenirurile, augmentele, itemele și antichitățile
-pentru nouă eroi: Legion Commander, Lina, Kunkka, Crystal Maiden, Gyrocopter, Hoodwink, Dark Seer, Timbersaw și Venomancer. Când se deschide shop-ul sau o alegere de recompensă, arată doar ce e în ofertă
+pentru toți cei 31 de eroi ai evenimentului. Când se deschide shop-ul sau o alegere de recompensă, arată doar ce e în ofertă
 și are eroul în tabelă. În luptă nu se vede nimic.
 
 E o fereastră Windows obișnuită, transparentă, prin care trec clickurile. Nu citește memoria jocului și nu modifică nimic în el.
@@ -24,7 +24,7 @@ dotnet publish -c Release -o app
 |---|---|
 | `Ctrl+F1` / `Ctrl+F2` / `Ctrl+F3` / `Ctrl+F4` | Legion / Lina / Kunkka / Crystal Maiden: arată tabela eroului sau, în shop, schimbă panoul |
 | `Ctrl+Shift+F1` / `F2` / `F3` / `F4` / `F5` | Gyrocopter / Hoodwink / Dark Seer / Timbersaw / Venomancer, la fel |
-| `Ctrl+F10` / `Ctrl+Shift+F10` | eroul următor / eroul dinainte, pentru eroii care nu au tasta lor |
+| `Ctrl+F10` / `Ctrl+Shift+F10` | eroul următor / eroul dinainte: ceilalți 22 de eroi nu au tasta lor |
 | `Ctrl+F6` | arată sau ascunde tabela întreagă |
 | `Ctrl+F7` | mută în stânga sau în dreapta |
 | `Ctrl+F8` | schimbă mărimea |
@@ -141,6 +141,8 @@ Eroii, tabelele și tastele sunt în `config.json`. După o schimbare, se ruleaz
 Un rând e `["nume", "etichetă", "detaliu"]`, iar o etichetă care începe cu `+` e verde și una cu `-` e roșie.
 Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Unicycle"` caută oricare dintre cele două.
 `inGame` spune cum scrie jocul numele unui erou, dacă diferă de `name`.
+
+`hotkey` poate lipsi: eroul e atunci ales singur, după bara de jos, sau cu tastele `next` și `previous`.
 `idea` e descrierea scurtă a build-ului, scrisă în capul tabelei: ce abilitate spamezi și ce urmărește build-ul.
 `hurts` spune ce nu vrea eroul să piardă, cum scrie jocul sub o recompensă: `["Strength", "All stats"]`.
 La augmente, al cincilea spune ce efect e cel bun, cu numele întreg, cum îl scrie jocul: `"Width|Stun duration"`. Un augment al
@@ -186,3 +188,13 @@ De pe site-uri făcute de fani, citite în 20–22 decembrie 2026, nu de la Valv
 Procentul de lângă un item arată în câte build-uri câștigătoare apare, nu șansa de câștig.
 Numele itemelor, rețetele antichităților și numele și valorile efectelor de la augmente sunt verificate cu fișierele modului
 din jocul instalat (`game\dota_addons\dark_carnival`), unde diferă de site-uri.
+
+Tabelele celor 22 de eroi adăugați pe 27 decembrie 2026 sunt făcute după aceeași regulă pentru toți, din aceleași site-uri:
+
+- suvenirurile: cele mai bune la start și mai târziu de pe dotacounterpick, plus cele mai folosite de pe midwaybuilds;
+- augmentele: abilitățile care fac cel puțin 10% din damage-ul eroului sunt „Devreme”, apoi cele pe care jucătorii au cel mai
+  des augmente (shrinecodex, din replay-uri); numele și valorile efectelor sunt din fișierele jocului;
+- ordinea abilităților: cea de pe dotacounterpick unde există, altfel cea mai aleasă la fiecare nivel (shrinecodex);
+- itemele și antichitățile: cele mai folosite în build-urile câștigătoare (midwaybuilds).
+
+Descrierile în română și `idea` sunt scrise de mână după aceste date, iar `hurts` după atributul și felul eroului.
