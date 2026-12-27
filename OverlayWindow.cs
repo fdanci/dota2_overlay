@@ -44,6 +44,9 @@ internal sealed class OverlayWindow : Window
     private readonly Config _config;
     private readonly string _statePath;
     private readonly List<(string Hotkey, string Label, Action Do)> _commands;
+
+    /// <summary>How many of the commands, the first ones, are the keys of the heroes that have their own.</summary>
+    private readonly int _ownKeys;
     private readonly HashSet<string> _notRegistered = [];
     private readonly ScreenReader _reader;
     private readonly PlayedHero _played;
@@ -74,13 +77,23 @@ internal sealed class OverlayWindow : Window
         _state = _state with { Size = Math.Clamp(_state.Size, 0, _sizes.Length - 1) };
         _commands =
         [
-            .. config.Heroes.Select(hero => (hero.Hotkey, hero.Name, (Action)(() => Show(hero)))),
+            .. config.Heroes.Where(hero => hero.Hotkey is not null).Select(hero => (hero.Hotkey!, hero.Name, (Action)(() => Show(hero)))),
             (config.Hotkeys.Toggle, "arată / ascunde", Toggle),
             (config.Hotkeys.Side, "mută", () => Change(_state with { OnRight = !_state.OnRight })),
             (config.Hotkeys.Size, "mărime", () => Change(_state with { Size = (_state.Size + 1) % _sizes.Length })),
             (config.Hotkeys.Read, "citire shop", ToggleReading),
             (config.Hotkeys.Exit, "închide", Close),
         ];
+        _ownKeys = _commands.Count - 5;
+        if (config.Hotkeys.Next is { } next)
+        {
+            _commands.Add((next, "eroul următor", () => Show(After(1))));
+        }
+
+        if (config.Hotkeys.Previous is { } previous)
+        {
+            _commands.Add((previous, "eroul dinainte", () => Show(After(-1))));
+        }
 
         Title = "Dota2Overlay";
         WindowStyle = WindowStyle.None;
@@ -186,6 +199,14 @@ internal sealed class OverlayWindow : Window
     }
 
     /// <summary>While the shop is open, a hero's key changes the panel, and otherwise it brings the hero's table.</summary>
+    /// <summary>The hero that many places after the one that is shown, in the order of the file, and around its ends.</summary>
+    private Hero After(int places)
+    {
+        var heroes = _config.Heroes;
+        var at = Math.Max(0, heroes.ToList().IndexOf(Current));
+        return heroes[((at + places) % heroes.Count + heroes.Count) % heroes.Count];
+    }
+
     private void Show(Hero hero)
     {
         // What is offered was looked up for the other hero, and is read again at once.
@@ -425,16 +446,19 @@ internal sealed class OverlayWindow : Window
         Place();
     }
 
-    /// <summary>All the heroes with their keys, the one that is shown in color.</summary>
+    /// <summary>The hero that is shown, in color, and after it the other heroes that have a key, since there are too many to name them all.</summary>
     private WrapPanel Heroes(Hero shown)
     {
         var line = new WrapPanel();
-        foreach (var hero in _config.Heroes)
+        var heroes = _config.Heroes;
+        foreach (var hero in heroes.Where(hero => hero == shown).Concat(heroes.Where(hero => hero != shown && hero.Hotkey is not null)))
         {
-            var name = Text(hero.Name, hero == shown ? _title : _dim, 16, bold: hero == shown);
-            var key = Text(hero.Hotkey, KeyBrush(hero.Hotkey), 11);
-            key.VerticalAlignment = VerticalAlignment.Center;
-            key.Margin = new Thickness(0, 3, 16, 0);
+            var name = Text(hero.Name, hero == shown ? _title : _dim, hero == shown ? 16 : 11, bold: hero == shown);
+            name.VerticalAlignment = VerticalAlignment.Bottom;
+            var place = hero == shown ? $"{heroes.ToList().IndexOf(hero) + 1}/{heroes.Count} " : "";
+            var key = Text($"{place}{hero.Hotkey}", hero.Hotkey is null ? _dim : KeyBrush(hero.Hotkey), 11);
+            key.VerticalAlignment = VerticalAlignment.Bottom;
+            key.Margin = new Thickness(0, 0, hero == shown ? 14 : 10, 1);
             line.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { name, key } });
         }
 
@@ -444,7 +468,7 @@ internal sealed class OverlayWindow : Window
     private WrapPanel Keys()
     {
         var line = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
-        foreach (var (hotkey, label, _) in _commands.Skip(_config.Heroes.Count))
+        foreach (var (hotkey, label, _) in _commands.Skip(_ownKeys))
         {
             var key = Text(hotkey, KeyBrush(hotkey), 11, bold: true);
             var text = Text(_notRegistered.Contains(hotkey) ? $"{label} (tastă ocupată)" : label, _dim, 11);

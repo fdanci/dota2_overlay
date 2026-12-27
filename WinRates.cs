@@ -40,7 +40,7 @@ internal static partial class WinRates
         var date = figures.GetProperty("updated").GetString();
         foreach (var hero in heroes)
         {
-            var slug = (hero.InGame ?? hero.Name).ToLowerInvariant().Replace(' ', '-');
+            var slug = Slug().Replace((hero.InGame ?? hero.Name).ToLowerInvariant(), "-").Trim('-');
             var start = text.IndexOf($"\"name\": {JsonSerializer.Serialize(hero.Name, _plain)}", StringComparison.Ordinal);
             if (start < 0 || !figures.GetProperty("heroes").TryGetProperty(slug, out var known))
             {
@@ -65,6 +65,10 @@ internal static partial class WinRates
     }
 
     private static int Round(JsonElement rate) => (int)Math.Round(rate.GetDouble(), MidpointRounding.AwayFromZero);
+
+    /// <summary>What is between the words of a name, as in "Bex &amp; Bogg", is one line in the name of the page.</summary>
+    [GeneratedRegex("[^a-z0-9]+")]
+    private static partial Regex Slug();
 
     [GeneratedRegex("\"average\":\\s*\\d+")]
     private static partial Regex Average();

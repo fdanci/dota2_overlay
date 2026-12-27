@@ -13,12 +13,37 @@ public class ConfigTests
     {
         string[] keys =
         [
-            .. _config.Heroes.Select(hero => hero.Hotkey),
+            .. _config.Heroes.Select(hero => hero.Hotkey).OfType<string>(),
             _config.Hotkeys.Toggle, _config.Hotkeys.Side, _config.Hotkeys.Size, _config.Hotkeys.Read, _config.Hotkeys.Exit,
+            .. new[] { _config.Hotkeys.Next, _config.Hotkeys.Previous }.OfType<string>(),
         ];
 
         Assert.Equal(keys.Length, keys.Distinct().Count());
         Assert.All(keys, key => Assert.IsType<KeyGesture>(new KeyGestureConverter().ConvertFromInvariantString(key)));
+    }
+
+    [Fact]
+    public void A_hero_without_a_key_of_its_own_is_still_read_and_no_name_is_given_twice()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, """
+            { "hotkeys": { "toggle": "Ctrl+F6", "side": "Ctrl+F7", "size": "Ctrl+F8", "read": "Ctrl+F9", "exit": "Ctrl+F11" },
+              "game": "dota2", "note": "", "recipes": [],
+              "heroes": [{ "name": "Someone", "skills": "", "sections": [] }] }
+            """);
+        try
+        {
+            var config = Config.Load(path);
+
+            Assert.Null(config.Heroes[0].Hotkey);
+            Assert.Null(config.Hotkeys.Next);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+
+        Assert.Equal(_config.Heroes.Count, _config.Heroes.Select(hero => hero.Name).Distinct().Count());
     }
 
     [Fact]

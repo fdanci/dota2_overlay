@@ -40,9 +40,20 @@ public class WinRatesTests
 
     private static readonly Hero[] _heroes =
     [
-        new("Legion", "Ctrl+F1", "", [], "Legion Commander", 10, new Dictionary<string, int> { ["Daedalus"] = 11 }),
-        new("Nobody", "Ctrl+F2", "", [], null, 20, new Dictionary<string, int> { ["Satanic"] = 21 }),
+        new("Legion", "", [], InGame: "Legion Commander", Average: 10, WinRates: new Dictionary<string, int> { ["Daedalus"] = 11 }),
+        new("Nobody", "", [], Average: 20, WinRates: new Dictionary<string, int> { ["Satanic"] = 21 }),
     ];
+
+    [Fact]
+    public void The_figures_of_a_hero_with_more_than_letters_in_its_name_are_found()
+    {
+        using var figures = JsonDocument.Parse(Figures.Replace("legion-commander", "bex-bogg"));
+        Hero[] heroes = [new("Bex & Bogg", "", [], Average: 10, WinRates: new Dictionary<string, int> { ["Daedalus"] = 11 })];
+
+        var (_, report) = WinRates.Update(Text.Replace("\"Legion\"", "\"Bex & Bogg\""), heroes, figures.RootElement);
+
+        Assert.Contains("Bex & Bogg: media 10% → 65%", report);
+    }
 
     [Fact]
     public void Only_the_figures_change_and_an_item_with_few_runs_is_left_out()

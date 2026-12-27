@@ -24,6 +24,7 @@ dotnet publish -c Release -o app
 |---|---|
 | `Ctrl+F1` / `Ctrl+F2` / `Ctrl+F3` / `Ctrl+F4` | Legion / Lina / Kunkka / Crystal Maiden: arată tabela eroului sau, în shop, schimbă panoul |
 | `Ctrl+Shift+F1` / `F2` / `F3` / `F4` / `F5` | Gyrocopter / Hoodwink / Dark Seer / Timbersaw / Venomancer, la fel |
+| `Ctrl+F10` / `Ctrl+Shift+F10` | eroul următor / eroul dinainte, pentru eroii care nu au tasta lor |
 | `Ctrl+F6` | arată sau ascunde tabela întreagă |
 | `Ctrl+F7` | mută în stânga sau în dreapta |
 | `Ctrl+F8` | schimbă mărimea |

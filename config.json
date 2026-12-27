@@ -4,7 +4,9 @@
     "side": "Ctrl+F7",
     "size": "Ctrl+F8",
     "read": "Ctrl+F9",
-    "exit": "Ctrl+F11"
+    "exit": "Ctrl+F11",
+    "next": "Ctrl+F10",
+    "previous": "Ctrl+Shift+F10"
   },
   "game": "dota2",
   "top": 3,

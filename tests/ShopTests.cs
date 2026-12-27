@@ -91,7 +91,6 @@ public class ShopTests
     {
         var hero = new Hero(
             "Someone",
-            "Ctrl+F1",
             "",
             [new Section("Suveniruri", []), new Section("Augmente", []), new Section("Iteme", [["Aghanim's Scepter", "10%", ""]]), new Section("Antichități", [["Giant's Ring", "+50%", ""]])],
             WinRates: new Dictionary<string, int> { ["Aghanim's Scepter"] = 70, ["Giant's Ring"] = 50 });
