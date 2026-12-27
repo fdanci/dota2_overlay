@@ -7,8 +7,9 @@ namespace Dota2Overlay;
 /// <param name="Top">How many of the first items of a hero's table, of those not owned yet, are marked in the shop with their parts.</param>
 /// <param name="GamePort">Where the game sends what it knows of the player, on this computer.</param>
 /// <param name="WinRatesFrom">The day of the figures.</param>
+/// <param name="Consumed">The items that are used up when they are bought, so that they take no place among those the hero ends with.</param>
 internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IReadOnlyList<Recipe> Recipes, IReadOnlyList<Hero> Heroes, int Top = 3,
-    int GamePort = 53570, string? WinRatesFrom = null)
+    int GamePort = 53570, string? WinRatesFrom = null, IReadOnlyList<string>? Consumed = null)
 {
     private static readonly JsonSerializerOptions _json = new()
     {
@@ -19,6 +20,12 @@ internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IRe
 
     /// <summary>The pictures that can be needed, as the game calls the items.</summary>
     public IReadOnlySet<string> Icons => Recipes.Select(recipe => recipe.Icon).OfType<string>().ToHashSet();
+
+    /// <summary>What a hero ends with, and which augments come first.</summary>
+    public Build BuildOf(Hero hero) => Build.Of(hero, Recipes, Consumed ?? []);
+
+    /// <summary>What is known of an item besides its name, if anything: its short name and how the game calls its picture.</summary>
+    public Recipe? Known(string item) => Recipes.FirstOrDefault(recipe => recipe.Item == item);
 
     public static Config Load(string path)
     {
@@ -36,6 +43,7 @@ internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IRe
 /// <param name="Next">To the hero after the one that is shown, for the heroes that have no key of their own.</param>
 internal sealed record HotkeyNames(string Toggle, string Side, string Size, string Read, string Exit, string? Next = null, string? Previous = null);
 
+/// <summary>An item that has no parts, since it is bought whole, is here for its short name and its picture.</summary>
 /// <param name="Short">The name of the item in the little space next to one of its parts.</param>
 /// <param name="Icon">How the game calls the item in its files, to find its picture.</param>
 internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts, string? Icon = null);

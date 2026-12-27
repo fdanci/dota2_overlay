@@ -33,6 +33,20 @@ dotnet publish -c Release -o app
 
 Cât timp rulează overlay-ul, tastele acestea nu mai ajung la alte programe. O tastă ținută deja de alt program apare cu roșu.
 
+## Build-ul pe scurt
+
+Sub descrierea eroului, în capul tabelei, și în panoul din shop e scris unde duce build-ul:
+
+- **Build final**: cele 6 iteme cu care se termină run-ul, cu iconițele lor. Sunt primele locuri din tabela eroului, cu
+  itemele și antichitățile la un loc, deci cele care apar cel mai des în build-urile câștigătoare. Dintre două iteme făcute
+  unul din celălalt rămâne doar primul. Ce se consumă la cumpărare (lista `consumed` din `config.json`) nu ocupă un loc și
+  e scris dedesubt. Dacă jocul trimite inventarul, un item pe care îl ai e verde, cu bifă.
+- **Augmente, în ordine** (doar în panou, fiindcă în tabelă sunt chiar dedesubt): primele 4 augmente din tabelă, cu momentul
+  lor și cu efectul de căutat, cum îl scrie jocul.
+
+Cele 6 iteme sunt cele mai des întâlnite, nu un build verificat ca întreg: pot fi printre ele două perechi de cizme, deși
+viteza lor nu se adună.
+
 ## Alegerea eroului
 
 Overlay-ul citește numele eroului din bara de jos a jocului și trece singur pe tabela lui, dacă o are. Numele
@@ -143,6 +157,7 @@ Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Uni
 `inGame` spune cum scrie jocul numele unui erou, dacă diferă de `name`.
 
 `hotkey` poate lipsi: eroul e atunci ales singur, după bara de jos, sau cu tastele `next` și `previous`.
+La `recipes`, un item care se cumpără întreg are `parts` gol: e acolo doar pentru numele scurt și pentru iconiță.
 `idea` e descrierea scurtă a build-ului, scrisă în capul tabelei: ce abilitate spamezi și ce urmărește build-ul.
 `hurts` spune ce nu vrea eroul să piardă, cum scrie jocul sub o recompensă: `["Strength", "All stats"]`.
 La augmente, al cincilea spune ce efect e cel bun, cu numele întreg, cum îl scrie jocul: `"Width|Stun duration"`. Un augment al

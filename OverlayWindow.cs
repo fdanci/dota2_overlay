@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -23,6 +25,16 @@ internal sealed class OverlayWindow : Window
     private const double OfferWidth = 270;
     private const double OfferTopPart = 0.09;
     private const double OfferWidthPart = 0.165;
+
+    /// <summary>Of the picture of each item that the hero ends with. The game's pictures are 88 wide and 64 tall.</summary>
+    private const double FinalIconWidth = 44;
+
+    /// <summary>With the room that the longest of the short names needs under its picture.</summary>
+    private const double FinalItemWidth = 62;
+
+    /// <summary>How many of those items are next to each other in the table, and in the narrower panel.</summary>
+    private const int TableColumns = 6;
+    private const int OfferColumns = 3;
 
     /// <summary>How many readings in a row have to miss the shop before it counts as closed.</summary>
     private const int MissesToClose = 2;
@@ -243,6 +255,11 @@ internal sealed class OverlayWindow : Window
     {
         _files = await Task.Run(() => GameFiles.Load(_config.Icons));
         _marks.Icons = _files.Icons;
+        if (!_stop.IsCancellationRequested)
+        {
+            // What is shown was drawn without the pictures.
+            Draw();
+        }
     }
 
     /// <summary>Reads the screen again and again, while the game is played, also when nothing is shown.</summary>
@@ -356,6 +373,9 @@ internal sealed class OverlayWindow : Window
         }
 
         table.Children.Add(Text($"Abilități: {hero.Skills}", _dim));
+
+        // Its augments are in their own part of the table, right below.
+        table.Children.Add(InShort(hero, TableColumns, withAugments: false));
         var places = ShopMatcher.Places(hero);
         foreach (var section in hero.Sections)
         {
@@ -399,6 +419,7 @@ internal sealed class OverlayWindow : Window
             list.Children.Add(Text($"Aur: {_shop.Gold} · inventar: {(_shop.KnowsItems ? "știut din joc" : "neștiut")}", _dim, 11));
         }
 
+        list.Children.Add(InShort(Current, OfferColumns, withAugments: true));
         foreach (var section in _shop.Offers.GroupBy(offer => offer.Section))
         {
             var title = Text(section.Key, _title, 12);
@@ -424,6 +445,69 @@ internal sealed class OverlayWindow : Window
         keys.Margin = new Thickness(0, 8, 0, 0);
         list.Children.Add(keys);
         Fit(list, SystemParameters.PrimaryScreenWidth * OfferWidthPart);
+    }
+
+    /// <summary>Where the build goes: the items that the hero ends with, and the augments in the order in which to take them.</summary>
+    private StackPanel InShort(Hero hero, int columns, bool withAugments)
+    {
+        var build = _config.BuildOf(hero);
+        var owned = _game.Now(_files.Names)?.Owned ?? (IReadOnlySet<string>)new HashSet<string>();
+        var all = new StackPanel();
+        all.Children.Add(Heading("Build final", "cele mai des în build-urile câștigătoare"));
+        var items = new UniformGrid { Columns = columns, HorizontalAlignment = HorizontalAlignment.Left };
+        foreach (var item in build.Final)
+        {
+            items.Children.Add(FinalItem(item, owned.Any(has => ShopMatcher.IsSame(has, item))));
+        }
+
+        all.Children.Add(items);
+        if (build.Consumed.Count > 0)
+        {
+            all.Children.Add(Text($"+ {string.Join(", ", build.Consumed)}, care se consumă", _dim, 11));
+        }
+
+        if (!withAugments || build.Augments.Count == 0)
+        {
+            return all;
+        }
+
+        all.Children.Add(Heading("Augmente, în ordine", "cu efectul de căutat"));
+        for (var place = 0; place < build.Augments.Count; place++)
+        {
+            var augment = build.Augments[place];
+            var line = Text("", _text);
+            line.Inlines.Add(new Run($"{place + 1}. {augment.Name}") { FontWeight = FontWeights.SemiBold });
+            line.Inlines.Add(new Run($"  {ShopMatcher.Join(augment.When.ToLowerInvariant(), string.Join(", ", augment.Effects))}") { Foreground = _dim });
+            all.Children.Add(line);
+        }
+
+        return all;
+    }
+
+    private static TextBlock Heading(string title, string note)
+    {
+        var heading = Text("", _title, 13, bold: true);
+        heading.Margin = new Thickness(0, 6, 0, 1);
+        heading.Inlines.Add(new Run(title));
+        heading.Inlines.Add(new Run($"  {note}") { Foreground = _dim, FontSize = 11, FontWeight = FontWeights.Normal });
+        return heading;
+    }
+
+    /// <summary>The picture of the item over its short name, which is green with a tick once the hero has the item.</summary>
+    private StackPanel FinalItem(string item, bool isOwned)
+    {
+        var known = _config.Known(item);
+        var cell = new StackPanel { Width = FinalItemWidth, Margin = new Thickness(0, 2, 4, 2) };
+        if (known?.Icon is { } icon && _files.Icons.TryGetValue(icon, out var picture))
+        {
+            cell.Children.Add(new Image { Source = picture, Width = FinalIconWidth, HorizontalAlignment = HorizontalAlignment.Left });
+        }
+
+        var name = Text($"{(isOwned ? "✓ " : "")}{known?.Short ?? item}", isOwned ? _good : _text, 10);
+        name.Margin = new Thickness(0);
+        name.TextWrapping = TextWrapping.NoWrap;
+        cell.Children.Add(name);
+        return cell;
     }
 
     /// <summary>As large as asked for, but never so tall that it covers the minimap, nor wider than the room it has.</summary>

@@ -12,6 +12,7 @@
   "top": 3,
   "gamePort": 53570,
   "winRatesFrom": "2026-12-27",
+  "consumed": ["Aghanim's Shard", "Moon Shard"],
   "note": "nr. = locul itemului după %, cel scris și în shop; % = în câte build-uri câștigătoare apare; win = win rate cu itemul, în run-uri de peste 30 de minute",
   "recipes": [
     { "item": "Daedalus", "icon": "greater_crit", "short": "Daedalus", "parts": ["Crystalys", "Demon Edge"] },
@@ -90,6 +91,7 @@
     { "item": "Shiva's Guard", "icon": "shivas_guard", "short": "Shiva's", "parts": ["Platemail", "Splintmail", "Chasm Stone"] },
     { "item": "Parasma", "icon": "devastator", "short": "Parasma", "parts": ["Witch Blade", "Mystic Staff"] },
     { "item": "Moon Shard", "icon": "moon_shard", "short": "Moon Sh.", "parts": ["Hyperstone"] },
+    { "item": "Aghanim's Shard", "icon": "aghanims_shard", "short": "Shard", "parts": [] },
     { "item": "Sange and Yasha", "icon": "sange_and_yasha", "short": "S and Y", "parts": ["Sange", "Yasha"] },
     { "item": "Bloodthorn", "icon": "bloodthorn", "short": "Bloodth.", "parts": ["Orchid Malevolence", "Oblivion Staff"] },
     { "item": "Vermillion Robe", "icon": "vermillion_robe", "short": "Vermill.", "parts": ["Radiance", "Crimson Guard"] },

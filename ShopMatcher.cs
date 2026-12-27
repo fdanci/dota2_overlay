@@ -55,7 +55,7 @@ internal static class ShopMatcher
     /// are only where they can be taken.
     /// </summary>
     private const string Souvenirs = "Suveniruri";
-    private const string Augments = "Augmente";
+    public const string Augments = "Augmente";
     private const string Augment = "AUGMENT";
     private const string AnySouvenir = "SOUVENIRAUGMENT";
 
