@@ -170,6 +170,7 @@
             ["Keen Beacon", "Bun la start", "2 turete la fiecare 3 vrăji"],
             ["Smoldering Soul", "Bun", "Atacurile aplică Slow Burn"],
             ["Brightest Core", "Bun", "Light Strike aruncă mingi de foc"],
+            ["Aggron's Lucky Tibia", "Bun", "25% șansă ca abilitatea folosită să se reîncarce pe loc"],
             ["Gorgon's Gem", "Târziu", "Mana devine scut"]
           ]
         },
@@ -221,6 +222,7 @@
             ["Sea Legs", "Bun", "Ținta cu X face Torrente din mers"],
             ["Claddish Cutlass", "Bun", "Tidebringer are 2 încărcări"],
             ["Grand Magus Staff", "Bun", "La start și târziu"],
+            ["Nishai Totem", "Bun", "Fiecare vrajă stunează și dă damage în jur"],
             ["Old Pebble, Unicycle", "-Evită", "Slabe în general", "Old Pebble|Unicycle"]
           ]
         },
@@ -324,6 +326,7 @@
             ["Wingman's Badge", "+Esențial", "Call Down de la nivelul 1, 2 piloți cu Rocket Barrage"],
             ["Jaw of the Vile", "+Bun la start", "18% lifesteal, HP permanent din kill-uri"],
             ["Flightless Tachi", "+Foarte bun", "Atacurile aplică bleed cumulativ"],
+            ["Slyrak's Heart", "Bun", "După câteva kill-uri devii dragon: range și splash la atacuri"],
             ["Napalm Array", "Târziu", "Flak Cannon lasă dâre de foc"],
             ["Zaru'Kina Cape", "Târziu", "Viteză și evaziune la fiecare atac"],
             ["Aviator's Radio", "Bun", "Homing Missile cheamă un Call Down"],
@@ -380,6 +383,8 @@
             ["Conifer Caltrops", "Bun", "Scurry plantează copaci care trag Acorn Shot"],
             ["Bandit's Net", "Bun", "Copacii devin mine Bushwhack"],
             ["Voodoo Staff", "Bun la start", "Ultimate-ul lasă un Death Ward"],
+            ["Nightsilver Glaive", "Bun", "Atacurile sar între inamici"],
+            ["Claszureme Cloak", "Bun", "Șansă ca, lovit, să devii invulnerabil și rapid o clipă"],
             ["Flightless Tachi, Yurnero's Katana", "Târziu", "Bune pe aproape orice erou", "Flightless Tachi|Yurnero's Katana"],
             ["Gummy Vitamin, Explosive Boots", "-Evită", "Slabe în general", "Gummy Vitamin|Explosive Boots|Strygwyr's Tooth"]
           ]
@@ -431,6 +436,7 @@
             ["Pocket Mirror", "+Esențial", "Wall of Replica de la nivelul 1, iluzie la fiecare vrajă"],
             ["Keen Beacon", "Bun la start", "2 turete la fiecare 3 vrăji"],
             ["Gorgon's Gem", "Bun la start", "Mana devine scut"],
+            ["Nishai Totem", "Bun", "Fiecare vrajă stunează și dă damage în jur"],
             ["Damathryx' Belt", "Târziu", "Surge vindecă pe distanța parcursă"],
             ["Staff of the Scion", "Târziu", "Trage singur în cel mai apropiat inamic"],
             ["Frostburn Skull", "Bun", "Damage-ul magic încetinește și arde"],
@@ -488,6 +494,8 @@
             ["Keen Beacon", "+Bun la start", "2 turete la fiecare 3 vrăji"],
             ["Barbed Plate", "Bun", "Chakram de la nivelul 1, mini-chakramuri din Reactive Armor"],
             ["Warped Saw", "Bun", "Chakram de la nivelul 1 și un al doilea, curbat"],
+            ["Nishai Totem", "Bun", "Fiecare vrajă stunează și dă damage în jur"],
+            ["Veil of Avernus", "Bun", "O parte din HP devine barieră care explodează când se termină"],
             ["Grand Magus Staff, Staff of the Scion", "Târziu", "Mai bune spre finalul run-ului", "Grand Magus Staff|Staff of the Scion"],
             ["Explosive Boots, Strygwyr's Tooth", "-Evită", "Slabe în general", "Explosive Boots|Strygwyr's Tooth|Skeletal Grimoire"]
           ]
@@ -541,6 +549,7 @@
             ["Side Gunner", "Bun la start", "Un tunar care atacă odată cu tine, la 1,5 s"],
             ["Spiteblood Gland", "Bun", "Noxious Plague de la nivelul 1, +1 nivel maxim"],
             ["King's Pincer", "Bun", "Inamicii cu debuff explodează când mor"],
+            ["Frostburn Skull", "Bun", "Damage-ul magic încetinește și arde"],
             ["Nesting Urn", "Situațional", "Unește Plague Ward-urile apropiate într-unul mare"],
             ["Miasma Fang", "Situațional", "Inel de otravă când moare un inamic cu Venomous Gale"],
             ["Stormcrafter's Armor, Gorgon's Gem", "Târziu", "Mai bune spre finalul run-ului", "Stormcrafter's Armor|Gorgon's Gem"]
@@ -1332,6 +1341,7 @@
             ["Daedalus", "+91%", "Critical"],
             ["Hydra's Breath", "42%", ""],
             ["Satanic", "38%", "Lifesteal, supraviețuire"],
+            ["Desolator", "25%", ""],
             ["Mjollnir", "24%", ""],
             ["Octarine Core", "21%", ""]
           ]

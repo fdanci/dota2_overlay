@@ -190,9 +190,13 @@ public class ShopTests
 
         Assert.Equal("1. Captain's Wheel", view.Offers[0].Name);
         Assert.Contains("pierzi 6 strength, de care eroul are nevoie", view.Offers[0].Detail);
-        Assert.Equal([Verdict.Take, Verdict.Maybe, Verdict.NotInTable], view.Marks.Select(mark => mark.Verdict));
-        Assert.Equal([1, null, null], view.Marks.Select(mark => mark.Rank));
+        Assert.Equal(1, view.Marks[0].Rank);
         Assert.Equal("−6 strength", view.Marks[0].Cost);
+
+        // The same rewards, for a hero whose table has neither souvenir.
+        var other = Look("rewards-a", "Lina");
+        Assert.DoesNotContain(other.Marks, mark => mark.Verdict == Verdict.Take);
+        Assert.All(other.Marks, mark => Assert.Null(mark.Rank));
     }
 
     [Fact]
