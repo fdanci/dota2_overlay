@@ -36,7 +36,10 @@ internal static partial class GameFiles
     private const byte Dxt5 = 2;
     private const byte Bgra = 28;
 
-    /// <param name="icons">The items whose pictures are needed, as the game calls them, which is not how it shows them.</param>
+    /// <param name="icons">
+    /// The items whose pictures are needed, as the game calls them, which is not how it shows them. One of the event has its
+    /// folder before the name, as in "dark_carnival_game_mode/vermillion_robe".
+    /// </param>
     /// <returns>What could be read. Without a picture, a mark still has its text.</returns>
     public static GameData Load(IReadOnlySet<string> icons)
     {
@@ -57,17 +60,17 @@ internal static partial class GameFiles
             }
 
             var files = Find(list, (kind, folder, file) => kind == IconKind
-                ? folder == IconFolder && file.EndsWith(Ending, StringComparison.Ordinal) && icons.Contains(file[..^Ending.Length])
+                ? IconName(folder, file) is { } icon && icons.Contains(icon)
                 : kind == TextKind && folder == TextFolder && _texts.Contains(file));
-            foreach (var (kind, name, file) in files)
+            foreach (var (kind, folder, name, file) in files)
             {
                 if (kind == TextKind)
                 {
                     AddNames(file, names);
                 }
-                else if (Decode(file) is { } icon)
+                else if (IconName(folder, name) is { } icon && Decode(file) is { } picture)
                 {
-                    pictures[name[..^Ending.Length]] = icon;
+                    pictures[icon] = picture;
                 }
             }
         }
@@ -77,6 +80,20 @@ internal static partial class GameFiles
         }
 
         return new GameData(pictures, names);
+    }
+
+    /// <returns>The name of a picture of an item, with its folder when it is not with the others. None for another file.</returns>
+    internal static string? IconName(string folder, string file)
+    {
+        if (!file.EndsWith(Ending, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var name = file[..^Ending.Length];
+        return folder == IconFolder ? name
+            : folder.StartsWith(IconFolder + "/", StringComparison.Ordinal) ? $"{folder[(IconFolder.Length + 1)..]}/{name}"
+            : null;
     }
 
     private static void AddNames(ReadOnlySpan<byte> file, Dictionary<string, string> names)
@@ -113,10 +130,10 @@ internal static partial class GameFiles
     private static partial Regex LibraryPath();
 
     /// <summary>The list has the kinds of files, for each its folders, and for each folder its files, all ended by an empty name.</summary>
-    private static List<(string Kind, string Name, byte[] File)> Find(string list, Func<string, string, string, bool> isWanted)
+    private static List<(string Kind, string Folder, string Name, byte[] File)> Find(string list, Func<string, string, string, bool> isWanted)
     {
         var bytes = ReadPart(list, 0, null);
-        var found = new List<(string Kind, string Name, byte[] File)>();
+        var found = new List<(string Kind, string Folder, string Name, byte[] File)>();
         var headerSize = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4)) == 2 ? 28 : 12;
         var afterList = headerSize + BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(8));
         var at = headerSize;
@@ -137,7 +154,7 @@ internal static partial class GameFiles
                         var rest = archive == InList
                             ? ReadPart(list, afterList + offset, checked((int)size))
                             : ReadPart(list.Replace("_dir.vpk", $"_{archive:000}.vpk", StringComparison.Ordinal), offset, checked((int)size));
-                        found.Add((kind, file, [.. bytes.AsSpan(at, startSize), .. rest]));
+                        found.Add((kind, folder, file, [.. bytes.AsSpan(at, startSize), .. rest]));
                     }
 
                     at += startSize;

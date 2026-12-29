@@ -167,7 +167,9 @@ Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Uni
 `inGame` spune cum scrie jocul numele unui erou, dacă diferă de `name`.
 
 `hotkey` poate lipsi: eroul e atunci ales singur, după bara de jos, sau cu tastele `next` și `previous`.
-La `recipes`, un item care se cumpără întreg are `parts` gol: e acolo doar pentru numele scurt și pentru iconiță.
+La `recipes`, un item care se cumpără întreg are `parts` gol: e acolo doar pentru numele scurt și pentru iconiță. `icon` e numele
+pozei din fișierele jocului; la un item al evenimentului are în față folderul lui, ca în
+`dark_carnival_game_mode/vermillion_robe`.
 `idea` e descrierea scurtă a build-ului, scrisă în capul tabelei: ce abilitate spamezi și ce urmărește build-ul.
 `hurts` spune ce nu vrea eroul să piardă, cum scrie jocul sub o recompensă: `["Strength", "All stats"]`.
 La augmente, al cincilea spune ce efect e cel bun, cu numele întreg, cum îl scrie jocul: `"Width|Stun duration"`. Un augment al
