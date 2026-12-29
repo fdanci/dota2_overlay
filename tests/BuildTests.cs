@@ -13,6 +13,12 @@ public class BuildTests
         new("Sange and Yasha", "S and Y", ["Sange", "Yasha"]),
     ];
 
+    private static IEnumerable<string> ItemsOf(Hero hero) =>
+        hero.Sections.Where(section => section.Title == "Iteme").SelectMany(section => section.Rows).Select(row => row[0]);
+
+    private static bool IsBoots(string item) =>
+        PartFinder.Uses([item], _config.Recipes).Any(use => use.Name == "Boots of Speed");
+
     private static Hero With(string[][] augments, string[][] items, string[][] antiques, string? order = null) => new(
         "Someone",
         "",
@@ -49,6 +55,36 @@ public class BuildTests
 
         Assert.Equal(["Sange and Yasha", "Daedalus"], Build.Of(smallerFirst, _recipes, []).Final);
         Assert.Equal(["Trident", "Daedalus"], Build.Of(largerFirst, _recipes, []).Final);
+    }
+
+    [Fact]
+    public void The_boots_that_are_chosen_for_the_hero_are_among_the_items_even_from_a_far_place()
+    {
+        var far = With([], [.. Items(Build.Slots)], [["Boots", "1%", ""]]) with { Boots = "Boots" };
+        var near = With([], [["Boots", "+99%", ""], .. Items(Build.Slots)], []) with { Boots = "Boots" };
+
+        var build = Build.Of(far, [], []);
+
+        Assert.Equal(Build.Slots, build.Final.Count);
+        Assert.Equal("Boots", build.Final[^1]);
+        Assert.Equal("Boots", Assert.Single(Build.Of(near, [], []).Final, item => item == "Boots"));
+        Assert.Equal("Boots", Build.Of(near, [], []).Final[0]);
+    }
+
+    [Fact]
+    public void A_hero_whose_first_items_have_the_Daedalus_attacks_and_wears_the_Treads_of_Ermacor_and_no_other_boots()
+    {
+        const string treads = "Treads of Ermacor";
+        var attackers = _config.Heroes.Where(hero => ItemsOf(hero).Take(3).Contains("Daedalus")).ToList();
+
+        Assert.Equal(15, attackers.Count);
+        Assert.All(attackers, hero =>
+        {
+            Assert.Equal(treads, hero.Boots);
+            Assert.Contains(treads, _config.BuildOf(hero).Final);
+            Assert.Equal([treads], hero.Sections.SelectMany(section => section.Rows).Select(row => row[0]).Where(IsBoots));
+        });
+        Assert.All(_config.Heroes.Except(attackers), hero => Assert.Null(hero.Boots));
     }
 
     [Fact]

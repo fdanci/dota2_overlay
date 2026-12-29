@@ -83,7 +83,7 @@ public class ShopTests
         var places = ShopMatcher.Places(Hero("Legion"));
 
         Assert.True(places["Octarine Core"] > places["Watcher's Gaze"]);
-        Assert.True(places["Aghanim's Scepter"] < places["Sabatons of Mordiggian"]);
+        Assert.True(places["Aghanim's Scepter"] < places["Satanic"]);
     }
 
     [Fact]

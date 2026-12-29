@@ -54,8 +54,10 @@ internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> P
 /// <param name="Average">In how many of a hundred runs of 30 minutes or more the hero wins.</param>
 /// <param name="WinRates">The same, for the runs that ended with an item.</param>
 /// <param name="Hurts">What the hero needs, as the game writes it under a reward that takes it, as in "Strength".</param>
+/// <param name="Boots">The boots that the hero ends with whatever their place in the table, when they are chosen and not counted.</param>
 internal sealed record Hero(string Name, string Skills, IReadOnlyList<Section> Sections, string? Hotkey = null, string? InGame = null,
-    int? Average = null, IReadOnlyDictionary<string, int>? WinRates = null, IReadOnlyList<string>? Hurts = null, string? Idea = null)
+    int? Average = null, IReadOnlyDictionary<string, int>? WinRates = null, IReadOnlyList<string>? Hurts = null, string? Idea = null,
+    string? Boots = null)
 {
     /// <param name="item">As it is read from the screen, maybe with a wrong letter.</param>
     public int? WinRateOf(string item)

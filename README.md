@@ -44,8 +44,18 @@ Sub descrierea eroului, în capul tabelei, și în panoul din shop e scris unde 
 - **Augmente, în ordine** (doar în panou, fiindcă în tabelă sunt chiar dedesubt): primele 4 augmente din tabelă, cu momentul
   lor și cu efectul de căutat, cum îl scrie jocul.
 
-Cele 6 iteme sunt cele mai des întâlnite, nu un build verificat ca întreg: pot fi printre ele două perechi de cizme, deși
-viteza lor nu se adună.
+- **Cizmele alese**: un erou cu `boots` în `config.json` are mereu acele cizme între cele 6, chiar dacă locul lor din tabelă
+  e mai departe; atunci iau ultimul loc.
+
+Cele 6 iteme sunt cele mai des întâlnite, nu un build verificat ca întreg: la eroii fără cizme alese pot fi printre ele două
+perechi de cizme, deși viteza lor nu se adună.
+
+### Eroii care lovesc din atacuri
+
+La eroii cu build de atac, adică cei 15 la care Daedalus e între primele trei iteme din tabelă, cizmele sunt Treads of
+Ermacor: au `"boots": "Treads of Ermacor"`, iar celelalte cizme (Sabatons of Mordiggian, Slippers of the Abyss) sunt scoase din
+tabelele lor. E o alegere făcută de mână, nu luată din surse: la unii dintre ei alte cizme apar mai des în build-urile câștigătoare.
+Procentul de lângă Treads of Ermacor rămâne cel din surse.
 
 ## Alegerea eroului
 

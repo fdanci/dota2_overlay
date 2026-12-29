@@ -107,6 +107,7 @@
       "inGame": "Legion Commander",
       "hotkey": "Ctrl+F1",
       "hurts": ["Strength", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Overwhelming Odds → Press the Attack / Moment of Courage",
       "idea": "Spamezi Overwhelming Odds pe grupuri și trăiești din lifesteal-ul de la Moment of Courage. Gladiators, Unite! îl dai pe cel mai mare grup: kill-urile din arenă vindecă și întăresc toată echipa.",
       "average": 69,
@@ -139,7 +140,6 @@
             ["Aghanim's Shard", "+45%", ""],
             ["Ristul's Devotion", "33%", ""],
             ["Aghanim's Scepter", "32%", ""],
-            ["Sabatons of Mordiggian", "32%", ""],
             ["Satanic", "31%", "Lifesteal, supraviețuire"],
             ["Octarine Core", "Târziu", ""]
           ]
@@ -148,7 +148,7 @@
           "title": "Antichități",
           "order": "Minotaur Horn → Paladin Sword → Giant's Ring",
           "rows": [
-            ["Treads of Ermacor", "+37%", "Cea mai folosită"],
+            ["Treads of Ermacor", "+37%", "Cizmele build-ului de atac"],
             ["Spell Prism", "25%", "Bun după min. 30"],
             ["Watcher's Gaze", "16%", "Bun după min. 30"]
           ]
@@ -317,6 +317,7 @@
       "name": "Gyrocopter",
       "hotkey": "Ctrl+Shift+F1",
       "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Flak Cannon → Rocket Barrage → Homing Missile",
       "idea": "Ții Flak Cannon pornit și ataci din mers: fiecare atac lovește mai multe ținte. Rocket Barrage și Call Down sunt pentru boși. Stai departe de damage-ul de pe jos.",
       "average": 58,
@@ -360,7 +361,7 @@
           "title": "Antichități",
           "order": "Treads of Ermacor → Elven Tunic → Ballista",
           "rows": [
-            ["Treads of Ermacor", "+37%", "Cea mai folosită"],
+            ["Treads of Ermacor", "+37%", "Cizmele build-ului de atac"],
             ["Spell Prism", "27%", "Bun după min. 30"],
             ["Ballista", "20%", "Bun după min. 30"],
             ["Watcher's Gaze", "Târziu", "Bun după min. 30"]
@@ -372,6 +373,7 @@
       "name": "Hoodwink",
       "hotkey": "Ctrl+Shift+F2",
       "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Scurry / Acorn Shot → Bushwhack la final",
       "idea": "Ataci de la distanță, iar Acorn Shot ricoșează între inamici; cu Seed Repeater pornește singur la atacuri. Scurry te scoate din pericol, iar Sharpshooter e pentru boși.",
       "average": 59,
@@ -416,7 +418,7 @@
           "title": "Antichități",
           "order": "Force Boots → Prince's Knife → Ballista",
           "rows": [
-            ["Treads of Ermacor", "+53%", "Cea mai folosită"],
+            ["Treads of Ermacor", "+53%", "Cizmele build-ului de atac"],
             ["Watcher's Gaze", "+39%", "Bun după min. 30"],
             ["Ballista", "29%", "Cel mai bun win rate după min. 30"]
           ]
@@ -591,6 +593,7 @@
     {
       "name": "Arc Warden",
       "hurts": ["All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Spark Wraith → Magnetic Field → Flux",
       "idea": "Ataci de la distanță, iar Spark Wraith face cam o treime din damage: pune-le pe unde vin inamicii. Stai în Magnetic Field când lovești și ține Tempest Double pornit pe boși.",
       "average": 69,
@@ -634,7 +637,7 @@
           "rows": [
             ["Trident", "+53%", "Kaya + Sange + Yasha"],
             ["Ballista", "20%", "Bun după min. 30"],
-            ["Treads of Ermacor", "15%", "Cea mai folosită"]
+            ["Treads of Ermacor", "15%", "Cizmele build-ului de atac"]
           ]
         }
       ]
@@ -745,6 +748,7 @@
     {
       "name": "Dawnbreaker",
       "hurts": ["Strength", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Starbreaker → Luminosity → Celestial Hammer",
       "idea": "Intri cu Starbreaker în grup, apoi arunci și chemi înapoi Celestial Hammer prin ei. Luminosity te ține în viață cât lovești, iar Solar Guardian vindecă echipa și lovește la aterizare.",
       "average": 59,
@@ -777,7 +781,6 @@
             ["Aghanim's Shard", "+66%", ""],
             ["Daedalus", "40%", "Critical"],
             ["Ristul's Devotion", "40%", ""],
-            ["Sabatons of Mordiggian", "40%", ""],
             ["Aghanim's Scepter", "36%", ""],
             ["Satanic", "30%", "Lifesteal, supraviețuire"]
           ]
@@ -785,7 +788,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Treads of Ermacor", "+30%", "Cea mai folosită"],
+            ["Treads of Ermacor", "+30%", "Cizmele build-ului de atac"],
             ["Vermillion Robe", "19%", ""],
             ["Watcher's Gaze", "19%", "Bun după min. 30"]
           ]
@@ -950,6 +953,7 @@
     {
       "name": "Kez",
       "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Echo Slash → Kazurai Katana → Grappling Claw",
       "idea": "Ataci de aproape și tai grupurile cu Echo Slash; Kazurai Katana îi face să sângereze. Grappling Claw te scoate din pericol, iar Raptor Dance e pentru momentele grele.",
       "average": 66,
@@ -992,7 +996,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Treads of Ermacor", "+63%", "Cea mai folosită"],
+            ["Treads of Ermacor", "+63%", "Cizmele build-ului de atac"],
             ["Trident", "48%", "Kaya + Sange + Yasha"],
             ["Watcher's Gaze", "42%", "Bun după min. 30"]
           ]
@@ -1053,6 +1057,7 @@
     {
       "name": "Marci",
       "hurts": ["All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Bodyguard → Rebound → Dispose",
       "idea": "Aproape jumătate din damage vine din atacuri. Rebound te aruncă în grup, Unleash îți dă rafale de lovituri, iar Bodyguard ține un aliat în viață. E printre cei mai buni eroi din mod.",
       "average": 66,
@@ -1086,7 +1091,6 @@
             ["Daedalus", "+78%", "Critical"],
             ["Aghanim's Scepter", "67%", ""],
             ["Aghanim's Shard", "63%", ""],
-            ["Sabatons of Mordiggian", "42%", ""],
             ["Satanic", "31%", "Lifesteal, supraviețuire"],
             ["Sange and Yasha", "23%", ""]
           ]
@@ -1094,7 +1098,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Treads of Ermacor", "+33%", "Cea mai folosită"],
+            ["Treads of Ermacor", "+33%", "Cizmele build-ului de atac"],
             ["Spell Prism", "27%", "Bun după min. 30"],
             ["Minotaur Horn", "13%", ""]
           ]
@@ -1155,6 +1159,7 @@
     {
       "name": "Mirana",
       "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Starstorm → Sacred Arrow → Leap",
       "idea": "Ataci de la distanță și apeși Starstorm de câte ori e gata. Sacred Arrow e pentru căpitani și boși, iar Leap te scoate din damage-ul de pe jos și îți dă attack speed.",
       "average": 65,
@@ -1197,9 +1202,8 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Treads of Ermacor", "+43%", "Cea mai folosită"],
-            ["Trident", "27%", "Kaya + Sange + Yasha"],
-            ["Slippers of the Abyss", "17%", ""]
+            ["Treads of Ermacor", "+43%", "Cizmele build-ului de atac"],
+            ["Trident", "27%", "Kaya + Sange + Yasha"]
           ]
         }
       ]
@@ -1207,6 +1211,7 @@
     {
       "name": "Muerta",
       "hurts": ["Intelligence", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Gunslinger → Dead Shot → The Calling",
       "idea": "Ataci de la distanță: Gunslinger trage al doilea glonț, iar Pierce the Veil îți face atacurile magice, pentru boșii cu armură mare. Dead Shot și The Calling țin grupurile pe loc.",
       "average": 63,
@@ -1249,8 +1254,7 @@
           "title": "Antichități",
           "rows": [
             ["Ballista", "+40%", "Bun după min. 30"],
-            ["Treads of Ermacor", "37%", "Cea mai folosită"],
-            ["Slippers of the Abyss", "27%", ""]
+            ["Treads of Ermacor", "37%", "Cizmele build-ului de atac"]
           ]
         }
       ]
@@ -1309,6 +1313,7 @@
     {
       "name": "Snapfire",
       "hurts": ["All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Lil' Shredder → Scatterblast → Firesnap Cookie",
       "idea": "Ataci cu Lil' Shredder pornit și dai Scatterblast de aproape. Firesnap Cookie scapă un aliat sau stunează, iar Mortimer Kisses arde grupurile și boșii.",
       "average": 60,
@@ -1352,7 +1357,7 @@
           "title": "Antichități",
           "rows": [
             ["Ballista", "+38%", "Bun după min. 30"],
-            ["Treads of Ermacor", "36%", "Cea mai folosită"],
+            ["Treads of Ermacor", "36%", "Cizmele build-ului de atac"],
             ["Watcher's Gaze", "35%", "Bun după min. 30"]
           ]
         }
@@ -1361,6 +1366,7 @@
     {
       "name": "Sniper",
       "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Shrapnel → Take Aim → Headshot",
       "idea": "Ataci de departe și ții Shrapnel sub grupuri. Take Aim îți dă rază, iar Headshot încetinește. Cu Training Scope, Assassinate crește tot run-ul; fără el e slab la început.",
       "average": 57,
@@ -1402,7 +1408,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Treads of Ermacor", "+44%", "Cea mai folosită"],
+            ["Treads of Ermacor", "+44%", "Cizmele build-ului de atac"],
             ["Ballista", "25%", "Bun după min. 30"],
             ["Watcher's Gaze", "22%", "Bun după min. 30"]
           ]
@@ -1514,6 +1520,7 @@
     {
       "name": "Troll Warlord",
       "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Whirling Axes (Ranged) → Fervor → Berserker's Rage",
       "idea": "Arunci Whirling Axes în forma melee, de unde vine cel mai mult damage, și lovești fără oprire ca să crești Fervor. Battle Trance te ține în viață la boși. Stai pe o singură țintă.",
       "average": 63,
@@ -1549,14 +1556,13 @@
             ["Ristul's Devotion", "37%", ""],
             ["Daedalus", "26%", "Critical"],
             ["Aghanim's Shard", "21%", ""],
-            ["Sabatons of Mordiggian", "15%", ""],
             ["Satanic", "15%", "Lifesteal, supraviețuire"]
           ]
         },
         {
           "title": "Antichități",
           "rows": [
-            ["Treads of Ermacor", "+33%", "Cea mai folosită"],
+            ["Treads of Ermacor", "+33%", "Cizmele build-ului de atac"],
             ["Spell Prism", "31%", "Bun după min. 30"],
             ["Paladin Sword", "17%", ""]
           ]
@@ -1566,6 +1572,7 @@
     {
       "name": "Ursa",
       "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Earthshock → Fury Swipes → Overpower",
       "idea": "Jumătate din damage vine din atacuri: sari cu Earthshock, apeși Overpower și crești Fury Swipes pe aceeași țintă. Enrage e pentru când te lovesc boșii.",
       "average": 62,
@@ -1608,7 +1615,7 @@
           "title": "Antichități",
           "rows": [
             ["Watcher's Gaze", "+41%", "Bun după min. 30"],
-            ["Treads of Ermacor", "34%", "Cea mai folosită"],
+            ["Treads of Ermacor", "34%", "Cizmele build-ului de atac"],
             ["Paladin Sword", "28%", ""]
           ]
         }
@@ -1617,6 +1624,7 @@
     {
       "name": "Void Spirit",
       "hurts": ["All stats", "Spell amplification", "Mana"],
+      "boots": "Treads of Ermacor",
       "skills": "Aether Remnant → Resonant Pulse → Dissimilate",
       "idea": "Tai grupurile cu Astral Step și pui Aether Remnant pe unde vin. Resonant Pulse îți dă barieră, iar Dissimilate te scoate din pericol. Trident e antichitatea lui, în 86% din build-uri.",
       "average": 62,
@@ -1660,7 +1668,7 @@
           "title": "Antichități",
           "rows": [
             ["Trident", "+86%", "Kaya + Sange + Yasha"],
-            ["Treads of Ermacor", "53%", "Cea mai folosită"],
+            ["Treads of Ermacor", "53%", "Cizmele build-ului de atac"],
             ["Spell Prism", "31%", "Bun după min. 30"]
           ]
         }
@@ -1669,6 +1677,7 @@
     {
       "name": "Windranger",
       "hurts": ["All stats", "Base attack damage", "Attack speed"],
+      "boots": "Treads of Ermacor",
       "skills": "Powershot → Windrun → Shackleshot",
       "idea": "Ataci de la distanță și tragi Powershot prin grupuri. Focus Fire topește boșii, Windrun te scapă de atacuri, iar Shackleshot leagă doi inamici. E în primii zece eroi din mod.",
       "average": 62,
@@ -1710,7 +1719,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Treads of Ermacor", "+44%", "Cea mai folosită"],
+            ["Treads of Ermacor", "+44%", "Cizmele build-ului de atac"],
             ["Trident", "37%", "Kaya + Sange + Yasha"],
             ["Ballista", "30%", "Bun după min. 30"]
           ]

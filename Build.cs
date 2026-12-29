@@ -18,7 +18,8 @@ internal sealed record Build(IReadOnlyList<string> Final, IReadOnlyList<string> 
 
     /// <summary>
     /// The items are those with the first places in the hero's table. Of two that are made one of the other, only the first
-    /// counts, since they are never held together.
+    /// counts, since they are never held together. The boots that are chosen for the hero are always among them: when their
+    /// place is too far, they take the last one.
     /// </summary>
     /// <param name="consumed">The items that are used up when they are bought.</param>
     public static Build Of(Hero hero, IReadOnlyList<Recipe> recipes, IReadOnlyCollection<string> consumed)
@@ -40,6 +41,11 @@ internal sealed record Build(IReadOnlyList<string> Final, IReadOnlyList<string> 
             {
                 final.Add(item);
             }
+        }
+
+        if (hero.Boots is { } boots && !final.Contains(boots))
+        {
+            final = [.. final.Take(Slots - 1), boots];
         }
 
         var augments = hero.Sections
