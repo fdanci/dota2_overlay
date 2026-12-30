@@ -75,13 +75,20 @@ internal static class Program
         var config = Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json"));
         var hero = config.Heroes.First(hero => hero.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         var reader = new ScreenReader(config.Game);
+        // As the overlay does: the middle first, and with the shop open, the whole width.
         var texts = await reader.ReadFileAsync(picture).ConfigureAwait(false);
-        foreach (var text in texts)
+        var view = await ShopMatcher.LookTwiceAsync(reader, texts, hero, config.Recipes, config.Top, player).ConfigureAwait(false);
+        if (view.IsOpen)
         {
-            Console.WriteLine($"{text.Place.X,5:0} {text.Place.Y,5:0} {text.Brightness,4}  {text.Text}");
+            texts = await reader.ReadFileAsync(picture, wide: true).ConfigureAwait(false);
+            view = await ShopMatcher.LookTwiceAsync(reader, texts, hero, config.Recipes, config.Top, player).ConfigureAwait(false);
         }
 
-        var view = await ShopMatcher.LookTwiceAsync(reader, texts, hero, config.Recipes, config.Top, player).ConfigureAwait(false);
+        foreach (var text in texts)
+        {
+            Console.WriteLine($"{text.Place.X,5:0} {text.Place.Y,5:0} {text.Place.Width,4:0} {text.Place.Height,3:0} {text.Brightness,4}  {text.Text}");
+        }
+
         Console.WriteLine($"--- erou: {PlayedHero.Find(texts, config.Heroes)?.Name ?? "necunoscut"}");
         Console.WriteLine($"--- {(view.IsOpen ? "deschis" : "închis")}, aur: {view.Gold?.ToString() ?? "necunoscut"}");
         foreach (var offer in view.Offers)

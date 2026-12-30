@@ -45,6 +45,25 @@ public class ShopTests
         Assert.All(view.Marks.Skip(items.Count), mark => Assert.True(mark is { Rank: null, Into: null, WinRate: null }));
     }
 
+    /// <summary>The shop that was made bigger in the event: it starts and ends closer to the edges than the middle of the game.</summary>
+    [Fact]
+    public void A_shop_of_four_columns_is_matched_from_the_first_column_to_the_last()
+    {
+        var view = Look("shop-d", "Snapfire");
+
+        Assert.Equal(1012, view.Gold);
+        Assert.Contains(view.Offers, offer => offer is { Name: "1. Blades of Attack", Tag: "→ Daedalus", IsGood: true });
+        Assert.Contains(view.Offers, offer => offer is { Name: "2. Blade of Alacrity", Tag: "→ Hydra's Breath", IsGood: true });
+
+        // On the Void Stone of the first column, and the only one of the four with the effect of the table.
+        var good = Assert.Single(view.Offers, offer => offer is { Section: "Augmente", IsGood: true });
+        Assert.StartsWith("Base damage per shot: +20", good.Detail, StringComparison.Ordinal);
+        Assert.Equal(3, view.Offers.Count(offer => offer is { Section: "Augmente", IsGood: null }));
+
+        // That augment, and the one that is sold alone in the last column.
+        Assert.Equal([Verdict.Take, Verdict.Maybe], view.Marks.Skip(Top(view).Count).Select(mark => mark.Verdict).Order());
+    }
+
     [Theory]
     [InlineData("shop-b", 1713)]
     [InlineData("shop-c", 4583)]

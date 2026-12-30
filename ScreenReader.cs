@@ -9,10 +9,15 @@ using Windows.Storage;
 
 namespace Dota2Overlay;
 
-/// <summary>Reads the text in the middle of the game's window from its picture on the screen, with the reader that Windows has.</summary>
+/// <summary>
+/// Reads the text of the game's window from its picture on the screen, with the reader that Windows has: in the middle, where
+/// the shop starts and where the rewards are, or over the whole width, since a shop with more columns goes close to the edges.
+/// </summary>
 internal sealed class ScreenReader(string game)
 {
-    /// <summary>Where the shop and the rewards are, as parts of the height of the game, from its middle and from its top.</summary>
+    /// <summary>
+    /// Where the rewards and a shop of three columns are, as parts of the height of the game, from its middle and from its top.
+    /// </summary>
     private const double HalfWidth = 0.33 * 16 / 9;
     private const double Top = 0.08;
     private const double Bottom = 0.87;
@@ -52,9 +57,10 @@ internal sealed class ScreenReader(string game)
     }
 
     /// <param name="covered">What the overlay covers, in pixels of the screen, so that it does not read itself.</param>
-    public async Task<IReadOnlyList<ScreenText>> ReadAsync(Int32Rect window, IReadOnlyList<Rect> covered)
+    /// <param name="wide">Whether to read the whole width, and not only the middle.</param>
+    public async Task<IReadOnlyList<ScreenText>> ReadAsync(Int32Rect window, IReadOnlyList<Rect> covered, bool wide = false)
     {
-        var part = Middle(window);
+        var part = Middle(window, wide);
         var scale = Height / window.Height;
         var (width, height) = ((int)(part.Width * scale), (int)(part.Height * scale));
         if (_pixels.Length != width * height * 4)
@@ -78,14 +84,14 @@ internal sealed class ScreenReader(string game)
     }
 
     /// <summary>The same reading, from a screenshot of the whole game.</summary>
-    public async Task<IReadOnlyList<ScreenText>> ReadFileAsync(string path)
+    public async Task<IReadOnlyList<ScreenText>> ReadFileAsync(string path, bool wide = false)
     {
         var file = await StorageFile.GetFileFromPathAsync(Path.GetFullPath(path));
         using var stream = await file.OpenReadAsync();
         var decoder = await BitmapDecoder.CreateAsync(stream);
         var scale = Height / decoder.PixelHeight;
         var (width, height) = ((int)(decoder.PixelWidth * scale), (int)(decoder.PixelHeight * scale));
-        var part = Middle(new Int32Rect(0, 0, width, height));
+        var part = Middle(new Int32Rect(0, 0, width, height), wide);
         var crop = new BitmapTransform
         {
             ScaledWidth = (uint)width,
@@ -134,9 +140,10 @@ internal sealed class ScreenReader(string game)
         return texts;
     }
 
-    private static Int32Rect Middle(Int32Rect window)
+    /// <summary>The part of the game that is read. The top and the bottom of it have nothing of the shop.</summary>
+    internal static Int32Rect Middle(Int32Rect window, bool wide)
     {
-        var half = (int)Math.Min(window.Width / 2, window.Height * HalfWidth);
+        var half = wide ? window.Width / 2 : (int)Math.Min(window.Width / 2, window.Height * HalfWidth);
         return new Int32Rect(
             window.X + (window.Width / 2) - half,
             window.Y + (int)(window.Height * Top),

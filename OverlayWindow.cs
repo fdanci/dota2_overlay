@@ -296,7 +296,9 @@ internal sealed class OverlayWindow : Window
                     covered.Add(new Rect(overlay.X, overlay.Y, overlay.Width, overlay.Height));
                 }
 
-                var texts = await Task.Run(() => _reader.ReadAsync(game, covered));
+                // A fight is read only in the middle, which is enough to see the shop open.
+                var wide = _shop.IsOpen;
+                var texts = await Task.Run(() => _reader.ReadAsync(game, covered, wide));
                 if (_stop.IsCancellationRequested)
                 {
                     return;
@@ -316,6 +318,12 @@ internal sealed class OverlayWindow : Window
 
                 var player = _game.Now(_files.Names);
                 var view = await Task.Run(() => ShopMatcher.LookTwiceAsync(_reader, texts, hero, _config.Recipes, _config.Top, player));
+                if (view.IsOpen && !wide)
+                {
+                    // It has just opened. With more columns it is wider than the middle, so it is read once more, as a whole.
+                    texts = await Task.Run(() => _reader.ReadAsync(game, covered, wide: true));
+                    view = await Task.Run(() => ShopMatcher.LookTwiceAsync(_reader, texts, hero, _config.Recipes, _config.Top, player));
+                }
 
                 // Unlike the panel, the marks are over the fight if they stay after the shop.
                 _marks.Put(game, view.Marks);
