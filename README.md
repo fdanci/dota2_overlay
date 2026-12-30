@@ -72,6 +72,10 @@ Cât timp Dota 2 e în față, overlay-ul face o dată pe secundă o poză a mij
 cititorul de text din Windows. Poza nu se salvează și nu pleacă de pe calculator.
 
 - Jocul trebuie să fie în engleză, iar Windows să aibă instalată limba engleză.
+- Cu shop-ul deschis, poza e a întregii lățimi a ecranului și se face de trei ori pe secundă: shop-ul mărit din eveniment, cu
+  patru coloane de iteme, ajunge aproape de margini.
+- Panoul din dreapta se îngustează cât să încapă lângă shop. Lângă un shop și mai lat nu scade sub o zecime din lățimea
+  ecranului, ca să rămână de citit, așa că poate acoperi marginea ultimei coloane.
 
 În shop sunt marcate doar două lucruri: augmentele și ce ține de primele 3 iteme din tabela eroului, adică itemele
 acelea și componentele lor. Restul shop-ului rămâne fără etichete. Dacă jocul trimite inventarul, un item pe care îl ai deja

@@ -21,10 +21,14 @@ internal sealed class OverlayWindow : Window
     private const double TopPart = 0.06;
     private const double HeightPart = 0.70;
 
-    /// <summary>The panel for the open shop is in the free part right of it, so that it covers nothing that can be bought.</summary>
+    /// <summary>
+    /// The panel for the open shop is in the free part right of it, so that it covers nothing that can be bought. A shop with
+    /// more columns leaves less of it, but the panel is not made narrower than it can be read.
+    /// </summary>
     private const double OfferWidth = 270;
     private const double OfferTopPart = 0.09;
     private const double OfferWidthPart = 0.165;
+    private const double LeastOfferWidthPart = 0.1;
 
     /// <summary>Of the picture of each item that the hero ends with. The game's pictures are 88 wide and 64 tall.</summary>
     private const double FinalIconWidth = 44;
@@ -452,7 +456,21 @@ internal sealed class OverlayWindow : Window
         var keys = Text($"{_config.Hotkeys.Toggle} tabela întreagă   {_config.Hotkeys.Read} oprește citirea", _dim, 11);
         keys.Margin = new Thickness(0, 8, 0, 0);
         list.Children.Add(keys);
-        Fit(list, SystemParameters.PrimaryScreenWidth * OfferWidthPart);
+        Fit(list, PanelWidth(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight, _shop.Right));
+    }
+
+    /// <summary>How wide the panel of the shop can be, for a game that fills the screen.</summary>
+    /// <param name="shopRight">Where the shop ends, as <see cref="ShopView.Right"/> gives it.</param>
+    internal static double PanelWidth(double screenWidth, double screenHeight, double? shopRight)
+    {
+        var most = screenWidth * OfferWidthPart;
+        if (shopRight is not { } right)
+        {
+            return most;
+        }
+
+        var free = screenWidth - (right * screenHeight / ScreenReader.Height) - Edge;
+        return Math.Clamp(free, screenWidth * LeastOfferWidthPart, most);
     }
 
     /// <summary>Where the build goes: the items that the hero ends with, and the augments in the order in which to take them.</summary>

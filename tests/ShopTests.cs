@@ -64,6 +64,16 @@ public class ShopTests
         Assert.Equal([Verdict.Take, Verdict.Maybe], view.Marks.Skip(Top(view).Count).Select(mark => mark.Verdict).Order());
     }
 
+    /// <summary>Each column more moves the edge by half of a column, since the shop stays in the middle of the game.</summary>
+    [Theory]
+    [InlineData("shop-c", 3077)]
+    [InlineData("shop-d", 3370)]
+    public void The_shop_ends_at_the_right_of_its_last_column(string shop, double right) =>
+        Assert.Equal(right, Look(shop, "Kunkka").Right!.Value, tolerance: 2.0);
+
+    [Fact]
+    public void A_choice_of_rewards_has_no_edge_of_a_shop() => Assert.Null(Look("rewards-a", "Kunkka").Right);
+
     [Theory]
     [InlineData("shop-b", 1713)]
     [InlineData("shop-c", 4583)]

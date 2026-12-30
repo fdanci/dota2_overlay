@@ -37,8 +37,9 @@ internal sealed record Mark(Verdict Verdict, Point Center, string? Into = null, 
 /// <param name="Gold">What the player has, when it is known.</param>
 /// <param name="KnowsItems">Whether the game told what the hero has, so that it is not offered again.</param>
 /// <param name="Unread">Where the price of something that could be taken should be, and was not read.</param>
+/// <param name="Right">Where the shop ends at the right, measured as for <see cref="ScreenText"/>, when it is known.</param>
 internal sealed record ShopView(bool IsOpen, IReadOnlyList<Offer> Offers, IReadOnlyList<Mark> Marks, int? Gold = null, bool KnowsItems = false,
-    IReadOnlyList<Rect>? Unread = null)
+    IReadOnlyList<Rect>? Unread = null, double? Right = null)
 {
     public static ShopView Closed { get; } = new(false, [], []);
 }
@@ -63,6 +64,9 @@ internal static class ShopMatcher
     private const int OwnedBrightness = 160;
 
     private const string Lose = "LOSE";
+
+    /// <summary>From the middle of a column of the shop to its edge. The columns are 585 apart, however many they are.</summary>
+    private const double HalfColumn = 290;
 
     private static readonly string[] _rarities = ["COMMON", "UNCOMMON", "RARE", "MYTHICAL", "LEGENDARY", "ANCIENT", "IMMORTAL", "ELDRITCH"];
 
@@ -143,8 +147,14 @@ internal static class ShopMatcher
             player is not null,
 
             // Without the gold, the prices change nothing.
-            gold is null ? [] : [.. choices.Where(choice => choice.Mark.Verdict == Verdict.Take && choice.Price is null).Select(choice => choice.PricePlace).OfType<Rect>()]);
+            gold is null ? [] : [.. choices.Where(choice => choice.Mark.Verdict == Verdict.Take && choice.Price is null).Select(choice => choice.PricePlace).OfType<Rect>()],
+            RightOf(texts));
     }
+
+    /// <summary>The last column is the one of the augments that are sold alone, with the offers for a limited time under them.</summary>
+    private static double? RightOf(IReadOnlyList<ScreenText> texts) =>
+        (texts.FirstOrDefault(text => Letters(text.Text) == "AUGMENTS") ?? texts.FirstOrDefault(text => Letters(text.Text).Contains("LIMITEDTIMEOFFER")))
+            is { } title ? Middle(title).X + HalfColumn : null;
 
     /// <summary>At the left of the button that changes what the shop offers.</summary>
     private static int? GoldOnScreen(IReadOnlyList<ScreenText> texts)
