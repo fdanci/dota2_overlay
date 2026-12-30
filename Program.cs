@@ -30,6 +30,19 @@ internal static class Program
             return Update(paths.FirstOrDefault() ?? Path.Combine(AppContext.BaseDirectory, "config.json"));
         }
 
+        if (arguments is ["--table", var name, var path])
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+            // The picture is twice as large as the table, so that its small letters can be read.
+            var window = new OverlayWindow(Config.Load(Path.Combine(AppContext.BaseDirectory, "config.json")), Path.Combine(AppContext.BaseDirectory, "state.json"));
+            var (table, scale) = window.TableOf(name);
+            table.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Save(table, table.DesiredSize, 2, path);
+            window.Close();
+            Console.WriteLine($"--- mărime pe acest ecran: {scale:0.00}");
+            return 0;
+        }
+
         using var single = new Mutex(initiallyOwned: true, "Dota2Overlay", out var first);
         if (!first)
         {
@@ -106,10 +119,15 @@ internal static class Program
         var frame = BitmapFrame.Create(new Uri(Path.GetFullPath(picture)));
         var (width, height) = (frame.PixelWidth * ScreenReader.Height / frame.PixelHeight, ScreenReader.Height);
         var all = new Grid { Width = width, Height = height, Children = { new Image { Source = frame, Stretch = Stretch.Fill }, MarksWindow.Draw(view.Marks, icons) } };
-        all.Measure(new Size(width, height));
-        all.Arrange(new Rect(0, 0, width, height));
-        var result = new RenderTargetBitmap((int)width, (int)height, 96, 96, PixelFormats.Pbgra32);
-        result.Render(all);
+        Save(all, new Size(width, height), 1, path);
+    }
+
+    private static void Save(FrameworkElement drawn, Size size, int times, string path)
+    {
+        drawn.Measure(size);
+        drawn.Arrange(new Rect(size));
+        var result = new RenderTargetBitmap((int)size.Width * times, (int)size.Height * times, 96 * times, 96 * times, PixelFormats.Pbgra32);
+        result.Render(drawn);
         var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(result) } };
         using var file = File.Create(path);
         encoder.Save(file);

@@ -147,6 +147,21 @@ internal sealed class OverlayWindow : Window
         _ = LoadFilesAsync();
     }
 
+    /// <summary>
+    /// The table of a hero as it is drawn at 1080 of height, to see it without the game, and how much of that it is on this
+    /// screen. The window is not shown, and what the overlay remembers is not changed.
+    /// </summary>
+    internal (FrameworkElement Table, double Scale) TableOf(string hero)
+    {
+        _state = _state with { Hero = hero };
+        _files = GameFiles.Load(_config.Icons);
+        DrawTable();
+        var table = (FrameworkElement)Content;
+        var scale = ((ScaleTransform)table.LayoutTransform).ScaleX;
+        table.LayoutTransform = Transform.Identity;
+        return (table, scale);
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         _onTop.Stop();

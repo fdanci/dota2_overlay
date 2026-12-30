@@ -128,6 +128,12 @@ Dacă scapă un nume, un screenshot al jocului se poate verifica așa:
 
 Cu încă o cale la sfârșit, de exemplu `C:\cale\verdicte.png`, salvează acolo captura cu etichetele pe ea.
 
+Tabela întreagă a unui erou se poate salva ca imagine, fără joc și fără să atingă overlay-ul care rulează:
+
+```powershell
+.\app\Dota2Overlay.exe --table Kunkka C:\cale\tabela.png | Out-Host
+```
+
 ### Aur și inventar
 
 Aurul e citit din shop, de lângă butonul Re-roll, iar prețurile de lângă fiecare item. În top e întâi ce îți permiți acum.
