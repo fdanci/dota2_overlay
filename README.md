@@ -33,6 +33,9 @@ dotnet publish -c Release -o app
 
 Cât timp rulează overlay-ul, tastele acestea nu mai ajung la alte programe. O tastă ținută deja de alt program apare cu roșu.
 
+O tabelă prea înaltă e micșorată cât să încapă: în stânga până deasupra minimap-ului (70% din înălțimea ecranului), iar în
+dreapta, unde jocul are mai puțin jos, până la 84%.
+
 ## Build-ul pe scurt
 
 Sub descrierea eroului, în capul tabelei, și în panoul din shop e scris unde duce build-ul:

@@ -17,9 +17,13 @@ internal sealed class OverlayWindow : Window
     private const double TableWidth = 430;
     private const double Edge = 12;
 
-    /// <summary>Parts of the screen: under the top bar of the game, and above its minimap.</summary>
+    /// <summary>
+    /// Parts of the screen: under the top bar of the game, and above its minimap. On the right, where the game has less at
+    /// the bottom, there is room for more.
+    /// </summary>
     private const double TopPart = 0.06;
     private const double HeightPart = 0.70;
+    private const double RightHeightPart = 0.84;
 
     /// <summary>
     /// The panel for the open shop is in the free part right of it, so that it covers nothing that can be bought. A shop with
@@ -593,7 +597,7 @@ internal sealed class OverlayWindow : Window
         var screen = SystemParameters.PrimaryScreenHeight;
         var scale = Math.Min(
             screen / 1080 * _sizes[_state.Size],
-            Math.Min(screen * HeightPart / border.DesiredSize.Height, width / border.DesiredSize.Width));
+            Math.Min(screen * HeightPartNow / border.DesiredSize.Height, width / border.DesiredSize.Width));
         border.LayoutTransform = new ScaleTransform(scale, scale);
         Content = border;
         Place();
@@ -635,10 +639,15 @@ internal sealed class OverlayWindow : Window
     /// <summary>Red for a key that does not work, since another program holds it.</summary>
     private Brush KeyBrush(string hotkey) => _notRegistered.Contains(hotkey) ? _bad : _text;
 
+    /// <summary>The panel of the shop is always on the right.</summary>
+    private bool IsOnRight => _state.OnRight || (_shop.IsOpen && !_tableAsked);
+
+    private double HeightPartNow => IsOnRight ? RightHeightPart : HeightPart;
+
     private void Place()
     {
         var isPanel = _shop.IsOpen && !_tableAsked;
         Top = SystemParameters.PrimaryScreenHeight * (isPanel ? OfferTopPart : TopPart);
-        Left = _state.OnRight || isPanel ? SystemParameters.PrimaryScreenWidth - ActualWidth - Edge : Edge;
+        Left = IsOnRight ? SystemParameters.PrimaryScreenWidth - ActualWidth - Edge : Edge;
     }
 }
