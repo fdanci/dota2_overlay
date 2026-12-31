@@ -94,9 +94,10 @@ internal sealed record Piece(string Name, int Count);
 /// <param name="WinRates">The same, for the runs that ended with an item.</param>
 /// <param name="Hurts">What the hero needs, as the game writes it under a reward that takes it, as in "Strength".</param>
 /// <param name="Boots">The boots that the hero ends with whatever their place in the table, when they are chosen and not counted.</param>
+/// <param name="Final">The items that the hero ends with, in the order in which they are bought, when they are chosen by hand and not counted.</param>
 internal sealed record Hero(string Name, string Skills, IReadOnlyList<Section> Sections, string? Hotkey = null, string? InGame = null,
     int? Average = null, IReadOnlyDictionary<string, int>? WinRates = null, IReadOnlyList<string>? Hurts = null, string? Idea = null,
-    string? Boots = null)
+    string? Boots = null, IReadOnlyList<string>? Final = null)
 {
     /// <param name="item">As it is read from the screen, maybe with a wrong letter.</param>
     public int? WinRateOf(string item)

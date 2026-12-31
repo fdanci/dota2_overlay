@@ -49,6 +49,10 @@ Sub descrierea eroului, în capul tabelei, și în panoul din shop e scris unde 
 
 - **Cizmele alese**: un erou cu `boots` în `config.json` are mereu acele cizme între cele 6, chiar dacă locul lor din tabelă
   e mai departe; atunci iau ultimul loc.
+- **Build ales de mână**: un erou cu `final` în `config.json` are ca build final chiar acele iteme, în ordinea scrisă, și tot
+  ele au primele locuri din tabelă și din shop, înaintea celor numărate din surse. Cizmele alese nu mai intră peste ele.
+  Așa e Gyrocopter: Daedalus, Black King Bar, Octarine Core, Dragon Lance, Butterfly, Spell Prism. Rândurile fără procent
+  din surse au eticheta „Ales”.
 
 Cele 6 iteme sunt cele mai des întâlnite, nu un build verificat ca întreg: la eroii fără cizme alese pot fi printre ele două
 perechi de cizme, deși viteza lor nu se adună.

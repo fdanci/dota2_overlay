@@ -76,6 +76,7 @@
     { "item": "Ballista", "icon": "ballista", "short": "Ballista", "parts": ["Enchanted Quiver", "Dragon Lance"], "scroll": 1800 },
     { "item": "Bloodstone", "icon": "bloodstone", "short": "Bloodston", "parts": ["Veil of Discord", "Soul Booster"] },
     { "item": "Book of the Dead", "icon": "demonicon", "short": "Book", "parts": ["Necronomicon"], "scroll": 1250, "made": [["Necronomicon 3"]] },
+    { "item": "Black King Bar", "icon": "black_king_bar", "short": "BKB", "parts": ["Ogre Axe", "Mithril Hammer"] },
     { "item": "Butterfly", "icon": "butterfly", "short": "Butterfly", "parts": ["Eaglesong", "Talisman of Evasion", "Quarterstaff"] },
     { "item": "Kaya and Sange", "icon": "kaya_and_sange", "short": "K & Sange", "parts": ["Kaya", "Sange"] },
     { "item": "Mjollnir", "icon": "mjollnir", "short": "Mjollnir", "parts": ["Maelstrom", "Hyperstone"] },
@@ -345,6 +346,7 @@
       "hotkey": "Ctrl+Shift+F1",
       "hurts": ["Agility", "All stats", "Base attack damage", "Attack speed"],
       "boots": "Treads of Ermacor",
+      "final": ["Daedalus", "Black King Bar", "Octarine Core", "Dragon Lance", "Butterfly", "Spell Prism"],
       "skills": "Flak Cannon → Rocket Barrage → Homing Missile",
       "idea": "Ții Flak Cannon pornit și ataci din mers: fiecare atac lovește mai multe ținte. Rocket Barrage și Call Down sunt pentru boși. Stai departe de damage-ul de pe jos.",
       "average": 58,
@@ -376,9 +378,12 @@
           "title": "Iteme",
           "rows": [
             ["Daedalus", "+49%", "Critical"],
+            ["Black King Bar", "+Ales", "Imunitate la vrăji cât ataci"],
+            ["Octarine Core", "+36%", "Cooldown mai mic la tot"],
+            ["Dragon Lance", "+Ales", "Range la atac; intră în Hydra's Breath"],
+            ["Butterfly", "+Ales", "Agilitate și evaziune"],
             ["Hydra's Breath", "38%", "Proiectile în plus, otravă"],
             ["Aghanim's Scepter", "36%", ""],
-            ["Octarine Core", "36%", ""],
             ["Satanic", "31%", "Lifesteal, supraviețuire"],
             ["Aghanim's Shard", "27%", ""],
             ["Wind Waker", "Târziu", "Bun după min. 30"]
@@ -388,8 +393,8 @@
           "title": "Antichități",
           "order": "Treads of Ermacor → Elven Tunic → Ballista",
           "rows": [
-            ["Treads of Ermacor", "+37%", "Cizmele build-ului de atac"],
-            ["Spell Prism", "27%", "Bun după min. 30"],
+            ["Spell Prism", "+27%", "Ultimul din build; bun după min. 30"],
+            ["Treads of Ermacor", "37%", "Cizmele build-ului de atac"],
             ["Ballista", "20%", "Bun după min. 30"],
             ["Watcher's Gaze", "Târziu", "Bun după min. 30"]
           ]

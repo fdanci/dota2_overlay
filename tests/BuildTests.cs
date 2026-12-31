@@ -72,6 +72,40 @@ public class BuildTests
     }
 
     [Fact]
+    public void The_items_that_are_chosen_by_hand_are_the_build_in_their_order_whatever_the_table_says()
+    {
+        var hero = With([], [["Often", "+90%", ""], ["Seldom", "5%", ""], ["Never", "Târziu", ""]], [["Boots", "50%", ""]])
+            with { Boots = "Boots", Final = ["Never", "Seldom", "Elsewhere"] };
+
+        var places = ShopMatcher.Places(hero);
+
+        Assert.Equal(["Never", "Seldom", "Elsewhere", "Often", "Boots"], places.OrderBy(place => place.Value).Select(place => place.Key));
+        Assert.Equal([1, 2, 3, 4, 5], places.Values.Order());
+        Assert.Equal(["Never", "Seldom", "Elsewhere", "Often", "Boots"], Build.Of(hero, [], []).Final);
+    }
+
+    [Fact]
+    public void The_boots_do_not_take_a_place_among_six_items_that_are_chosen_by_hand()
+    {
+        string[] chosen = [.. Items(Build.Slots).Select(row => row[0])];
+        var hero = With([], [.. Items(Build.Slots)], [["Boots", "+99%", ""]]) with { Boots = "Boots", Final = chosen };
+
+        Assert.Equal(chosen, Build.Of(hero, [], []).Final);
+    }
+
+    [Fact]
+    public void The_items_of_Gyrocopter_are_those_chosen_for_it_and_each_has_a_row_of_the_table()
+    {
+        var hero = _config.Heroes.Single(hero => hero.Name == "Gyrocopter");
+        string[] chosen = ["Daedalus", "Black King Bar", "Octarine Core", "Dragon Lance", "Butterfly", "Spell Prism"];
+
+        Assert.Equal(chosen, _config.BuildOf(hero).Final);
+        Assert.Equal(chosen, ShopMatcher.Places(hero).OrderBy(place => place.Value).Take(Build.Slots).Select(place => place.Key));
+        Assert.All(_config.Heroes.Where(other => other.Final is not null), other =>
+            Assert.Subset(other.Sections.SelectMany(section => section.Rows).Select(row => row[0]).ToHashSet(), other.Final!.ToHashSet()));
+    }
+
+    [Fact]
     public void A_hero_whose_first_items_have_the_Daedalus_attacks_and_wears_the_Treads_of_Ermacor_and_no_other_boots()
     {
         const string treads = "Treads of Ermacor";
@@ -81,7 +115,11 @@ public class BuildTests
         Assert.All(attackers, hero =>
         {
             Assert.Equal(treads, hero.Boots);
-            Assert.Contains(treads, _config.BuildOf(hero).Final);
+            if (hero.Final is null)
+            {
+                Assert.Contains(treads, _config.BuildOf(hero).Final);
+            }
+
             Assert.Equal([treads], hero.Sections.SelectMany(section => section.Rows).Select(row => row[0]).Where(IsBoots));
         });
         Assert.All(_config.Heroes.Except(attackers), hero => Assert.Null(hero.Boots));

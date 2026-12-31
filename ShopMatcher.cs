@@ -514,16 +514,17 @@ internal static class ShopMatcher
     /// <summary>The names that are looked for: those of the rows, and those that are only in the order of buying.</summary>
     /// <summary>
     /// The place of every item and antique of a hero, from 1. It is the same in every shop, and it follows the table: first by
-    /// how often the winning builds have the item, then what has no such figure, as the table lists it.
+    /// how often the winning builds have the item, then what has no such figure, as the table lists it. Before all of them are
+    /// the items that are chosen by hand for the hero to end with, in their order.
     /// </summary>
     public static IReadOnlyDictionary<string, int> Places(Hero hero)
     {
         var all = Names(hero).Where(name => name.Section is not (Augments or Souvenirs)).DistinctBy(name => name.Name).ToList();
-        return all
-            .OrderByDescending(item => Share(item.Row))
-            .ThenBy(all.IndexOf)
-            .Select((item, place) => (item.Name, place))
-            .ToDictionary(item => item.Name, item => item.place + 1);
+        return (hero.Final ?? [])
+            .Concat(all.OrderByDescending(item => Share(item.Row)).ThenBy(all.IndexOf).Select(item => item.Name))
+            .Distinct()
+            .Select((name, place) => (name, place))
+            .ToDictionary(item => item.name, item => item.place + 1);
     }
 
     /// <summary>In how many of the winning builds an item is, as its row says: "+50%" is 50. Without a figure, less than any.</summary>

@@ -616,7 +616,7 @@ internal sealed class OverlayWindow : Window
         var build = _config.BuildOf(hero);
         var owned = _game.Now(_files.Names)?.Owned ?? (IReadOnlySet<string>)new HashSet<string>();
         var all = new StackPanel();
-        all.Children.Add(Heading("Build final", "cele mai des în build-urile câștigătoare"));
+        all.Children.Add(Heading("Build final", hero.Final is null ? "cele mai des în build-urile câștigătoare" : "ales de mână, în ordinea de cumpărat"));
         var items = new UniformGrid { Columns = columns, HorizontalAlignment = HorizontalAlignment.Left };
         foreach (var item in build.Final)
         {
