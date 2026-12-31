@@ -71,31 +71,67 @@ public class ConfigTests
         Assert.Empty(_config.Recipes.Where(recipe => items.Contains(recipe.Item) && recipe.Icon is null).Select(recipe => recipe.Item));
     }
 
-    [Theory]
-    [InlineData("Spell Prism", "Quickening Charm (Perseverance + rețetă 600) + Ultimate Orb + rețetă 600")]
-    [InlineData("Timeless Relic", "Fairy's Trinket (Fluffy Hat + Mantle of Intelligence + rețetă 460) + Mystic Staff + rețetă 1000")]
-    [InlineData("Treads of Ermacor", "Power Treads + Vambrace (2 × Bracer sau 2 × Null Talisman sau 2 × Wraith Band + rețetă 990) + rețetă 2000")]
-    [InlineData("Trident", "Kaya + Sange + Yasha + rețetă 1000")]
-    [InlineData("Force Boots", "Boots of Speed + Force Staff + Aether Lens")]
-    [InlineData("Devil's Will", "Dagon de nivel 5 + rețetă 1100")]
-    public void An_antique_says_what_it_is_made_of_with_the_parts_of_the_event_opened(string antique, string made) =>
-        Assert.Equal(made, _config.MadeOf(antique));
+    [Fact]
+    public void An_antique_is_made_of_its_parts_and_a_recipe()
+    {
+        var making = _config.MakingOf("Spell Prism")!;
+
+        Assert.Equal([new Piece("Quickening Charm", 1), new Piece("Ultimate Orb", 1)], Assert.Single(making.Ways));
+        Assert.Equal(600, making.Scroll);
+    }
+
+    [Fact]
+    public void A_part_that_only_the_event_has_is_said_with_its_own_parts()
+    {
+        var part = Assert.Single(_config.EventParts(_config.MakingOf("Spell Prism")!));
+
+        Assert.Equal("Quickening Charm", part);
+        Assert.Equal([new Piece("Perseverance", 1)], Assert.Single(_config.MakingOf(part)!.Ways));
+        Assert.Empty(_config.EventParts(_config.MakingOf("Watcher's Gaze")!));
+    }
+
+    [Fact]
+    public void An_antique_that_can_be_made_in_more_ways_says_the_one_from_whole_parts()
+    {
+        Assert.Equal([new Piece("Kaya", 1), new Piece("Sange", 1), new Piece("Yasha", 1)], Assert.Single(_config.MakingOf("Trident")!.Ways));
+    }
+
+    [Fact]
+    public void A_part_that_is_needed_twice_is_said_once_with_its_number_in_each_way()
+    {
+        var ways = _config.MakingOf("Vambrace")!.Ways;
+
+        Assert.Equal([new Piece("Bracer", 2), new Piece("Null Talisman", 2), new Piece("Wraith Band", 2)], ways.Select(Assert.Single));
+    }
+
+    [Fact]
+    public void An_antique_that_needs_no_recipe_has_none()
+    {
+        Assert.Equal(0, _config.MakingOf("Force Boots")!.Scroll);
+    }
 
     [Theory]
     [InlineData("Ultimate Orb")]
     [InlineData("Aghanim's Shard")]
     [InlineData("Niciun item")]
-    public void An_item_that_is_bought_whole_or_is_not_known_is_made_of_nothing(string item) => Assert.Null(_config.MadeOf(item));
+    public void An_item_that_is_bought_whole_or_is_not_known_is_made_of_nothing(string item) => Assert.Null(_config.MakingOf(item));
 
     [Fact]
-    public void Every_antique_of_a_table_says_what_it_is_made_of()
+    public void Every_antique_of_a_table_says_what_it_is_made_of_and_every_part_has_its_picture()
     {
         var antiques = _config.Heroes
             .SelectMany(hero => hero.Sections.Where(section => section.Title == "Antichități"))
             .SelectMany(section => section.Rows.Select(row => row[0]).Concat(OverlayWindow.OnlyInOrder(section)))
             .ToHashSet();
 
-        Assert.DoesNotContain(antiques, antique => _config.MadeOf(antique) is null || _config.Known(antique)!.Scroll is null);
+        Assert.DoesNotContain(antiques, antique => _config.MakingOf(antique) is null || _config.Known(antique)!.Scroll is null);
+        var parts = antiques
+            .Select(antique => _config.MakingOf(antique)!)
+            .SelectMany(making => _config.EventParts(making).Select(part => _config.MakingOf(part)!).Prepend(making))
+            .SelectMany(making => making.Ways.SelectMany(way => way.Select(piece => piece.Name)))
+            .ToHashSet();
+        Assert.DoesNotContain(parts, part => _config.Known(part)?.Icon is null);
+        Assert.Contains(Config.ScrollIcon, _config.Icons);
     }
 
     [Fact]

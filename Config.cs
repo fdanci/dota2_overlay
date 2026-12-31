@@ -11,6 +11,9 @@ namespace Dota2Overlay;
 internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IReadOnlyList<Recipe> Recipes, IReadOnlyList<Hero> Heroes, int Top = 3,
     int GamePort = 53570, string? WinRatesFrom = null, IReadOnlyList<string>? Consumed = null)
 {
+    /// <summary>How the game calls the picture of a recipe, the scroll that some items need besides their parts.</summary>
+    public const string ScrollIcon = "recipe";
+
     private static readonly JsonSerializerOptions _json = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -19,7 +22,7 @@ internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IRe
     };
 
     /// <summary>The pictures that can be needed, as the game calls the items.</summary>
-    public IReadOnlySet<string> Icons => Recipes.Select(recipe => recipe.Icon).OfType<string>().ToHashSet();
+    public IReadOnlySet<string> Icons => Recipes.Select(recipe => recipe.Icon).OfType<string>().Append(ScrollIcon).ToHashSet();
 
     /// <summary>What a hero ends with, and which augments come first.</summary>
     public Build BuildOf(Hero hero) => Build.Of(hero, Recipes, Consumed ?? []);
@@ -27,24 +30,27 @@ internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IRe
     /// <summary>What is known of an item besides its name, if anything: its short name and how the game calls its picture.</summary>
     public Recipe? Known(string item) => Recipes.FirstOrDefault(recipe => recipe.Item == item);
 
-    /// <summary>
-    /// What an item is made of, in a line, or nothing for one that is bought whole or is not known. A part that is of the event
-    /// has its own parts next to it, since the shop of the game does not say them either.
-    /// </summary>
-    public string? MadeOf(string item) => Known(item) is { } recipe
-        ? Made(recipe, part => Known(part) is { Scroll: not null } own && Made(own, name => name) is { } inside ? $"{part} ({inside})" : part)
-        : null;
-
-    private static string? Made(Recipe recipe, Func<string, string> say)
+    /// <summary>What an item is made of, or nothing for one that is bought whole or is not known.</summary>
+    public Making? MakingOf(string item)
     {
-        if (recipe.Made is null && recipe.Parts.Count == 0)
+        if (Known(item) is not { } recipe || (recipe.Made ?? (recipe.Parts.Count > 0 ? [recipe.Parts] : [])) is not { Count: > 0 } ways)
         {
             return null;
         }
 
-        var parts = recipe.Made ?? string.Join(" + ", recipe.Parts.Select(say));
-        return recipe.Scroll is > 0 and var gold ? $"{parts} + rețetă {gold}" : parts;
+        return new Making(
+            [.. ways.Select(way => way.GroupBy(part => part).Select(same => new Piece(same.Key, same.Count())).ToList())],
+            recipe.Scroll ?? 0);
     }
+
+    /// <summary>
+    /// The parts that only the event has. What they are made of is said under the item, since the shop of the game does not
+    /// say it either.
+    /// </summary>
+    public IEnumerable<string> EventParts(Making making) => making.Ways
+        .SelectMany(way => way.Select(piece => piece.Name))
+        .Distinct()
+        .Where(part => Known(part) is { Scroll: not null } && MakingOf(part) is not null);
 
     public static Config Load(string path)
     {
@@ -62,14 +68,24 @@ internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IRe
 /// <param name="Next">To the hero after the one that is shown, for the heroes that have no key of their own.</param>
 internal sealed record HotkeyNames(string Toggle, string Side, string Size, string Read, string Exit, string? Next = null, string? Previous = null);
 
-/// <summary>An item that has no parts, since it is bought whole, is here for its short name and its picture.</summary>
+/// <summary>An item that has no parts, since it is bought whole or its parts are not needed, is here for its short name and its picture.</summary>
 /// <param name="Short">The name of the item in the little space next to one of its parts.</param>
 /// <param name="Icon">How the game calls the item in its files, to find its picture.</param>
 /// <param name="Scroll">
 /// The gold of the recipe of an item that only the event has, and 0 when it needs none. The items of the game itself have no figure here.
 /// </param>
-/// <param name="Made">What the item is made of, in words, when its parts are one way of several, or are of a level.</param>
-internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts, string? Icon = null, int? Scroll = null, string? Made = null);
+/// <param name="Made">
+/// The ways to make the item that are said, each with its parts, when they are not simply all of <paramref name="Parts"/>:
+/// one of several ways, the same part twice, or a part of a level.
+/// </param>
+internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts, string? Icon = null, int? Scroll = null,
+    IReadOnlyList<IReadOnlyList<string>>? Made = null);
+
+/// <summary>How an item is made: in one way or in one of more, and with a recipe of so much gold, 0 for none.</summary>
+internal sealed record Making(IReadOnlyList<IReadOnlyList<Piece>> Ways, int Scroll);
+
+/// <summary>A part, and how many of it are needed.</summary>
+internal sealed record Piece(string Name, int Count);
 
 /// <param name="Hotkey">None for a hero that is only reached by the keys for the next and the previous one, or chosen by itself.</param>
 /// <param name="InGame">How the game writes the name, when it is not the same.</param>

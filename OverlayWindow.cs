@@ -43,6 +43,10 @@ internal sealed class OverlayWindow : Window
     /// <summary>How many of those items are next to each other in the table, and in the narrower panel.</summary>
     private const int TableColumns = 6;
 
+    /// <summary>Of the picture of an antique next to what it is made of, and of the picture of each of its parts.</summary>
+    private const double AntiqueIconWidth = 40;
+    private const double PartIconWidth = 22;
+
     /// <summary>The part of a hero's table with the items that only the event has.</summary>
     private const string Antiques = "Antichități";
     private const int OfferColumns = 3;
@@ -200,12 +204,98 @@ internal sealed class OverlayWindow : Window
         Margin = new Thickness(0, 1, 6, 1),
     };
 
-    /// <summary>What an antique is made of, under it and a little to the right, as it belongs to it.</summary>
-    private static TextBlock Made(string text)
+    /// <summary>
+    /// The picture of an antique and, next to it, what it is made of. A part that only the event has is said again on a line
+    /// of its own, with its parts.
+    /// </summary>
+    private Grid Antique(string item, Making making, bool withName)
     {
-        var line = Text(text, _dim, 11);
-        line.Margin = new Thickness(12, 0, 6, 2);
+        var card = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+        card.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        card.ColumnDefinitions.Add(new ColumnDefinition());
+        if (Picture(_config.Known(item)?.Icon, AntiqueIconWidth) is { } picture)
+        {
+            picture.Margin = new Thickness(0, 2, 8, 0);
+            picture.VerticalAlignment = VerticalAlignment.Top;
+            card.Children.Add(picture);
+        }
+
+        var lines = new StackPanel();
+        if (withName)
+        {
+            lines.Children.Add(Word(item, _text, bold: true));
+        }
+
+        lines.Children.Add(Parts(null, making));
+        foreach (var part in _config.EventParts(making))
+        {
+            lines.Children.Add(Parts(part, _config.MakingOf(part)!));
+        }
+
+        Grid.SetColumn(lines, 1);
+        card.Children.Add(lines);
+        return card;
+    }
+
+    /// <summary>
+    /// The parts of an item in a line, each with its picture. With the item in front when it is itself a part. The sign
+    /// before a part stays with it when the line is broken.
+    /// </summary>
+    private WrapPanel Parts(string? of, Making making)
+    {
+        var line = new WrapPanel();
+        if (of is not null)
+        {
+            line.Children.Add(Part("↳", of, _config.Known(of)?.Icon, _text));
+        }
+
+        for (var way = 0; way < making.Ways.Count; way++)
+        {
+            for (var piece = 0; piece < making.Ways[way].Count; piece++)
+            {
+                var sign = piece > 0 ? "+" : way > 0 ? "sau" : of is not null ? "=" : null;
+                var (name, count) = making.Ways[way][piece];
+                line.Children.Add(Part(sign, count > 1 ? $"{count} × {name}" : name, _config.Known(name)?.Icon, _text));
+            }
+        }
+
+        if (making.Scroll > 0)
+        {
+            line.Children.Add(Part("+", $"rețetă {making.Scroll}", Config.ScrollIcon, _title));
+        }
+
         return line;
+    }
+
+    private StackPanel Part(string? sign, string name, string? icon, Brush brush)
+    {
+        var part = new StackPanel { Orientation = Orientation.Horizontal };
+        if (sign is not null)
+        {
+            part.Children.Add(Word(sign, _dim));
+        }
+
+        if (Picture(icon, PartIconWidth) is { } picture)
+        {
+            picture.Margin = new Thickness(0, 1, 4, 1);
+            part.Children.Add(picture);
+        }
+
+        part.Children.Add(Word(name, brush));
+        return part;
+    }
+
+    private Image? Picture(string? icon, double width) =>
+        icon is not null && _files.Icons.TryGetValue(icon, out var picture) ? new Image { Source = picture, Width = width } : null;
+
+    /// <summary>A word or a name in a line of parts, which is not broken in two.</summary>
+    private static TextBlock Word(string text, Brush brush, bool bold = false)
+    {
+        var word = Text(text, brush, 11, bold);
+        word.TextWrapping = TextWrapping.NoWrap;
+        word.VerticalAlignment = VerticalAlignment.Center;
+        word.Margin = new Thickness(0, 0, 5, 0);
+        return word;
     }
 
     internal static IEnumerable<string> OnlyInOrder(Section section) =>
@@ -439,18 +529,18 @@ internal sealed class OverlayWindow : Window
                 var name = places.TryGetValue(row[0], out var place) ? $"{place}. {row[0]}" : row[0];
                 var wins = ShopMatcher.Wins(hero.WinRateOf(row[0]));
                 table.Children.Add(Row([name, row.ElementAtOrDefault(1) ?? "", ShopMatcher.Join(wins, row.ElementAtOrDefault(2) ?? "")]));
-                if (section.Title == Antiques && _config.MadeOf(row[0]) is { } made)
+                if (section.Title == Antiques && _config.MakingOf(row[0]) is { } making)
                 {
-                    table.Children.Add(Made($"din {made}"));
+                    table.Children.Add(Antique(row[0], making, withName: false));
                 }
             }
 
-            // Those that are only in the order have no row to be under.
+            // Those that are only in the order have no row to be under, so their name is said too.
             foreach (var item in section.Title == Antiques ? OnlyInOrder(section) : [])
             {
-                if (_config.MadeOf(item) is { } made)
+                if (_config.MakingOf(item) is { } making)
                 {
-                    table.Children.Add(Made($"{item}: {made}"));
+                    table.Children.Add(Antique(item, making, withName: true));
                 }
             }
         }

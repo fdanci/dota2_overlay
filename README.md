@@ -55,17 +55,10 @@ perechi de cizme, deși viteza lor nu se adună.
 
 ### Din ce se fac antichitățile
 
-În tabela întreagă, sub fiecare antichitate e scris din ce se face, cu aurul rețetei ei:
-`din Quickening Charm (Perseverance + rețetă 600) + Ultimate Orb + rețetă 600`. O piesă care există doar în eveniment are
-între paranteze piesele ei. Antichitățile care sunt doar în linia „Ordine” sunt scrise la sfârșitul secțiunii, cu numele în
-față. Rețetele și aurul lor sunt din fișierele jocului (`npc_items_custom.txt` al evenimentului).
-
-### Eroii care lovesc din atacuri
-
-La eroii cu build de atac, adică cei 15 la care Daedalus e între primele trei iteme din tabelă, cizmele sunt Treads of
-Ermacor: au `"boots": "Treads of Ermacor"`, iar celelalte cizme (Sabatons of Mordiggian, Slippers of the Abyss) sunt scoase din
-tabelele lor. E o alegere făcută de mână, nu luată din surse: la unii dintre ei alte cizme apar mai des în build-urile câștigătoare.
-Procentul de lângă Treads of Ermacor rămâne cel din surse.
+În tabela întreagă, sub fiecare antichitate e poza ei și, lângă ea, piesele din care se face, fiecare cu iconița ei, și
+rețeta cu aurul ei. O piesă care există doar în eveniment (de exemplu Quickening Charm) are dedesubt un rând al ei, cu `↳`,
+cu piesele ei. Antichitățile care sunt doar în linia „Ordine” sunt la sfârșitul secțiunii, cu numele scris.
+Rețetele și aurul lor sunt din fișierele jocului (`npc_items_custom.txt` al evenimentului).
 
 ## Alegerea eroului
 
@@ -190,8 +183,10 @@ Dacă jocul scrie altfel numele, al patrulea element spune cum: `"Old Pebble|Uni
 La `recipes`, un item care se cumpără întreg are `parts` gol: e acolo doar pentru numele scurt și pentru iconiță. `icon` e numele
 pozei din fișierele jocului; la un item al evenimentului are în față folderul lui, ca în
 `dark_carnival_game_mode/vermillion_robe`.
-La un item pe care îl are doar evenimentul, `scroll` e aurul rețetei lui (0 dacă nu are rețetă), iar `made` spune în cuvinte
-din ce se face, când `parts` ține mai multe feluri de a-l face (Trident) sau piesa are un nivel (Dagon de nivel 5).
+La un item pe care îl are doar evenimentul, `scroll` e aurul rețetei lui (0 dacă nu are rețetă). `made` spune felurile de
+a-l face care se arată, fiecare cu piesele lui, când nu sunt pur și simplu toate cele din `parts`: unul din mai multe
+(Trident), aceeași piesă de două ori (Vambrace) sau o piesă de un anumit nivel (`Dagon 5`). Fiecare piesă arătată are nevoie
+de `icon` la `recipes`.
 `idea` e descrierea scurtă a build-ului, scrisă în capul tabelei: ce abilitate spamezi și ce urmărește build-ul.
 `hurts` spune ce nu vrea eroul să piardă, cum scrie jocul sub o recompensă: `["Strength", "All stats"]`.
 La augmente, al cincilea spune ce efect e cel bun, cu numele întreg, cum îl scrie jocul: `"Width|Stun duration"`. Un augment al
