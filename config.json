@@ -34,23 +34,23 @@
     { "item": "Dragon Lance", "short": "D. Lance", "parts": ["Blade of Alacrity", "Belt of Strength"] },
     { "item": "Buckler", "short": "Buckler", "parts": ["Ring of Protection"] },
     { "item": "Ring of Basilius", "short": "Basilius", "parts": ["Sage's Mask"] },
-    { "item": "Spell Prism", "icon": "spell_prism", "short": "Prism", "parts": ["Quickening Charm", "Ultimate Orb"] },
-    { "item": "Treads of Ermacor", "icon": "treads_of_ermacor", "short": "Ermacor", "parts": ["Power Treads", "Vambrace"] },
-    { "item": "Watcher's Gaze", "icon": "watchers_gaze", "short": "Gaze", "parts": ["Desolator", "Helm of Iron Will"] },
-    { "item": "Force Boots", "icon": "force_boots", "short": "Force B.", "parts": ["Boots of Speed", "Force Staff", "Aether Lens"] },
-    { "item": "Wand of the Brine", "icon": "wand_of_the_brine", "short": "Brine", "parts": ["Mystic Staff", "Kaya"] },
-    { "item": "Timeless Relic", "icon": "timeless_relic", "short": "Relic", "parts": ["Fairy's Trinket", "Mystic Staff"] },
-    { "item": "Telescope", "icon": "spy_gadget", "short": "Telescope", "parts": ["Keen Optic", "Aether Lens", "Ultimate Orb"] },
-    { "item": "Minotaur Horn", "icon": "minotaur_horn", "short": "Minotaur", "parts": ["Sange", "Vanguard", "Wind Lace"] },
-    { "item": "Paladin Sword", "icon": "paladin_sword", "short": "Paladin", "parts": ["Sange", "Vampire Fangs"] },
-    { "item": "Giant's Ring", "icon": "giants_ring", "short": "G. Ring", "parts": ["Ring of Health", "Reaver", "Ogre Axe"] },
-    { "item": "Devil's Will", "icon": "dagon_5", "short": "Devil's", "parts": ["Dagon"] },
-    { "item": "Havoc Hammer", "icon": "havoc_hammer", "short": "Havoc", "parts": ["Reaver", "Chasm Stone", "Mithril Hammer"] },
-    { "item": "Penta-Edged Sword", "icon": "penta_edged_sword", "short": "Penta", "parts": ["Broom Handle", "Broadsword", "Sacred Relic"] },
-    { "item": "Quickening Charm", "short": "Charm", "parts": ["Perseverance"] },
-    { "item": "Vambrace", "short": "Vambrace", "parts": ["Bracer", "Null Talisman", "Wraith Band"] },
-    { "item": "Fairy's Trinket", "short": "Trinket", "parts": ["Fluffy Hat", "Mantle of Intelligence"] },
-    { "item": "Keen Optic", "short": "Optic", "parts": ["Sage's Mask", "Mantle of Intelligence"] },
+    { "item": "Spell Prism", "icon": "spell_prism", "short": "Prism", "parts": ["Quickening Charm", "Ultimate Orb"], "scroll": 600 },
+    { "item": "Treads of Ermacor", "icon": "treads_of_ermacor", "short": "Ermacor", "parts": ["Power Treads", "Vambrace"], "scroll": 2000 },
+    { "item": "Watcher's Gaze", "icon": "watchers_gaze", "short": "Gaze", "parts": ["Desolator", "Helm of Iron Will"], "scroll": 1500 },
+    { "item": "Force Boots", "icon": "force_boots", "short": "Force B.", "parts": ["Boots of Speed", "Force Staff", "Aether Lens"], "scroll": 0 },
+    { "item": "Wand of the Brine", "icon": "wand_of_the_brine", "short": "Brine", "parts": ["Mystic Staff", "Kaya"], "scroll": 600 },
+    { "item": "Timeless Relic", "icon": "timeless_relic", "short": "Relic", "parts": ["Fairy's Trinket", "Mystic Staff"], "scroll": 1000 },
+    { "item": "Telescope", "icon": "spy_gadget", "short": "Telescope", "parts": ["Keen Optic", "Aether Lens", "Ultimate Orb"], "scroll": 0 },
+    { "item": "Minotaur Horn", "icon": "minotaur_horn", "short": "Minotaur", "parts": ["Sange", "Vanguard", "Wind Lace"], "scroll": 0 },
+    { "item": "Paladin Sword", "icon": "paladin_sword", "short": "Paladin", "parts": ["Sange", "Vampire Fangs"], "scroll": 1000 },
+    { "item": "Giant's Ring", "icon": "giants_ring", "short": "G. Ring", "parts": ["Ring of Health", "Reaver", "Ogre Axe"], "scroll": 1200 },
+    { "item": "Devil's Will", "icon": "dagon_5", "short": "Devil's", "parts": ["Dagon"], "scroll": 1100, "made": "Dagon de nivel 5" },
+    { "item": "Havoc Hammer", "icon": "havoc_hammer", "short": "Havoc", "parts": ["Reaver", "Chasm Stone", "Mithril Hammer"], "scroll": 0 },
+    { "item": "Penta-Edged Sword", "icon": "penta_edged_sword", "short": "Penta", "parts": ["Broom Handle", "Broadsword", "Sacred Relic"], "scroll": 1500 },
+    { "item": "Quickening Charm", "short": "Charm", "parts": ["Perseverance"], "scroll": 600 },
+    { "item": "Vambrace", "short": "Vambrace", "parts": ["Bracer", "Null Talisman", "Wraith Band"], "scroll": 990, "made": "2 × Bracer sau 2 × Null Talisman sau 2 × Wraith Band" },
+    { "item": "Fairy's Trinket", "short": "Trinket", "parts": ["Fluffy Hat", "Mantle of Intelligence"], "scroll": 460 },
+    { "item": "Keen Optic", "short": "Optic", "parts": ["Sage's Mask", "Mantle of Intelligence"], "scroll": 200 },
     { "item": "Power Treads", "short": "Treads", "parts": ["Boots of Speed", "Gloves of Haste", "Belt of Strength", "Robe of the Magi", "Band of Elvenskin"] },
     { "item": "Desolator", "icon": "desolator", "short": "Desolator", "parts": ["Mithril Hammer", "Orb of Blight"] },
     { "item": "Force Staff", "short": "Force", "parts": ["Staff of Wizardry", "Fluffy Hat"] },
@@ -71,22 +71,24 @@
     { "item": "Arcane Boots", "short": "Arcane", "parts": ["Boots of Speed", "Ring of Basilius", "Wizard Hat"] },
     { "item": "Mekansm", "short": "Mekansm", "parts": ["Headdress", "Chainmail"] },
     { "item": "Headdress", "short": "Headdress", "parts": ["Ring of Regen"] },
-    { "item": "Arcanist's Armor", "icon": "force_field", "short": "Arcanist", "parts": ["Consecrated Wraps", "Pipe of Insight", "Buckler"] },
+    { "item": "Arcanist's Armor", "icon": "force_field", "short": "Arcanist", "parts": ["Consecrated Wraps", "Pipe of Insight", "Buckler"], "scroll": 1500 },
     { "item": "Assault Cuirass", "icon": "assault", "short": "Cuirass", "parts": ["Buckler", "Hyperstone", "Platemail"] },
-    { "item": "Ballista", "icon": "ballista", "short": "Ballista", "parts": ["Enchanted Quiver", "Dragon Lance"] },
+    { "item": "Ballista", "icon": "ballista", "short": "Ballista", "parts": ["Enchanted Quiver", "Dragon Lance"], "scroll": 1800 },
     { "item": "Bloodstone", "icon": "bloodstone", "short": "Bloodston", "parts": ["Veil of Discord", "Soul Booster"] },
-    { "item": "Book of the Dead", "icon": "demonicon", "short": "Book", "parts": ["Necronomicon"] },
+    { "item": "Book of the Dead", "icon": "demonicon", "short": "Book", "parts": ["Necronomicon"], "scroll": 1250, "made": "Necronomicon de nivel 3" },
     { "item": "Butterfly", "icon": "butterfly", "short": "Butterfly", "parts": ["Eaglesong", "Talisman of Evasion", "Quarterstaff"] },
     { "item": "Kaya and Sange", "icon": "kaya_and_sange", "short": "K & Sange", "parts": ["Kaya", "Sange"] },
     { "item": "Mjollnir", "icon": "mjollnir", "short": "Mjollnir", "parts": ["Maelstrom", "Hyperstone"] },
     { "item": "Swift Blink", "icon": "swift_blink", "short": "S. Blink", "parts": ["Blink Dagger", "Eaglesong"] },
     { "item": "Consecrated Wraps", "short": "Wraps", "parts": ["Vitality Booster", "Shawl", "Crown"] },
     { "item": "Pipe of Insight", "short": "Pipe", "parts": ["Ring of Tarrasque", "Cloak", "Shawl"] },
-    { "item": "Enchanted Quiver", "short": "Quiver", "parts": ["Broadsword", "Staff of Wizardry"] },
+    { "item": "Enchanted Quiver", "short": "Quiver", "parts": ["Broadsword", "Staff of Wizardry"], "scroll": 700 },
     { "item": "Veil of Discord", "short": "Veil", "parts": ["Voodoo Mask", "Robe of the Magi", "Fluffy Hat"] },
     { "item": "Maelstrom", "short": "Maelstrom", "parts": ["Mithril Hammer", "Gloves of Haste"] },
-    { "item": "Trident", "icon": "dark_carnival_game_mode/dc_trident", "short": "Trident", "parts": ["Kaya", "Sange", "Yasha", "Kaya and Sange", "Sange and Yasha", "Yasha and Kaya"] },
-    { "item": "Slippers of the Abyss", "icon": "slippers_of_the_abyss", "short": "Slippers", "parts": ["Phase Boots", "Mask of Madness", "Talisman of Evasion"] },
+    { "item": "Trident", "icon": "dark_carnival_game_mode/dc_trident", "short": "Trident", "parts": ["Kaya", "Sange", "Yasha", "Kaya and Sange", "Sange and Yasha", "Yasha and Kaya"], "scroll": 1000, "made": "Kaya + Sange + Yasha" },
+    { "item": "Elven Tunic", "icon": "dark_carnival_game_mode/dc_elven_tunic", "short": "Tunic", "parts": ["Pelt of the Old Wolf", "Hyperstone", "Talisman of Evasion"], "scroll": 500 },
+    { "item": "Prince's Knife", "icon": "princes_knife", "short": "Knife", "parts": ["Falcon Blade", "Mage Slayer"], "scroll": 750 },
+    { "item": "Slippers of the Abyss", "icon": "slippers_of_the_abyss", "short": "Slippers", "parts": ["Phase Boots", "Mask of Madness", "Talisman of Evasion"], "scroll": 1150 },
     { "item": "Mask of Madness", "short": "Mask", "parts": ["Morbid Mask", "Quarterstaff"] },
     { "item": "Shiva's Guard", "icon": "shivas_guard", "short": "Shiva's", "parts": ["Platemail", "Splintmail", "Chasm Stone"] },
     { "item": "Parasma", "icon": "devastator", "short": "Parasma", "parts": ["Witch Blade", "Mystic Staff"] },
@@ -94,7 +96,7 @@
     { "item": "Aghanim's Shard", "icon": "aghanims_shard", "short": "Shard", "parts": [] },
     { "item": "Sange and Yasha", "icon": "sange_and_yasha", "short": "S and Y", "parts": ["Sange", "Yasha"] },
     { "item": "Bloodthorn", "icon": "bloodthorn", "short": "Bloodth.", "parts": ["Orchid Malevolence", "Oblivion Staff"] },
-    { "item": "Vermillion Robe", "icon": "dark_carnival_game_mode/vermillion_robe", "short": "Vermill.", "parts": ["Radiance", "Crimson Guard"] },
+    { "item": "Vermillion Robe", "icon": "dark_carnival_game_mode/vermillion_robe", "short": "Vermill.", "parts": ["Radiance", "Crimson Guard"], "scroll": 1000 },
     { "item": "Radiance", "short": "Radiance", "parts": ["Sacred Relic", "Talisman of Evasion"] },
     { "item": "Crimson Guard", "short": "Crimson", "parts": ["Vanguard", "Buckler", "Helm of Iron Will"] },
     { "item": "Witch Blade", "short": "Witch B.", "parts": ["Oblivion Staff", "Chainmail"] },
@@ -583,7 +585,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Trident", "+55%", "Kaya + Sange + Yasha"],
+            ["Trident", "+55%", ""],
             ["Slippers of the Abyss", "25%", ""],
             ["Spell Prism", "22%", ""]
           ]
@@ -635,7 +637,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Trident", "+53%", "Kaya + Sange + Yasha"],
+            ["Trident", "+53%", ""],
             ["Ballista", "20%", "Bun după min. 30"],
             ["Treads of Ermacor", "15%", "Cizmele build-ului de atac"]
           ]
@@ -738,7 +740,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Trident", "+46%", "Kaya + Sange + Yasha"],
+            ["Trident", "+46%", ""],
             ["Spell Prism", "43%", "Bun după min. 30"],
             ["Force Boots", "26%", ""]
           ]
@@ -840,7 +842,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Trident", "+44%", "Kaya + Sange + Yasha"],
+            ["Trident", "+44%", ""],
             ["Spell Prism", "41%", "Bun după min. 30"],
             ["Treads of Ermacor", "24%", "Cea mai folosită"]
           ]
@@ -891,7 +893,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Trident", "+47%", "Kaya + Sange + Yasha"],
+            ["Trident", "+47%", ""],
             ["Spell Prism", "36%", "Bun după min. 30"],
             ["Ballista", "27%", "Bun după min. 30"]
           ]
@@ -944,7 +946,7 @@
           "title": "Antichități",
           "rows": [
             ["Spell Prism", "+42%", "Bun după min. 30"],
-            ["Trident", "30%", "Kaya + Sange + Yasha"],
+            ["Trident", "30%", ""],
             ["Wand of the Brine", "18%", ""]
           ]
         }
@@ -997,7 +999,7 @@
           "title": "Antichități",
           "rows": [
             ["Treads of Ermacor", "+63%", "Cizmele build-ului de atac"],
-            ["Trident", "48%", "Kaya + Sange + Yasha"],
+            ["Trident", "48%", ""],
             ["Watcher's Gaze", "42%", "Bun după min. 30"]
           ]
         }
@@ -1203,7 +1205,7 @@
           "title": "Antichități",
           "rows": [
             ["Treads of Ermacor", "+43%", "Cizmele build-ului de atac"],
-            ["Trident", "27%", "Kaya + Sange + Yasha"]
+            ["Trident", "27%", ""]
           ]
         }
       ]
@@ -1305,7 +1307,7 @@
           "rows": [
             ["Spell Prism", "+72%", "Bun după min. 30"],
             ["Arcanist's Armor", "28%", "Bun după min. 30"],
-            ["Trident", "28%", "Kaya + Sange + Yasha"]
+            ["Trident", "28%", ""]
           ]
         }
       ]
@@ -1458,7 +1460,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Trident", "+55%", "Kaya + Sange + Yasha"],
+            ["Trident", "+55%", ""],
             ["Slippers of the Abyss", "18%", ""],
             ["Vermillion Robe", "15%", ""]
           ]
@@ -1511,7 +1513,7 @@
           "title": "Antichități",
           "rows": [
             ["Spell Prism", "+47%", "Bun după min. 30"],
-            ["Trident", "44%", "Kaya + Sange + Yasha"],
+            ["Trident", "44%", ""],
             ["Force Boots", "29%", ""]
           ]
         }
@@ -1667,7 +1669,7 @@
         {
           "title": "Antichități",
           "rows": [
-            ["Trident", "+86%", "Kaya + Sange + Yasha"],
+            ["Trident", "+86%", ""],
             ["Treads of Ermacor", "53%", "Cizmele build-ului de atac"],
             ["Spell Prism", "31%", "Bun după min. 30"]
           ]
@@ -1720,7 +1722,7 @@
           "title": "Antichități",
           "rows": [
             ["Treads of Ermacor", "+44%", "Cizmele build-ului de atac"],
-            ["Trident", "37%", "Kaya + Sange + Yasha"],
+            ["Trident", "37%", ""],
             ["Ballista", "30%", "Bun după min. 30"]
           ]
         }

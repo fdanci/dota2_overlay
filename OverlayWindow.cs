@@ -38,6 +38,9 @@ internal sealed class OverlayWindow : Window
 
     /// <summary>How many of those items are next to each other in the table, and in the narrower panel.</summary>
     private const int TableColumns = 6;
+
+    /// <summary>The part of a hero's table with the items that only the event has.</summary>
+    private const string Antiques = "Antichități";
     private const int OfferColumns = 3;
 
     /// <summary>How many readings in a row have to miss the shop before it counts as closed.</summary>
@@ -192,6 +195,18 @@ internal sealed class OverlayWindow : Window
         TextWrapping = TextWrapping.Wrap,
         Margin = new Thickness(0, 1, 6, 1),
     };
+
+    /// <summary>What an antique is made of, under it and a little to the right, as it belongs to it.</summary>
+    private static TextBlock Made(string text)
+    {
+        var line = Text(text, _dim, 11);
+        line.Margin = new Thickness(12, 0, 6, 2);
+        return line;
+    }
+
+    internal static IEnumerable<string> OnlyInOrder(Section section) =>
+        (section.Order?.Split('→', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries) ?? [])
+            .Except(section.Rows.Select(row => row[0]));
 
     private static Grid Row(string[] cells)
     {
@@ -420,6 +435,19 @@ internal sealed class OverlayWindow : Window
                 var name = places.TryGetValue(row[0], out var place) ? $"{place}. {row[0]}" : row[0];
                 var wins = ShopMatcher.Wins(hero.WinRateOf(row[0]));
                 table.Children.Add(Row([name, row.ElementAtOrDefault(1) ?? "", ShopMatcher.Join(wins, row.ElementAtOrDefault(2) ?? "")]));
+                if (section.Title == Antiques && _config.MadeOf(row[0]) is { } made)
+                {
+                    table.Children.Add(Made($"din {made}"));
+                }
+            }
+
+            // Those that are only in the order have no row to be under.
+            foreach (var item in section.Title == Antiques ? OnlyInOrder(section) : [])
+            {
+                if (_config.MadeOf(item) is { } made)
+                {
+                    table.Children.Add(Made($"{item}: {made}"));
+                }
             }
         }
 

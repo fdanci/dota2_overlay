@@ -71,6 +71,41 @@ public class ConfigTests
         Assert.Empty(_config.Recipes.Where(recipe => items.Contains(recipe.Item) && recipe.Icon is null).Select(recipe => recipe.Item));
     }
 
+    [Theory]
+    [InlineData("Spell Prism", "Quickening Charm (Perseverance + rețetă 600) + Ultimate Orb + rețetă 600")]
+    [InlineData("Timeless Relic", "Fairy's Trinket (Fluffy Hat + Mantle of Intelligence + rețetă 460) + Mystic Staff + rețetă 1000")]
+    [InlineData("Treads of Ermacor", "Power Treads + Vambrace (2 × Bracer sau 2 × Null Talisman sau 2 × Wraith Band + rețetă 990) + rețetă 2000")]
+    [InlineData("Trident", "Kaya + Sange + Yasha + rețetă 1000")]
+    [InlineData("Force Boots", "Boots of Speed + Force Staff + Aether Lens")]
+    [InlineData("Devil's Will", "Dagon de nivel 5 + rețetă 1100")]
+    public void An_antique_says_what_it_is_made_of_with_the_parts_of_the_event_opened(string antique, string made) =>
+        Assert.Equal(made, _config.MadeOf(antique));
+
+    [Theory]
+    [InlineData("Ultimate Orb")]
+    [InlineData("Aghanim's Shard")]
+    [InlineData("Niciun item")]
+    public void An_item_that_is_bought_whole_or_is_not_known_is_made_of_nothing(string item) => Assert.Null(_config.MadeOf(item));
+
+    [Fact]
+    public void Every_antique_of_a_table_says_what_it_is_made_of()
+    {
+        var antiques = _config.Heroes
+            .SelectMany(hero => hero.Sections.Where(section => section.Title == "Antichități"))
+            .SelectMany(section => section.Rows.Select(row => row[0]).Concat(OverlayWindow.OnlyInOrder(section)))
+            .ToHashSet();
+
+        Assert.DoesNotContain(antiques, antique => _config.MadeOf(antique) is null || _config.Known(antique)!.Scroll is null);
+    }
+
+    [Fact]
+    public void An_antique_that_is_only_in_the_order_is_said_once_and_not_those_with_a_row()
+    {
+        var section = new Section("Antichități", [["Spell Prism", "25%", ""]], "Spell Prism → Paladin Sword → Giant's Ring");
+
+        Assert.Equal(["Paladin Sword", "Giant's Ring"], OverlayWindow.OnlyInOrder(section));
+    }
+
     [Fact]
     public void No_recipe_needs_itself()
     {

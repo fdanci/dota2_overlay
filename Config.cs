@@ -27,6 +27,25 @@ internal sealed record Config(HotkeyNames Hotkeys, string Game, string Note, IRe
     /// <summary>What is known of an item besides its name, if anything: its short name and how the game calls its picture.</summary>
     public Recipe? Known(string item) => Recipes.FirstOrDefault(recipe => recipe.Item == item);
 
+    /// <summary>
+    /// What an item is made of, in a line, or nothing for one that is bought whole or is not known. A part that is of the event
+    /// has its own parts next to it, since the shop of the game does not say them either.
+    /// </summary>
+    public string? MadeOf(string item) => Known(item) is { } recipe
+        ? Made(recipe, part => Known(part) is { Scroll: not null } own && Made(own, name => name) is { } inside ? $"{part} ({inside})" : part)
+        : null;
+
+    private static string? Made(Recipe recipe, Func<string, string> say)
+    {
+        if (recipe.Made is null && recipe.Parts.Count == 0)
+        {
+            return null;
+        }
+
+        var parts = recipe.Made ?? string.Join(" + ", recipe.Parts.Select(say));
+        return recipe.Scroll is > 0 and var gold ? $"{parts} + rețetă {gold}" : parts;
+    }
+
     public static Config Load(string path)
     {
         var config = JsonSerializer.Deserialize<Config>(File.ReadAllText(path), _json)
@@ -46,7 +65,11 @@ internal sealed record HotkeyNames(string Toggle, string Side, string Size, stri
 /// <summary>An item that has no parts, since it is bought whole, is here for its short name and its picture.</summary>
 /// <param name="Short">The name of the item in the little space next to one of its parts.</param>
 /// <param name="Icon">How the game calls the item in its files, to find its picture.</param>
-internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts, string? Icon = null);
+/// <param name="Scroll">
+/// The gold of the recipe of an item that only the event has, and 0 when it needs none. The items of the game itself have no figure here.
+/// </param>
+/// <param name="Made">What the item is made of, in words, when its parts are one way of several, or are of a level.</param>
+internal sealed record Recipe(string Item, string Short, IReadOnlyList<string> Parts, string? Icon = null, int? Scroll = null, string? Made = null);
 
 /// <param name="Hotkey">None for a hero that is only reached by the keys for the next and the previous one, or chosen by itself.</param>
 /// <param name="InGame">How the game writes the name, when it is not the same.</param>
